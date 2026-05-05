@@ -10,9 +10,15 @@ struct OutfitsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Outfit.createdAt, order: .reverse) private var outfits: [Outfit]
     @Query private var items: [ClosetItem]
+    @Query private var inspirations: [Inspiration]
 
     @State private var showCreate = false
     @State private var detail: Outfit?
+    @State private var suggestedDetail: SuggestedOutfit?
+
+    private var autoSuggestions: [SuggestedOutfit] {
+        OutfitSuggestionService.suggest(from: items, inspiredBy: inspirations, limit: 4)
+    }
 
     var body: some View {
         ZStack {
@@ -27,8 +33,32 @@ struct OutfitsView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
 
+                    if !autoSuggestions.isEmpty {
+                        SectionHeader(
+                            title: "理想に近づく提案",
+                            subtitle: "手持ちの服から、自動で組んだコーデ。"
+                        )
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 12) {
+                                ForEach(autoSuggestions) { sug in
+                                    SuggestedOutfitCard(suggestion: sug)
+                                        .onTapGesture {
+                                            let h = UISelectionFeedbackGenerator(); h.selectionChanged()
+                                            suggestedDetail = sug
+                                        }
+                                }
+                            }
+                        }
+                        .contentMargins(.horizontal, 20)
+                    }
+
+                    SectionHeader(
+                        title: "保存したコーデ",
+                        subtitle: nil
+                    )
+
                     if outfits.isEmpty {
-                        emptyState.padding(.top, 40)
+                        emptyState.padding(.top, 20)
                     } else {
                         VStack(spacing: 16) {
                             ForEach(outfits) { outfit in
@@ -68,6 +98,9 @@ struct OutfitsView: View {
         }
         .sheet(item: $detail) { o in
             OutfitDetailView(outfit: o)
+        }
+        .sheet(item: $suggestedDetail) { s in
+            SuggestedOutfitDetailView(suggestion: s)
         }
     }
 
@@ -154,5 +187,135 @@ struct OutfitCard: View {
         f.locale = Locale(identifier: "ja_JP")
         f.dateFormat = "yyyy/M/d"
         return f.string(from: d)
+    }
+}
+
+struct SuggestedOutfitCard: View {
+    let suggestion: SuggestedOutfit
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ZStack(alignment: .topLeading) {
+                HStack(spacing: 4) {
+                    ForEach(suggestion.items.prefix(3)) { item in
+                        Color(.secondarySystemBackground)
+                            .frame(width: 70, height: 96)
+                            .overlay {
+                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                            }
+                            .clipShape(.rect(cornerRadius: 2))
+                    }
+                }
+                Text("AI")
+                    .font(.serifEditorial(9, weight: .medium))
+                    .tracking(2)
+                    .foregroundStyle(Theme.paper)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(Theme.ink)
+                    .padding(6)
+            }
+            Text(suggestion.rationale)
+                .font(.gothic(10))
+                .foregroundStyle(Theme.inkSoft)
+                .lineLimit(2)
+                .frame(width: 220, alignment: .leading)
+        }
+        .padding(10)
+        .background(Theme.card)
+        .clipShape(.rect(cornerRadius: 4))
+        .overlay {
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(Theme.gold.opacity(0.4), lineWidth: 0.5)
+        }
+    }
+}
+
+struct SuggestedOutfitDetailView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    let suggestion: SuggestedOutfit
+    @State private var title: String = ""
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                PaperBackground()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack(spacing: 8) {
+                            Rectangle().fill(Theme.gold).frame(width: 14, height: 1)
+                            Text("AUTO STYLING")
+                                .font(.serifEditorial(10, weight: .medium))
+                                .tracking(4)
+                                .foregroundStyle(Theme.gold)
+                        }
+                        Text("理想に近づく提案")
+                            .font(.mincho(24, weight: .bold))
+
+                        Text(suggestion.rationale)
+                            .font(.gothic(12))
+                            .foregroundStyle(Theme.inkSoft)
+                            .lineSpacing(4)
+
+                        LazyVGrid(columns: [
+                            GridItem(.flexible(), spacing: 8),
+                            GridItem(.flexible(), spacing: 8),
+                        ], spacing: 8) {
+                            ForEach(suggestion.items) { item in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Color(.secondarySystemBackground)
+                                        .frame(height: 180)
+                                        .overlay {
+                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                        }
+                                        .clipShape(.rect(cornerRadius: 3))
+                                    Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                                        .font(.mincho(11, weight: .bold))
+                                        .lineLimit(1)
+                                }
+                            }
+                        }
+
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("コーデ名")
+                                .font(.serifEditorial(10, weight: .medium))
+                                .tracking(3)
+                                .foregroundStyle(Theme.gold)
+                            TextField("例：さわやかきれいめ", text: $title)
+                                .font(.mincho(15))
+                                .padding(.vertical, 8)
+                            Rectangle().fill(Theme.hairline).frame(height: 0.5)
+                        }
+                        .padding(.top, 6)
+
+                        Button {
+                            saveOutfit()
+                        } label: { Text("このコーデを保存") }
+                            .buttonStyle(InkButtonStyle())
+                            .padding(.top, 6)
+                    }
+                    .padding(20)
+                }
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("閉じる") { dismiss() }.foregroundStyle(Theme.ink)
+                }
+            }
+        }
+    }
+
+    private func saveOutfit() {
+        let outfit = Outfit(
+            title: title.isEmpty ? "提案コーデ" : title,
+            itemIDs: suggestion.items.map(\.id),
+            inspirationID: nil,
+            memo: suggestion.rationale
+        )
+        modelContext.insert(outfit)
+        let h = UINotificationFeedbackGenerator(); h.notificationOccurred(.success)
+        dismiss()
     }
 }

@@ -9,6 +9,7 @@ import SwiftData
 
 struct SuggestView: View {
     @Query private var items: [ClosetItem]
+    @Query private var inspirations: [Inspiration]
     @Query(sort: \MaybeBuyItem.addedAt, order: .reverse) private var maybeItems: [MaybeBuyItem]
 
     @State private var showAddMaybe = false
@@ -17,7 +18,7 @@ struct SuggestView: View {
     private var activeItems: [ClosetItem] { items.filter { $0.status == .active } }
 
     private var suggestions: [BuySuggestion] {
-        SuggestionEngine.suggest(for: activeItems)
+        OutfitSuggestionService.buySuggestions(for: activeItems, inspiredBy: inspirations)
     }
 
     var body: some View {

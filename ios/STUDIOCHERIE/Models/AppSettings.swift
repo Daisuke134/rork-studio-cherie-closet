@@ -11,10 +11,14 @@ final class AppSettings {
     var ownerName: String
     var declutterMonthsThreshold: Int
     var lastDeclutterCheckAt: Date?
+    var notificationsEnabled: Bool
+    var notificationPermissionAsked: Bool
 
     init() {
         self.hasOnboarded = false
         self.ownerName = ""
         self.declutterMonthsThreshold = 24
+        self.notificationsEnabled = true
+        self.notificationPermissionAsked = false
     }
 }

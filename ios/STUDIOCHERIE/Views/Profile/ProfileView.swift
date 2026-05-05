@@ -14,6 +14,7 @@ struct ProfileView: View {
     @Query private var inspirations: [Inspiration]
 
     @State private var declutterPrompt: ClosetItem?
+    @State private var showThresholdSheet = false
 
     private var settings: AppSettings? { settingsList.first }
     private var ownerName: String { settings?.ownerName ?? "" }
@@ -174,7 +175,34 @@ struct ProfileView: View {
 
     private var settingsBlock: some View {
         VStack(spacing: 0) {
-            settingRow(label: "断捨離アラート", value: "\(settings?.declutterMonthsThreshold ?? 24)ヶ月")
+            Button { showThresholdSheet = true } label: {
+                settingRowChevron(label: "断捨離アラート", value: "\(settings?.declutterMonthsThreshold ?? 24)ヶ月")
+            }
+            .buttonStyle(.plain)
+            divider2
+            Toggle(isOn: Binding(
+                get: { settings?.notificationsEnabled ?? true },
+                set: { newVal in
+                    settings?.notificationsEnabled = newVal
+                    if newVal {
+                        Task {
+                            _ = await NotificationService.requestPermission()
+                            await NotificationService.refreshDeclutterReminders(
+                                items: allItems,
+                                thresholdMonths: settings?.declutterMonthsThreshold ?? 24
+                            )
+                        }
+                    } else {
+                        NotificationService.cancelAll()
+                    }
+                }
+            )) {
+                Text("通知でお知らせを受け取る")
+                    .font(.mincho(13))
+                    .foregroundStyle(Theme.ink)
+            }
+            .tint(Theme.ink)
+            .padding(.vertical, 8)
             divider2
             settingRow(label: "アイテム数", value: "\(allItems.count)")
             divider2
@@ -203,6 +231,29 @@ struct ProfileView: View {
             RoundedRectangle(cornerRadius: 4)
                 .strokeBorder(Theme.hairline.opacity(0.5), lineWidth: 0.5)
         }
+        .sheet(isPresented: $showThresholdSheet) {
+            if let s = settings {
+                ThresholdEditSheet(settings: s, allItems: allItems)
+                    .presentationDetents([.height(380)])
+            }
+        }
+    }
+
+    private func settingRowChevron(label: String, value: String) -> some View {
+        HStack {
+            Text(label)
+                .font(.mincho(13))
+                .foregroundStyle(Theme.ink)
+            Spacer()
+            Text(value)
+                .font(.serifEditorial(13))
+                .foregroundStyle(Theme.inkSoft)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.inkMute)
+                .padding(.leading, 4)
+        }
+        .padding(.vertical, 14)
     }
 
     private var divider2: some View {
@@ -220,6 +271,58 @@ struct ProfileView: View {
                 .foregroundStyle(Theme.inkSoft)
         }
         .padding(.vertical, 14)
+    }
+}
+
+struct ThresholdEditSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Bindable var settings: AppSettings
+    let allItems: [ClosetItem]
+
+    private let options = [6, 12, 18, 24, 36]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 8) {
+                Rectangle().fill(Theme.gold).frame(width: 14, height: 1)
+                Text("DECLUTTER")
+                    .font(.serifEditorial(10, weight: .medium))
+                    .tracking(4)
+                    .foregroundStyle(Theme.gold)
+            }
+            Text("何ヶ月使わなかったら\nお知らせしますか？")
+                .font(.mincho(22, weight: .bold))
+                .foregroundStyle(Theme.ink)
+                .lineSpacing(4)
+            HStack(spacing: 8) {
+                ForEach(options, id: \.self) { months in
+                    Button("\(months)ヶ月") {
+                        settings.declutterMonthsThreshold = months
+                        let h = UISelectionFeedbackGenerator(); h.selectionChanged()
+                    }
+                    .buttonStyle(GoldChipStyle(selected: settings.declutterMonthsThreshold == months))
+                }
+            }
+            Text("選んだ期間を超えて使われていないアイテムを、プロフィールと通知でお知らせします。")
+                .font(.gothic(11))
+                .foregroundStyle(Theme.inkMute)
+                .lineSpacing(4)
+            Spacer()
+            Button {
+                Task {
+                    if settings.notificationsEnabled {
+                        await NotificationService.refreshDeclutterReminders(
+                            items: allItems,
+                            thresholdMonths: settings.declutterMonthsThreshold
+                        )
+                    }
+                }
+                dismiss()
+            } label: { Text("保存") }
+                .buttonStyle(InkButtonStyle())
+        }
+        .padding(24)
+        .background(Theme.paper)
     }
 }
 

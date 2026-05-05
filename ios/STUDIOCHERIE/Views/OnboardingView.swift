@@ -93,6 +93,11 @@ struct OnboardingView: View {
             } else {
                 settings.ownerName = nameInput.trimmingCharacters(in: .whitespaces)
                 settings.hasOnboarded = true
+                Task {
+                    let granted = await NotificationService.requestPermission()
+                    settings.notificationPermissionAsked = true
+                    settings.notificationsEnabled = granted
+                }
             }
         }
     }
