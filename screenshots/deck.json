@@ -1,0 +1,52 @@
+{
+  "theme": {
+    "style": "Deep espresso brown editorial backdrops warmed by champagne gold light and ivory cream tones, evoking the tactile luxury of a high-end fashion magazine. The mood is sophisticated and understated — mature, Japanese wabi-sabi minimalism meets Parisian editorial. Surfaces feel silken and textured; lighting is always soft and directional, never harsh. Each slide lives in the same warm dark-cream color world while shifting composition for visual variety.",
+    "headlineFont": "font-family: 'Noto Sans JP', sans-serif; @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700&display=swap');",
+    "headlineFontSize": 96,
+    "mockupIds": {
+      "iphone": "silver",
+      "ipad": "silver"
+    },
+    "palette": {
+      "primary": "#2A1F1A",
+      "secondary": "#E8D5BE",
+      "accent": "#BF9B5E"
+    }
+  },
+  "slides": [
+    {
+      "label": "Closet",
+      "backgroundPrompt": "Abstract 3D rendered scene of billowing layers of raw silk in warm ivory and parchment tones sweeping gently from the lower left, catching soft diffused light from the upper right, with champagne gold shimmer threading through the deep fabric folds. The upper third dissolves into calm deep espresso brown creating serene editorial depth, while fine grain texture lends a tactile handcrafted quality throughout. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/1f88d388-2849-4a77-ba9b-62f0c9292618.png"
+    },
+    {
+      "label": "Suggest",
+      "backgroundPrompt": "Abstract photographic scene featuring a single expansive sphere of warm cream and antique gold light glowing from the lower center, bleeding into deep espresso brown shadows at the upper frame and edges, with translucent wisps of champagne gold smoke drifting softly upward. The top region remains dark and undisturbed for text contrast while the lower half radiates a luminous candlelit warmth with gentle volumetric depth. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/fe35e342-8405-4f76-8ddb-6277695299ac.png"
+    },
+    {
+      "label": "Inspiration",
+      "backgroundPrompt": "Abstract digital art of sweeping arcs of aged champagne gold and burnished bronze light curving diagonally from the lower right across a deep espresso brown field, with gossamer thin luminous lines catching directional rim light from below and creating dramatic sculptural tension. The upper portion remains calm and darkened, while fine particles of warm ivory dust float suspended in the lower half adding ethereal texture. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/64661b06-ca64-48bd-9645-0cea23ca30b5.png"
+    },
+    {
+      "label": "MaybeBuy",
+      "backgroundPrompt": "3D rendered scene of layered frosted glass panels in warm ivory and pale sand tones stacked at gentle receding angles, each sharp edge catching a hairline of champagne gold light against deep espresso brown shadows pooling dramatically between them. The top quarter dissolves smoothly into near-black espresso darkness for uncluttered text placement while the lower layers glow softly with diffused cream luminosity. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/665bbd16-9a87-4797-818b-beebfcda20f8.png"
+    },
+    {
+      "label": "Profile",
+      "backgroundPrompt": "Abstract digital art of a constellation of tiny warm golden and cream light particles scattered across a vast deep espresso brown canvas, connected by ultra-thin luminous threads in antique gold, with a soft diffused amber glow pooling gently in the lower left corner. The upper region is wide open, dark, and tranquil, while subtle fine grain texture throughout lends a handcrafted editorial intimacy to the entire composition. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/aebce53a-6bc4-43fd-b47e-04372e61bf17.png"
+    }
+  ],
+  "headlines": {
+    "ja": {
+      "Closet": "クローゼットを<br>まるごとデジタル化",
+      "Suggest": "今日のコーデを<br>自動で提案",
+      "Inspiration": "理想のスタイルへ<br>近づく",
+      "MaybeBuy": "買う前に<br>着回しを試算",
+      "Profile": "お休みボックスで<br>賢く整理"
+    }
+  }
+}
