@@ -1,0 +1,264 @@
+//
+//  ProfileView.swift
+//  Feature 6: 保管庫 + 断捨離アラート
+//
+
+import SwiftUI
+import SwiftData
+
+struct ProfileView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var settingsList: [AppSettings]
+    @Query private var allItems: [ClosetItem]
+    @Query private var outfits: [Outfit]
+    @Query private var inspirations: [Inspiration]
+
+    @State private var declutterPrompt: ClosetItem?
+
+    private var settings: AppSettings? { settingsList.first }
+    private var ownerName: String { settings?.ownerName ?? "" }
+
+    private var declutterCandidates: [ClosetItem] {
+        allItems.filter(\.isDeclutterCandidate)
+    }
+    private var storedItems: [ClosetItem] { allItems.filter { $0.status == .stored } }
+    private var declutterBox: [ClosetItem] { allItems.filter { $0.status == .decluttered } }
+
+    var body: some View {
+        ZStack {
+            PaperBackground()
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 24) {
+                    profileHeader
+                        .padding(.horizontal, 20)
+                        .padding(.top, 12)
+
+                    statsBlock
+                        .padding(.horizontal, 20)
+
+                    if !declutterCandidates.isEmpty {
+                        SectionHeader(
+                            title: "断捨離のお知らせ",
+                            subtitle: "2年以上着ていないアイテムがあります。"
+                        )
+                        VStack(spacing: 10) {
+                            ForEach(declutterCandidates) { item in
+                                DeclutterAlertRow(item: item) {
+                                    declutterPrompt = item
+                                }
+                                .padding(.horizontal, 20)
+                            }
+                        }
+                    }
+
+                    if !storedItems.isEmpty {
+                        SectionHeader(
+                            title: "保管庫",
+                            subtitle: "コーデ提案から外しているアイテム。"
+                        )
+                        boxStrip(items: storedItems, symbol: "archivebox")
+                    }
+
+                    if !declutterBox.isEmpty {
+                        SectionHeader(
+                            title: "断捨離BOX",
+                            subtitle: "手放す候補のアイテム。"
+                        )
+                        boxStrip(items: declutterBox, symbol: "trash")
+                    }
+
+                    SectionHeader(title: "設定")
+                    settingsBlock
+                        .padding(.horizontal, 20)
+
+                    Spacer().frame(height: 100)
+                }
+            }
+        }
+        .alert(item: $declutterPrompt) { item in
+            Alert(
+                title: Text("これは2年以上使用されていません"),
+                message: Text("「\(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)」を断捨離BOXに入れますか？"),
+                primaryButton: .destructive(Text("断捨離BOXへ")) {
+                    item.status = .decluttered
+                },
+                secondaryButton: .cancel(Text("もう少し置いておく")) {
+                    // mark to suppress for a while - bump lastUsedAt to now to defer
+                    item.lastUsedAt = Date()
+                }
+            )
+        }
+    }
+
+    private var profileHeader: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Rectangle().fill(Theme.gold).frame(width: 18, height: 1)
+                Text("STUDIO CHERIE")
+                    .font(.serifEditorial(11, weight: .medium))
+                    .tracking(5)
+                    .foregroundStyle(Theme.gold)
+            }
+            Text(ownerName.isEmpty ? "プロフィール" : "\(ownerName)さんの\nスタイルログ")
+                .font(.mincho(28, weight: .bold))
+                .foregroundStyle(Theme.ink)
+                .lineSpacing(4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var statsBlock: some View {
+        HStack(spacing: 0) {
+            statTile(value: allItems.count, label: "アイテム")
+            divider
+            statTile(value: outfits.count, label: "コーデ")
+            divider
+            statTile(value: inspirations.count, label: "理想")
+        }
+        .padding(.vertical, 18)
+        .background(Theme.card)
+        .clipShape(.rect(cornerRadius: 4))
+        .overlay {
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(Theme.hairline.opacity(0.5), lineWidth: 0.5)
+        }
+    }
+
+    private var divider: some View {
+        Rectangle().fill(Theme.hairline.opacity(0.6)).frame(width: 0.5, height: 36)
+    }
+
+    private func statTile(value: Int, label: String) -> some View {
+        VStack(spacing: 4) {
+            Text("\(value)")
+                .font(.serifEditorial(28, weight: .light))
+                .foregroundStyle(Theme.ink)
+            Text(label)
+                .font(.gothic(9))
+                .tracking(2)
+                .foregroundStyle(Theme.inkMute)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func boxStrip(items: [ClosetItem], symbol: String) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                ForEach(items) { item in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Color(.secondarySystemBackground)
+                            .frame(width: 110, height: 130)
+                            .overlay {
+                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                            }
+                            .overlay(alignment: .topLeading) {
+                                Image(systemName: symbol)
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(Theme.paper)
+                                    .padding(5)
+                                    .background(Circle().fill(Theme.ink))
+                                    .padding(6)
+                            }
+                            .clipShape(.rect(cornerRadius: 3))
+                        Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                            .font(.mincho(11))
+                            .foregroundStyle(Theme.inkSoft)
+                            .lineLimit(1)
+                            .frame(width: 110, alignment: .leading)
+                    }
+                }
+            }
+        }
+        .contentMargins(.horizontal, 20)
+    }
+
+    private var settingsBlock: some View {
+        VStack(spacing: 0) {
+            settingRow(label: "断捨離アラート", value: "\(settings?.declutterMonthsThreshold ?? 24)ヶ月")
+            divider2
+            settingRow(label: "アイテム数", value: "\(allItems.count)")
+            divider2
+            Button {
+                if let s = settings {
+                    s.hasOnboarded = false
+                }
+            } label: {
+                HStack {
+                    Text("オンボーディングをやり直す")
+                        .font(.mincho(13))
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.inkMute)
+                }
+                .foregroundStyle(Theme.ink)
+                .padding(.vertical, 14)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 16)
+        .background(Theme.card)
+        .clipShape(.rect(cornerRadius: 4))
+        .overlay {
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(Theme.hairline.opacity(0.5), lineWidth: 0.5)
+        }
+    }
+
+    private var divider2: some View {
+        Rectangle().fill(Theme.hairline.opacity(0.5)).frame(height: 0.5)
+    }
+
+    private func settingRow(label: String, value: String) -> some View {
+        HStack {
+            Text(label)
+                .font(.mincho(13))
+                .foregroundStyle(Theme.ink)
+            Spacer()
+            Text(value)
+                .font(.serifEditorial(13))
+                .foregroundStyle(Theme.inkSoft)
+        }
+        .padding(.vertical, 14)
+    }
+}
+
+struct DeclutterAlertRow: View {
+    let item: ClosetItem
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 12) {
+                Color(.secondarySystemBackground)
+                    .frame(width: 60, height: 76)
+                    .overlay { ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol) }
+                    .clipShape(.rect(cornerRadius: 3))
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                        .font(.mincho(14, weight: .bold))
+                        .foregroundStyle(Theme.ink)
+                    Text("\(item.monthsSinceLastUse ?? 0)ヶ月以上着ていません")
+                        .font(.gothic(10))
+                        .foregroundStyle(Theme.rose)
+                    Text("断捨離BOXに入れますか？")
+                        .font(.gothic(10))
+                        .foregroundStyle(Theme.inkMute)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .light))
+                    .foregroundStyle(Theme.inkMute)
+            }
+            .padding(12)
+            .background(Theme.card)
+            .clipShape(.rect(cornerRadius: 4))
+            .overlay {
+                RoundedRectangle(cornerRadius: 4)
+                    .strokeBorder(Theme.rose.opacity(0.4), lineWidth: 0.5)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}

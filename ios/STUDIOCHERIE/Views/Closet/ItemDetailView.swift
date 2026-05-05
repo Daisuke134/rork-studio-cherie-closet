@@ -1,0 +1,196 @@
+//
+//  ItemDetailView.swift
+//
+
+import SwiftUI
+import SwiftData
+
+struct ItemDetailView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    @Bindable var item: ClosetItem
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                PaperBackground()
+                ScrollView {
+                    VStack(spacing: 20) {
+                        Color(.secondarySystemBackground)
+                            .frame(height: 380)
+                            .overlay {
+                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                            }
+                            .clipShape(.rect(cornerRadius: 4))
+
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack(spacing: 6) {
+                                Rectangle().fill(Theme.gold).frame(width: 14, height: 1)
+                                Text(item.category.rawValue.uppercased())
+                                    .font(.serifEditorial(10, weight: .medium))
+                                    .tracking(4)
+                                    .foregroundStyle(Theme.gold)
+                            }
+                            Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                                .font(.mincho(26, weight: .bold))
+                                .foregroundStyle(Theme.ink)
+
+                            if !item.brand.isEmpty || !item.colorName.isEmpty {
+                                HStack(spacing: 10) {
+                                    if !item.colorName.isEmpty {
+                                        HStack(spacing: 6) {
+                                            Circle()
+                                                .fill(Color(hex: item.colorHex))
+                                                .frame(width: 12, height: 12)
+                                                .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 0.5))
+                                            Text(item.colorName)
+                                                .font(.gothic(12))
+                                                .foregroundStyle(Theme.inkSoft)
+                                        }
+                                    }
+                                    if !item.brand.isEmpty {
+                                        Text("·").foregroundStyle(Theme.hairline)
+                                        Text(item.brand)
+                                            .font(.gothic(12))
+                                            .foregroundStyle(Theme.inkSoft)
+                                    }
+                                }
+                            }
+
+                            if !item.seasons.isEmpty {
+                                HStack(spacing: 6) {
+                                    ForEach(item.seasons) { s in
+                                        Text(s.rawValue)
+                                            .font(.gothic(10))
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(Theme.paper)
+                                            .overlay(Capsule().strokeBorder(Theme.hairline, lineWidth: 0.5))
+                                            .clipShape(Capsule())
+                                            .foregroundStyle(Theme.inkSoft)
+                                    }
+                                }
+                            }
+
+                            if !item.memo.isEmpty {
+                                Text(item.memo)
+                                    .font(.mincho(13))
+                                    .foregroundStyle(Theme.inkSoft)
+                                    .padding(.top, 4)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                        // Wear stats
+                        HStack(spacing: 12) {
+                            statCard(value: "\(item.wearCount)", label: "着用回数")
+                            statCard(
+                                value: item.lastUsedAt.map(formatDate) ?? "—",
+                                label: "前回着用",
+                                small: true
+                            )
+                        }
+
+                        // Storage actions
+                        VStack(spacing: 10) {
+                            statusButton(.active, label: "アクティブに戻す")
+                            statusButton(.stored, label: "保管庫に入れる", subtitle: "コーデの選択肢から外しますが、データは残ります")
+                            statusButton(.decluttered, label: "断捨離BOXに入れる", subtitle: "手放す候補。後でいつでも戻せます")
+                        }
+                        .padding(.top, 6)
+
+                        Button(role: .destructive) {
+                            modelContext.delete(item)
+                            dismiss()
+                        } label: {
+                            Text("完全に削除")
+                                .font(.gothic(12))
+                                .foregroundStyle(Theme.rose)
+                        }
+                        .padding(.top, 12)
+                    }
+                    .padding(20)
+                }
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("閉じる") { dismiss() }
+                        .foregroundStyle(Theme.ink)
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        item.wearCount += 1
+                        item.lastUsedAt = Date()
+                        let h = UIImpactFeedbackGenerator(style: .soft)
+                        h.impactOccurred()
+                    } label: {
+                        Label("着た", systemImage: "checkmark.seal")
+                            .font(.gothic(12, weight: .semibold))
+                    }
+                    .foregroundStyle(Theme.gold)
+                }
+            }
+        }
+    }
+
+    private func statCard(value: String, label: String, small: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(value)
+                .font(small ? .mincho(15, weight: .bold) : .serifEditorial(28, weight: .light))
+                .foregroundStyle(Theme.ink)
+            Text(label)
+                .font(.gothic(9))
+                .tracking(2)
+                .foregroundStyle(Theme.inkMute)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Theme.card)
+        .clipShape(.rect(cornerRadius: 4))
+        .overlay {
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(Theme.hairline.opacity(0.5), lineWidth: 0.5)
+        }
+    }
+
+    private func statusButton(_ s: ItemStatus, label: String, subtitle: String? = nil) -> some View {
+        let isCurrent = item.status == s
+        return Button {
+            withAnimation { item.status = s }
+            let h = UIImpactFeedbackGenerator(style: .soft)
+            h.impactOccurred()
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(label)
+                        .font(.mincho(14, weight: .bold))
+                        .foregroundStyle(Theme.ink)
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.gothic(10))
+                            .foregroundStyle(Theme.inkMute)
+                    }
+                }
+                Spacer()
+                Image(systemName: isCurrent ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(isCurrent ? Theme.ink : Theme.hairline)
+            }
+            .padding(14)
+            .background(isCurrent ? Theme.paperDeep : Theme.card)
+            .clipShape(.rect(cornerRadius: 4))
+            .overlay {
+                RoundedRectangle(cornerRadius: 4)
+                    .strokeBorder(isCurrent ? Theme.ink : Theme.hairline.opacity(0.5), lineWidth: isCurrent ? 1 : 0.5)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func formatDate(_ d: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "ja_JP")
+        f.dateFormat = "yyyy/M/d"
+        return f.string(from: d)
+    }
+}

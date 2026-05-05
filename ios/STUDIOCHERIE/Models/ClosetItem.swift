@@ -1,0 +1,118 @@
+//
+//  ClosetItem.swift
+//
+
+import Foundation
+import SwiftData
+import SwiftUI
+
+enum ItemCategory: String, CaseIterable, Codable, Identifiable {
+    case tops = "トップス"
+    case bottoms = "ボトムス"
+    case outer = "アウター"
+    case dress = "ワンピース"
+    case shoes = "シューズ"
+    case bag = "バッグ"
+    case accessory = "アクセサリー"
+    case other = "その他"
+
+    var id: String { rawValue }
+
+    var symbol: String {
+        switch self {
+        case .tops: "tshirt"
+        case .bottoms: "rectangle.portrait"
+        case .outer: "jacket"
+        case .dress: "person.crop.rectangle"
+        case .shoes: "shoe"
+        case .bag: "bag"
+        case .accessory: "sparkles"
+        case .other: "square.grid.2x2"
+        }
+    }
+}
+
+enum ItemSeason: String, CaseIterable, Codable, Identifiable {
+    case spring = "春"
+    case summer = "夏"
+    case autumn = "秋"
+    case winter = "冬"
+    var id: String { rawValue }
+}
+
+enum ItemStatus: String, Codable, CaseIterable {
+    case active = "アクティブ"
+    case stored = "保管庫"
+    case decluttered = "断捨離BOX"
+}
+
+@Model
+final class ClosetItem {
+    var id: UUID
+    @Attribute(.externalStorage) var imageData: Data?
+    var categoryRaw: String
+    var subLabel: String
+    var colorName: String
+    var colorHex: String
+    var brand: String
+    var memo: String
+    var seasonsRaw: [String]
+    var statusRaw: String
+    var addedAt: Date
+    var lastUsedAt: Date?
+    var wearCount: Int
+
+    init(
+        category: ItemCategory,
+        subLabel: String = "",
+        colorName: String = "",
+        colorHex: String = "#1F1A17",
+        brand: String = "",
+        memo: String = "",
+        seasons: [ItemSeason] = [],
+        imageData: Data? = nil,
+        status: ItemStatus = .active
+    ) {
+        self.id = UUID()
+        self.categoryRaw = category.rawValue
+        self.subLabel = subLabel
+        self.colorName = colorName
+        self.colorHex = colorHex
+        self.brand = brand
+        self.memo = memo
+        self.seasonsRaw = seasons.map(\.rawValue)
+        self.imageData = imageData
+        self.statusRaw = status.rawValue
+        self.addedAt = Date()
+        self.wearCount = 0
+    }
+
+    var category: ItemCategory {
+        get { ItemCategory(rawValue: categoryRaw) ?? .other }
+        set { categoryRaw = newValue.rawValue }
+    }
+
+    var status: ItemStatus {
+        get { ItemStatus(rawValue: statusRaw) ?? .active }
+        set { statusRaw = newValue.rawValue }
+    }
+
+    var seasons: [ItemSeason] {
+        get { seasonsRaw.compactMap { ItemSeason(rawValue: $0) } }
+        set { seasonsRaw = newValue.map(\.rawValue) }
+    }
+
+    var monthsSinceLastUse: Int? {
+        guard let last = lastUsedAt else {
+            let comps = Calendar.current.dateComponents([.month], from: addedAt, to: Date())
+            return comps.month
+        }
+        let comps = Calendar.current.dateComponents([.month], from: last, to: Date())
+        return comps.month
+    }
+
+    /// Triggers the declutter prompt: not used 24 months and still active.
+    var isDeclutterCandidate: Bool {
+        status == .active && (monthsSinceLastUse ?? 0) >= 24
+    }
+}
