@@ -50,13 +50,11 @@ STUDIO CHERIEの服の登録時、撮影または写真選択の後に背景を�
 - 審査は現行のVersion resourceとreviewSubmissionItems APIを使う。旧web attachのMISSING_METADATA preflightと、CLIの「初回はAPI不可」という古い案内を提出条件にしない。公開APIの準備状態、Appleの現行公式手順、実際のserver受理で判断する。
 - 契約の集約判定にはpending alertがある一方、公式契約履歴は現行Developer Program契約active/accepted・pending=false。実際の提出APIは成功し、3対象すべてがWAITING_FOR_REVIEWとなる。
 - PR #1をmain `9f21d9e78e615fb2ab5a725a9446902ba4f2ea4b` へ統合する。RorkのGitHub同期と新コードをDOMで確認する。公開フォームでSTUDIO CHERIE / 1.0.1を保存したRork自身のcommitは `39d00eed5a6da4d41331089bfd2a5772c040c9c8`。差分は表示名設定、空のConfig辞書、pbxprojの引用符整理で、機能コードの変更はない。
-- Appleの現行手順とPOST reviewSubmissionItems schemaは、初回購読・新グループ・アプリ版を同じsubmissionへ追加できると明記する: https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase 。root所有submission `aae01369-4998-49ba-ac6a-a25f90207e0d` にappVersion・subscriptionVersion・subscriptionGroupVersionの3対象が同居し、全対象がWAITING_FOR_REVIEWであることを公式GETで確認する。
+- 初回購読・新グループ・アプリ版を同じsubmissionへ追加する手順はApple公式を参照: https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase 。現行申請のID・状態は「現行の配布状態」を参照。
 - Rorkの1.0.1 (2)申請フローはApple認証を通過するが、共有配布証明書 `3HYT4SA4GN` の秘密鍵がRorkにないためビルド前の段階で失敗する。公式証明書/profile照合で他アプリの参照を確認し、専用証明書による直接配布経路へ切り替える。
 - 既存DISTRIBUTION 3本に加え、STUDIO CHERIE専用IOS_DISTRIBUTION証明書を追加する。秘密鍵はprivate SSOTへ保存する。Keychainを使わず、main由来のunsigned archiveをzsignのファイル署名で配布IPAにする。参考: https://github.com/zhlynn/zsign 。既存証明書の失効は行わない。
 - 専用certificate `MDM9FMF82Y` とApp Store profile `WL8V3976WQ` の作成をAppleが受理する。公式GETでprofile ACTIVE・対象bundleと証明書の一致を確認し、ローカルで秘密鍵との一致・get-task-allow=falseを検証する。秘密鍵の正本はprivate credentials SSOTで、一時署名ファイルは署名後に除去する。
-- 固定main `39d00ee` のgit archiveからiPhoneOS Release archiveを作り、ARCHIVE SUCCEEDEDを確認する。zsign 1.1.3（source `9299685bab7ef99827e06e5dfda93af747386590`）でファイル署名し、Payload配下のappをIPA化する。bundle・version 1.0.1・build 2・テスト用resource不在を確認する。配布ファイルのSHA256と状態は `white-photo-background-release.json` に記録する。
-- fresh contextのread-only検証者がcodesign strict/deep、固定main全76ファイルとの一致、IPA全8ファイル・profile・証明書・本番entitlementの一致を確認し、P1/P2無しと判定する。同じSHA256のIPAをAppleがupload ID `5719c511-cfb8-492c-ac6e-2f0740f0709d` で受理する。
-- Appleの正式build `5719c511-cfb8-492c-ac6e-2f0740f0709d` はVALID / APP_STORE_ELIGIBLE / expired=false。1.0.1 (2)、usesNonExemptEncryption=falseを確認する。別のfresh context検証者が提出直前に3対象とbuildの紐付けを公式GETで照合する。提出API成功後、同じsubmissionと3対象すべてのWAITING_FOR_REVIEWを再取得する。承認結果は未確定であり、今回の再申請完了と区別する。
+- 初回配布build 2の固定source・署名・upload・提出の証跡は `~/.local/share/anicca/releases/studio-cherie/1.0.1-2/release-evidence.json` を参照。現行build 3の配布状態は末尾を参照。
 
 StoreKitテストの再実行（実行中のSimulatorを指定し、Keychainを使わない）:
 
@@ -70,7 +68,14 @@ UIの表示依頼で、登録画面の写真欄に主ラベルと説明文の重
 完了条件は同じSimulator画面で重なりがなく、写真選択の案内を読めること。表示修正に専用テスト体系を増やさず、buildと実画面で確認する。修正版をmainへ統合し、審査用buildを差し替えて公式状態を確認する。旧順序は「提出済み画面を表示」、新順序は「配置修正→実画面を表示→修正版へ差し替え」。理由は実画面で自分が導入した重なりを確認するため。
 
 - [x] 写真欄の説明文を通常レイアウトへ移し、実画面で重なりの解消を確認する。Debug buildが成功し、同じSimulatorの登録画面で主ラベルと説明文が独立した行に配置される。`docs/screenshots/closet-photo-registration.png` に保存する。
-- [ ] 修正後の画面をユーザーに表示し、mainへ統合する。
-- [ ] main由来build 3へ差し替え、公式の審査状態を確認する。
+- [x] 修正後の画面をユーザーに表示し、PR #3をmain `233937743024dd60f70e92aec4cd475f44534c82` へ統合する。read-onlyレビューと既存CIはPASS。
+- [x] 固定main由来のbuild 3へ差し替え、fresh contextのread-only検証者が親申請・3対象のWAITING_FOR_REVIEWとbuild関係を公式GETで確認する。
 
-現在cursor: 実画面の確認と表示が完了。main統合後のbuild 3を配布する。
+### 現行の配布状態
+- 固定main `233937743024dd60f70e92aec4cd475f44534c82` の全78ファイルとrelease-sourceが一致する。iPhoneOS Release archiveが成功する。
+- zsignのファイル署名後、main executableの権限を0755に戻してIPAを作る。署名検証はstrict/deepともPASS。独立検証でarm64/iPhoneOS、bundle・1.0.1/build 3・team・certificate/profile/entitlement・IPA全9エントリの一致、実行属性0755、テスト資材不在を確認する。
+- 最終IPAのSHA256は `82688702028f4773e48e0bc04f29c88385d3d68f9cd00a8eaea7c73b967207ab`。Apple build `be288b79-9de9-4831-aff5-6857ccc5412e` はVALID / APP_STORE_ELIGIBLE、usesNonExemptEncryption=false。
+- 旧build 2の申請 `aae01369-4998-49ba-ac6a-a25f90207e0d` を取り下げ、公式のCOMPLETEを確認してから差し替える。現行申請 `e663f6e1-3d1a-4bc6-8394-143b4ecabbc6` に同じappVersion・subscriptionVersion・subscriptionGroupVersionの3対象を含め、提出する。公式GETで親と3対象のWAITING_FOR_REVIEW、アプリ版のbuild 3参照を確認する。
+- 現行receiptは `white-photo-background-release.json`。配布ファイル・公式応答・独立検証結果の永続保存先は `~/.local/share/anicca/releases/studio-cherie/1.0.1-3/`。
+
+現在cursor: 実画面の表示とbuild 3への差し替え再申請が完了。Appleの審査結果は未確定。
