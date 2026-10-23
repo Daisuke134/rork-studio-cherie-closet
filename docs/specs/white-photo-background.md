@@ -64,4 +64,13 @@ StoreKitテストの再実行（実行中のSimulatorを指定し、Keychainを�
 rtk proxy xcodebuild test -project ios/STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE -testPlan Closet -destination 'platform=iOS Simulator,id=2DD080F2-F9F3-45DA-99E3-BAF4F1C60C1C' -only-testing:STUDIOCHERIETests/ClosetSubscriptionTests -parallel-testing-enabled NO -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES CODE_SIGN_ENTITLEMENTS="$PWD/ios/STUDIOCHERIETests/StoreKitTest.entitlements"
 ```
 
-現在cursor: 再申請完了。Appleの審査結果は未確定。
+## 実画面で見つかった説明文の配置
+UIの表示依頼で、登録画面の写真欄に主ラベルと説明文の重なりを再現する。説明文のoverlayが主ラベル幅で折り返し、固定offsetでは高さを確保しないことが原因。説明文を既存VStackの末尾へ移し、通常の配置で高さを確保する。変更範囲はAddItemViewの写真placeholderと配布build番号だけ。写真処理・課金・保存契約は維持する。
+
+完了条件は同じSimulator画面で重なりがなく、写真選択の案内を読めること。表示修正に専用テスト体系を増やさず、buildと実画面で確認する。修正版をmainへ統合し、審査用buildを差し替えて公式状態を確認する。旧順序は「提出済み画面を表示」、新順序は「配置修正→実画面を表示→修正版へ差し替え」。理由は実画面で自分が導入した重なりを確認するため。
+
+- [x] 写真欄の説明文を通常レイアウトへ移し、実画面で重なりの解消を確認する。Debug buildが成功し、同じSimulatorの登録画面で主ラベルと説明文が独立した行に配置される。`docs/screenshots/closet-photo-registration.png` に保存する。
+- [ ] 修正後の画面をユーザーに表示し、mainへ統合する。
+- [ ] main由来build 3へ差し替え、公式の審査状態を確認する。
+
+現在cursor: 実画面の確認と表示が完了。main統合後のbuild 3を配布する。

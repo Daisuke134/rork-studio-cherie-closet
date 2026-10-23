@@ -80,13 +80,12 @@ struct AddItemView: View {
                                 .font(.system(size: 28, weight: .ultraLight))
                             Text("撮影・写真を選ぶ")
                                 .font(.gothic(12))
-                        }
-                        .foregroundStyle(Theme.inkMute)
-                        .overlay(alignment: .bottom) {
                             Text("服を1点ずつ撮影すると背景が白になります")
                                 .font(.gothic(10))
-                                .offset(y: 28)
+                                .multilineTextAlignment(.center)
                         }
+                        .foregroundStyle(Theme.inkMute)
+                        .padding(.horizontal, 16)
                     } else {
                         ItemImage(data: imageData)
                     }
