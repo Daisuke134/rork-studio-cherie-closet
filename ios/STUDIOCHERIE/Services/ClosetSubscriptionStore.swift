@@ -73,7 +73,11 @@ final class ClosetSubscriptionStore {
                     message = "購入を確認できませんでした。「購入を復元」からもう一度確認してください。"
                     return
                 }
-                await refreshEntitlement()
+                // The verified purchase arrives before currentEntitlements catches up.
+                if transaction.revocationDate == nil, !transaction.isUpgraded,
+                   let expiration = transaction.expirationDate, expiration > Date() {
+                    verifiedExpirationDate = expiration
+                }
                 await transaction.finish()
             case .pending:
                 message = "購入の承認待ちです。承認が完了すると追加登録できます。"

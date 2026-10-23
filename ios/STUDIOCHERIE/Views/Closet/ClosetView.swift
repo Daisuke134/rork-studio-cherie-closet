@@ -112,7 +112,7 @@ struct ClosetView: View {
             }
             .padding(.top, 14)
             if !subscription.hasSubscription {
-                Text("無料枠 \(min(items.count, 30)) / 30点 · 31点目から月額プラン")
+                Text("登録 \(items.count)点 · 30点まで無料、31点目から月額プラン")
                     .font(.gothic(11))
                     .foregroundStyle(Theme.inkMute)
                     .padding(.top, 8)

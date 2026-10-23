@@ -32,8 +32,9 @@ main `c9f1490` はSwiftUI / SwiftData、iOS 18以上。`PhotoPickerButton` が�
 - [x] 最新mainと実際の呼び出し元を確認し、専用worktreeを作る。
 - [x] 白背景合成・サイズ・失敗のテストを先に失敗させる。
 - [x] 端末内処理、撮影導線、処理中の保存防止を実装する。
-- [ ] 関連テストとビルドを通し、読み取り専用の検証者で反証する。
-- [ ] 無料30点の境界とStoreKit購読・復元を実装し、ASCの月額210円商品を設定する。
+- [x] 画像・無料枠の関連テストとビルドを通し、読み取り専用の検証者で反証する。
+- [x] 無料30点の境界とStoreKit購読・復元を実装し、ASCの月額210円商品を設定する。
+- [x] 撮影画像の向き補正を検証し、審査用の月額プラン実画面を取得・登録する。
 - [ ] PR/main統合後のSHAから配布ビルドを作る。
 - [ ] 再申請して公式状態を確認する。
 
@@ -41,8 +42,19 @@ main `c9f1490` はSwiftUI / SwiftData、iOS 18以上。`PhotoPickerButton` が�
 - 既存圧縮のテストで4200×2100px出力を再現し、1400px以下へ修正する。画像/無料30点境界の6テストがPASSする。
 - iOS SimulatorのVision推論はCode9 `Could not create inference context`。対応実機用の推論テストをSimulatorではskipし、同じproduction `ForegroundExtractor.swift` をMac GPUでコンパイル・実行する。サンプルの木目背景除去と服色保持がPASSする。`scripts/verify-foreground.swift` が再実行手順である。ユーザー実物写真とiPhone実機の精度は未検証。
 - 独立read-only検証で、foreground中の購読期限越えを検出し、Bool固定から検証済み有効期限と現在時刻の比較へ修正する。修正後の新規P1/P2、課金gate迂回、既存写真削除を検出しない。
-- StoreKitTestの初回はSKInternalError3。ad-hoc署名・TestPlanでローカルStoreKit環境を明示して診断する。途中のディスク容量不足によるインストール失敗は価格設定の成功と混同しない。
-- ASC group `22506387`、subscription `6826126956`、product `app.rork.xhozd938ie79zdqd5plem.closet.monthly` を下書き作成する。日本の公式current price readbackはJPY210。価格設定のstdoutが容量不足で失敗するが、再送せず公式readbackで既反映を確認する。
+- StoreKitTestのSKInternalError3は、Simulatorのad-hocテストアプリに開発用entitlementがないことによる。CLI限定で `STUDIOCHERIETests/StoreKitTest.entitlements` を指定する。Releaseの署名設定は変更しない。ローカル構成のreadbackに失敗したら購入APIを呼ばないguardをテストに置く。
+- StoreKitTestで購入・復元・期限切れ、購入エラーの2テストがPASSする。検証済み購入TransactionとcurrentEntitlementsの反映には短い遅延があるため、購入成功時は検証済みTransactionの有効期限を直接採用する。期限切れテストはprovider反映を最大5秒待ち、最終的な登録制限をassertする。
+- ASC group `22506387`、subscription `6826126956`、product `app.rork.xhozd938ie79zdqd5plem.closet.monthly` を下書き作成する。日本の公式current price readbackはJPY210。価格設定のstdoutが容量不足で失敗するが、再送せず公式readbackで既反映を確認する。日本価格を基準に既存アプリと同じ175地域の価格・販売対象を設定し、公式responseで確認する。
+- 向き補正と実製品Viewの審査画面テストがPASSする。撮影テストは実StoreKitTestの商品価格JPY210、未購読状態、描画された210を確認し、終了時に元のroot画面へ戻す。XCTAttachmentで再取得できる。UIrunner固有の署名制約があるため、重複するUIrunner撮影テストを除去し、app-hostテストへ一本化する。
+- ASC更新版 `277266d6-bde4-4e3f-92ec-0659b78493a5`（1.0.1）はPREPARE_FOR_SUBMISSION。日本語・英語の更新内容、料金とEULAの追記、公式サイトURL、審査メモを反映する。既存スクリーンショットは引き継ぐ。審査用の実画面は `docs/screenshots/closet-monthly-plan.png`、ASC screenshot `142206a3-c4b8-4f34-b45b-bd4cef93a574`、assetDeliveryState COMPLETE（1206×2622）を確認する。新buildはまだ未登録。
+- 審査画像登録後、公開APIと購読validationはREADY_TO_SUBMIT・blocking=0を返す。一方、webの旧購読一覧はMISSING_METADATAを返し、web attachのpreflightが拒否する。再送せず両出所を比較し、build後に同じreview submissionへのsubscriptionVersion/groupVersionの紐づけを確認する。紐づけ済みとは扱わない。
+- 契約の集約判定にはpending alertがある一方、公式契約履歴は現行Developer Program契約active/accepted・pending=falseを返す。未承認と断定せず、実際の提出時のserver判定を確認する。
 - Rorkは既存Googleセッションで既存projectへ到達し、正しいGitHub接続先とApp Store提出ボタンを確認する。現在はBuild/Submitをまだ実行しない。
 
-現在cursor: StoreKitローカル課金テスト、審査用の実画面スクリーンショット、ASCメタデータ。
+StoreKitテストの再実行（実行中のSimulatorを指定し、Keychainを使わない）:
+
+```sh
+rtk proxy xcodebuild test -project ios/STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE -testPlan Closet -destination 'platform=iOS Simulator,id=2DD080F2-F9F3-45DA-99E3-BAF4F1C60C1C' -only-testing:STUDIOCHERIETests/ClosetSubscriptionTests -parallel-testing-enabled NO -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES CODE_SIGN_ENTITLEMENTS="$PWD/ios/STUDIOCHERIETests/StoreKitTest.entitlements"
+```
+
+現在cursor: PR/main統合・Rork署名ビルド、その後に初回購読との同時再申請。

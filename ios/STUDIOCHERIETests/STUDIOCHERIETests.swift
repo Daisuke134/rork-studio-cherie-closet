@@ -45,6 +45,20 @@ struct STUDIOCHERIETests {
         }
     }
 
+    @Test func cameraOrientationIsAppliedBeforeForegroundDetection() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let source = UIGraphicsImageRenderer(size: CGSize(width: 80, height: 40), format: format).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 80, height: 40))
+        }
+        let cameraPhoto = UIImage(cgImage: try #require(source.cgImage), scale: 1, orientation: .right)
+        let normalized = PhotoProcessor.normalizedImage(cameraPhoto)
+        #expect(normalized.imageOrientation == .up)
+        #expect(normalized.cgImage?.width == 40)
+        #expect(normalized.cgImage?.height == 80)
+    }
+
     // iOS Simulator returns Vision Code 9 for this model; the same extractor is tested on the Mac GPU.
     #if targetEnvironment(simulator)
     @Test(.disabled("Vision foreground inference requires a supported device; run scripts/verify-foreground.swift on Mac."))

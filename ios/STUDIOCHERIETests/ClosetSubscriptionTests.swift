@@ -12,6 +12,7 @@ struct ClosetSubscriptionTests {
         session.resetToDefaultState()
         session.clearTransactions()
         session.disableDialogs = true
+        try #require(session.disableDialogs, "StoreKitTest must accept its local configuration before StoreKit APIs run")
         return session
     }
 
@@ -23,12 +24,18 @@ struct ClosetSubscriptionTests {
         #expect(!store.hasSubscription)
         await store.purchase()
         #expect(store.hasSubscription)
+        #expect(store.message == nil)
 
         let restored = ClosetSubscriptionStore()
         await restored.restore()
         #expect(restored.hasSubscription)
         try session.expireSubscription(productIdentifier: ClosetSubscriptionStore.productID)
-        await store.refreshEntitlement()
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: .seconds(5))
+        while store.hasSubscription && clock.now < deadline {
+            await store.refreshEntitlement()
+            if store.hasSubscription { try await Task.sleep(for: .milliseconds(20)) }
+        }
         #expect(!store.hasSubscription)
     }
 
