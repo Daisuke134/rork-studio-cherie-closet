@@ -45,7 +45,13 @@ struct STUDIOCHERIETests {
         }
     }
 
-    @Test func removesWoodBackgroundFromSingleBlousePhoto() throws {
+    // iOS Simulator returns Vision Code 9 for this model; the same extractor is tested on the Mac GPU.
+    #if targetEnvironment(simulator)
+    @Test(.disabled("Vision foreground inference requires a supported device; run scripts/verify-foreground.swift on Mac."))
+    #else
+    @Test
+    #endif
+    func removesWoodBackgroundFromSingleBlousePhoto() throws {
         // Generated illustration fixture: isolate the left, unprocessed photo panel.
         let url = try #require(Bundle(for: PhotoFixtureBundle.self).url(forResource: "white-background-example", withExtension: "png"))
         let example = try #require(UIImage(contentsOfFile: url.path)?.cgImage)

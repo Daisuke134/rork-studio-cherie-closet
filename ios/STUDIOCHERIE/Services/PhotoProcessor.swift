@@ -1,6 +1,4 @@
 import UIKit
-import Vision
-import CoreImage
 
 enum PhotoProcessor {
     enum ProcessingError: LocalizedError {
@@ -22,17 +20,7 @@ enum PhotoProcessor {
         guard removesBackground else { return try whiteBackgroundJPEG(normalized) }
 
         guard let cgImage = normalized.cgImage else { throw ProcessingError.invalidImage }
-        let handler = VNImageRequestHandler(cgImage: cgImage)
-        let request = VNGenerateForegroundInstanceMaskRequest()
-        try handler.perform([request])
-        guard let observation = request.results?.first, !observation.allInstances.isEmpty else {
-            throw ProcessingError.noSubject
-        }
-        // shortcut: Vision extracts foreground objects, not clothing from a person; use single-item photos.
-        let buffer = try observation.generateMaskedImage(ofInstances: observation.allInstances,
-                                                         from: handler, croppedToInstancesExtent: false)
-        let foreground = CIImage(cvPixelBuffer: buffer)
-        guard let cutout = CIContext().createCGImage(foreground, from: foreground.extent) else {
+        guard let cutout = try ForegroundExtractor.extract(cgImage) else {
             throw ProcessingError.noSubject
         }
         return try whiteBackgroundJPEG(UIImage(cgImage: cutout))
