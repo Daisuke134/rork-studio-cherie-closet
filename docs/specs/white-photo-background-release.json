@@ -1,7 +1,7 @@
 {
   "run_id": "cherie-1.0.1-2",
   "owner_id": "cherie-white-background-release",
-  "occurrence_id": "submission-prepared",
+  "occurrence_id": "submitted-and-read-back",
   "release_sha": "39d00eed5a6da4d41331089bfd2a5772c040c9c8",
   "loaded_argv": [
     "xcodebuild archive",
@@ -13,10 +13,10 @@
   "loaded_env": {
     "ASC_BYPASS_KEYCHAIN": "1"
   },
-  "phase": "ready_for_review_submission",
-  "command": "asc versions attach-build; asc review items add",
+  "phase": "complete",
+  "command": "asc review submissions-submit; official GET submission and three resources",
   "exit_code": 0,
-  "effect": "Apple build VALID and attached to 1.0.1; three review items accepted; not submitted",
+  "effect": "App update, first subscription and subscription group submitted together",
   "readback": {
     "archive": "ARCHIVE SUCCEEDED",
     "certificate_id": "MDM9FMF82Y",
@@ -53,22 +53,42 @@
       "uses_non_exempt_encryption": false
     },
     "review_submission": {
-      "id": "aae01369-4998-49ba-ac6a-a25f90207e0d",
-      "state": "READY_FOR_REVIEW",
-      "item_count": 3,
-      "app_store_version_id": "277266d6-bde4-4e3f-92ec-0659b78493a5",
-      "subscription_version_id": "12fd2943-f44b-45fe-971f-093bd13e12b5",
-      "subscription_group_version_id": "3bfe8ec3-1b66-464b-ba31-ae4c4ad28c87"
-    }
+      "review_submission_id": "aae01369-4998-49ba-ac6a-a25f90207e0d",
+      "app_id": "6766485903",
+      "state": "WAITING_FOR_REVIEW",
+      "submitted_at": "2026-10-23T08:33:51.484Z",
+      "resources": [
+        {
+          "type": "appStoreVersions",
+          "id": "277266d6-bde4-4e3f-92ec-0659b78493a5",
+          "state": "WAITING_FOR_REVIEW"
+        },
+        {
+          "type": "subscriptionVersions",
+          "id": "12fd2943-f44b-45fe-971f-093bd13e12b5",
+          "state": "WAITING_FOR_REVIEW"
+        },
+        {
+          "type": "subscriptionGroupVersions",
+          "id": "3bfe8ec3-1b66-464b-ba31-ae4c4ad28c87",
+          "state": "WAITING_FOR_REVIEW"
+        }
+      ],
+      "build_id": "5719c511-cfb8-492c-ac6e-2f0740f0709d",
+      "version": "1.0.1",
+      "build_number": "2"
+    },
+    "signing_credential_service": "apple-signing-studio-cherie"
   },
   "provider_receipt_id": "aae01369-4998-49ba-ac6a-a25f90207e0d",
   "evidence_refs": [
     "docs/screenshots/closet-monthly-plan.png",
-    "build/release-archive.log",
-    "build/release-signing.log",
-    "build/release-artifact.json"
+    "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-2/apple-review-receipt.json",
+    "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-2/release-evidence.json",
+    "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-2/release-archive.log",
+    "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-2/release-signing.log"
   ],
   "error_class": null,
   "retryable": false,
-  "next_action": "verify exact three target relationships, submit, and read official final state"
+  "next_action": "Apple review; resubmission objective is complete"
 }

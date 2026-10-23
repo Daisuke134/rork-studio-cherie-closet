@@ -3,10 +3,10 @@
 ## 目的と範囲
 STUDIO CHERIEの服の登録時、撮影または写真選択の後に背景を自動で白にする。30点まで無料、31点目から月額210円のApp Store購読で登録を継続できる更新版を再申請する。既存写真の一括変換は対象外。
 
-追加の利用者要望を受け、料金を今回の範囲へ追加する。旧順序は「白背景→再申請」、新順序は「白背景→無料枠と購読→まとめて再申請」。白背景は外部アプリで加工する手間をなくし、30点の無料枠で試してもらう。進行中の課金や提出effectはまだない。
+追加の利用者要望を受け、料金を今回の範囲へ追加する。旧順序は「白背景→再申請」、新順序は「白背景→無料枠と購読→まとめて再申請」。白背景は外部アプリで加工する手間をなくし、30点の無料枠で試してもらう。
 
 ## 現状と設計
-main `c9f1490` はSwiftUI / SwiftData、iOS 18以上。`PhotoPickerButton` が写真を圧縮し、クローゼット・購入候補・インスピレーションが共有する。カメラの権限説明はあるが撮影導線はない。
+変更前main `c9f1490` はSwiftUI / SwiftData、iOS 18以上。共有する `PhotoPickerButton` へ撮影導線と用途別の白背景処理を追加する。
 
 - Apple Vision `VNGenerateForegroundInstanceMaskRequest` で前景を抽出し、純白へ合成する。画像は端末内で処理し、向きを補正して最大1400pxのJPEGへ保存する。
 - クローゼットと購入候補だけ白背景処理とカメラを有効にする。インスピレーション写真は背景を維持する。
@@ -36,7 +36,7 @@ main `c9f1490` はSwiftUI / SwiftData、iOS 18以上。`PhotoPickerButton` が�
 - [x] 無料30点の境界とStoreKit購読・復元を実装し、ASCの月額210円商品を設定する。
 - [x] 撮影画像の向き補正を検証し、審査用の月額プラン実画面を取得・登録する。
 - [x] PR/main統合後のSHAから配布ビルドを作る。
-- [ ] 再申請して公式状態を確認する。
+- [x] 再申請して公式状態を確認する。
 
 ## 検証と外部設定
 - 既存圧縮のテストで4200×2100px出力を再現し、1400px以下へ修正する。画像/無料30点境界の6テストがPASSする。
@@ -44,19 +44,19 @@ main `c9f1490` はSwiftUI / SwiftData、iOS 18以上。`PhotoPickerButton` が�
 - 独立read-only検証で、foreground中の購読期限越えを検出し、Bool固定から検証済み有効期限と現在時刻の比較へ修正する。修正後の新規P1/P2、課金gate迂回、既存写真削除を検出しない。
 - StoreKitTestのSKInternalError3は、Simulatorのad-hocテストアプリに開発用entitlementがないことによる。CLI限定で `STUDIOCHERIETests/StoreKitTest.entitlements` を指定する。Releaseの署名設定は変更しない。ローカル構成のreadbackに失敗したら購入APIを呼ばないguardをテストに置く。
 - StoreKitTestで購入・復元・期限切れ、購入エラーの2テストがPASSする。検証済み購入TransactionとcurrentEntitlementsの反映には短い遅延があるため、購入成功時は検証済みTransactionの有効期限を直接採用する。期限切れテストはprovider反映を最大5秒待ち、最終的な登録制限をassertする。
-- ASC group `22506387`、subscription `6826126956`、product `app.rork.xhozd938ie79zdqd5plem.closet.monthly` を下書き作成する。日本の公式current price readbackはJPY210。価格設定のstdoutが容量不足で失敗するが、再送せず公式readbackで既反映を確認する。日本価格を基準に既存アプリと同じ175地域の価格・販売対象を設定し、公式responseで確認する。
+- ASC group `22506387`、subscription `6826126956`、product `app.rork.xhozd938ie79zdqd5plem.closet.monthly` は審査待ち。日本の公式current priceはJPY210、日本を基準に既存アプリと同じ175地域の価格・販売対象を設定し、公式responseで確認する。
 - 向き補正と実製品Viewの審査画面テストがPASSする。撮影テストは実StoreKitTestの商品価格JPY210、未購読状態、描画された210を確認し、終了時に元のroot画面へ戻す。XCTAttachmentで再取得できる。UIrunner固有の署名制約があるため、重複するUIrunner撮影テストを除去し、app-hostテストへ一本化する。
-- ASC更新版 `277266d6-bde4-4e3f-92ec-0659b78493a5`（1.0.1）はPREPARE_FOR_SUBMISSION。日本語・英語の更新内容、料金とEULAの追記、公式サイトURL、審査メモを反映する。既存スクリーンショットは引き継ぐ。審査用の実画面は `docs/screenshots/closet-monthly-plan.png`、ASC screenshot `142206a3-c4b8-4f34-b45b-bd4cef93a574`、assetDeliveryState COMPLETE（1206×2622）を確認する。新buildはまだ未登録。
-- 審査画像登録後、公開APIと購読validationはREADY_TO_SUBMIT・blocking=0を返す。一方、webの旧購読一覧はMISSING_METADATAを返し、web attachのpreflightが拒否する。再送せず両出所を比較し、build後に同じreview submissionへのsubscriptionVersion/groupVersionの紐づけを確認する。紐づけ済みとは扱わない。
-- 契約の集約判定にはpending alertがある一方、公式契約履歴は現行Developer Program契約active/accepted・pending=falseを返す。未承認と断定せず、実際の提出時のserver判定を確認する。
+- ASC更新版 `277266d6-bde4-4e3f-92ec-0659b78493a5`（1.0.1）はWAITING_FOR_REVIEW。日本語・英語の更新内容、料金とEULAの追記、公式サイトURL、審査メモを反映する。既存スクリーンショットは引き継ぐ。審査用実画面は `docs/screenshots/closet-monthly-plan.png`、ASC screenshot `142206a3-c4b8-4f34-b45b-bd4cef93a574`、assetDeliveryState COMPLETE（1206×2622）を確認する。
+- 審査は現行のVersion resourceとreviewSubmissionItems APIを使う。旧web attachのMISSING_METADATA preflightと、CLIの「初回はAPI不可」という古い案内を提出条件にしない。公開APIの準備状態、Appleの現行公式手順、実際のserver受理で判断する。
+- 契約の集約判定にはpending alertがある一方、公式契約履歴は現行Developer Program契約active/accepted・pending=false。実際の提出APIは成功し、3対象すべてがWAITING_FOR_REVIEWとなる。
 - PR #1をmain `9f21d9e78e615fb2ab5a725a9446902ba4f2ea4b` へ統合する。RorkのGitHub同期と新コードをDOMで確認する。公開フォームでSTUDIO CHERIE / 1.0.1を保存したRork自身のcommitは `39d00eed5a6da4d41331089bfd2a5772c040c9c8`。差分は表示名設定、空のConfig辞書、pbxprojの引用符整理で、機能コードの変更はない。
-- 初回購読の旧web attachに代わり、Appleの現行手順とPOST reviewSubmissionItems schemaを確認する。公式手順は初回購読・新グループ・アプリ版を同じsubmissionへ追加できると明記する: https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase 。root所有draft `aae01369-4998-49ba-ac6a-a25f90207e0d` にsubscriptionVersionとsubscriptionGroupVersionの2 item追加を公式readbackで確認する。appVersion追加はbuild未登録で拒否され、まだ未追加である。
-- Rorkで1.0.1 (2)の申請フローを実行する。Appleの確認コードは受理されるが、配布証明書 `3HYT4SA4GN` の秘密鍵がRorkにないためビルド前に失敗する。新buildはASCに存在しない。公式証明書/profile照合では、このDISTRIBUTION証明書を他アプリのprofileも参照する。
-- 既存DISTRIBUTION 3本に対しIOS_DISTRIBUTIONは0本。Apple APIが受理する専用IOS_DISTRIBUTION証明書の追加を試し、秘密鍵はprivate SSOTへ保存する。Keychainを使わず、main由来のunsigned archiveをzsignのファイル署名で配布IPAにする経路へ切り替える。参考: https://github.com/zhlynn/zsign 。既存証明書の失効はこの経路には不要である。
+- Appleの現行手順とPOST reviewSubmissionItems schemaは、初回購読・新グループ・アプリ版を同じsubmissionへ追加できると明記する: https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase 。root所有submission `aae01369-4998-49ba-ac6a-a25f90207e0d` にappVersion・subscriptionVersion・subscriptionGroupVersionの3対象が同居し、全対象がWAITING_FOR_REVIEWであることを公式GETで確認する。
+- Rorkの1.0.1 (2)申請フローはApple認証を通過するが、共有配布証明書 `3HYT4SA4GN` の秘密鍵がRorkにないためビルド前の段階で失敗する。公式証明書/profile照合で他アプリの参照を確認し、専用証明書による直接配布経路へ切り替える。
+- 既存DISTRIBUTION 3本に加え、STUDIO CHERIE専用IOS_DISTRIBUTION証明書を追加する。秘密鍵はprivate SSOTへ保存する。Keychainを使わず、main由来のunsigned archiveをzsignのファイル署名で配布IPAにする。参考: https://github.com/zhlynn/zsign 。既存証明書の失効は行わない。
 - 専用certificate `MDM9FMF82Y` とApp Store profile `WL8V3976WQ` の作成をAppleが受理する。公式GETでprofile ACTIVE・対象bundleと証明書の一致を確認し、ローカルで秘密鍵との一致・get-task-allow=falseを検証する。秘密鍵の正本はprivate credentials SSOTで、一時署名ファイルは署名後に除去する。
 - 固定main `39d00ee` のgit archiveからiPhoneOS Release archiveを作り、ARCHIVE SUCCEEDEDを確認する。zsign 1.1.3（source `9299685bab7ef99827e06e5dfda93af747386590`）でファイル署名し、Payload配下のappをIPA化する。bundle・version 1.0.1・build 2・テスト用resource不在を確認する。配布ファイルのSHA256と状態は `white-photo-background-release.json` に記録する。
-- fresh contextのread-only検証者がcodesign strict/deep、固定main全76ファイルとの一致、IPA全8ファイル・profile・証明書・本番entitlementの一致を確認し、P1/P2無しと判定する。同じSHA256のIPAをAppleがupload ID `5719c511-cfb8-492c-ac6e-2f0740f0709d` で受理する。現在は処理待ちであり、審査へ提出済みとは扱わない。
-- Appleの正式build `5719c511-cfb8-492c-ac6e-2f0740f0709d` はVALID / APP_STORE_ELIGIBLE / expired=false。1.0.1 (2)、usesNonExemptEncryption=falseを確認する。このbuildを更新版へ紐づけ、同じ審査下書きへappVersionも追加する。3 itemがREADY_FOR_REVIEWとなり、提出対象の最終照合へ進む。
+- fresh contextのread-only検証者がcodesign strict/deep、固定main全76ファイルとの一致、IPA全8ファイル・profile・証明書・本番entitlementの一致を確認し、P1/P2無しと判定する。同じSHA256のIPAをAppleがupload ID `5719c511-cfb8-492c-ac6e-2f0740f0709d` で受理する。
+- Appleの正式build `5719c511-cfb8-492c-ac6e-2f0740f0709d` はVALID / APP_STORE_ELIGIBLE / expired=false。1.0.1 (2)、usesNonExemptEncryption=falseを確認する。別のfresh context検証者が提出直前に3対象とbuildの紐付けを公式GETで照合する。提出API成功後、同じsubmissionと3対象すべてのWAITING_FOR_REVIEWを再取得する。承認結果は未確定であり、今回の再申請完了と区別する。
 
 StoreKitテストの再実行（実行中のSimulatorを指定し、Keychainを使わない）:
 
@@ -64,4 +64,4 @@ StoreKitテストの再実行（実行中のSimulatorを指定し、Keychainを�
 rtk proxy xcodebuild test -project ios/STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE -testPlan Closet -destination 'platform=iOS Simulator,id=2DD080F2-F9F3-45DA-99E3-BAF4F1C60C1C' -only-testing:STUDIOCHERIETests/ClosetSubscriptionTests -parallel-testing-enabled NO -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES CODE_SIGN_ENTITLEMENTS="$PWD/ios/STUDIOCHERIETests/StoreKitTest.entitlements"
 ```
 
-現在cursor: 3対象を同じ審査へ提出し、公式状態を確認する。
+現在cursor: 再申請完了。Appleの審査結果は未確定。
