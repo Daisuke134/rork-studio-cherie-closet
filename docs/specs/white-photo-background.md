@@ -55,6 +55,7 @@ main `c9f1490` はSwiftUI / SwiftData、iOS 18以上。`PhotoPickerButton` が�
 - 既存DISTRIBUTION 3本に対しIOS_DISTRIBUTIONは0本。Apple APIが受理する専用IOS_DISTRIBUTION証明書の追加を試し、秘密鍵はprivate SSOTへ保存する。Keychainを使わず、main由来のunsigned archiveをzsignのファイル署名で配布IPAにする経路へ切り替える。参考: https://github.com/zhlynn/zsign 。既存証明書の失効はこの経路には不要である。
 - 専用certificate `MDM9FMF82Y` とApp Store profile `WL8V3976WQ` の作成をAppleが受理する。公式GETでprofile ACTIVE・対象bundleと証明書の一致を確認し、ローカルで秘密鍵との一致・get-task-allow=falseを検証する。秘密鍵の正本はprivate credentials SSOTで、一時署名ファイルは署名後に除去する。
 - 固定main `39d00ee` のgit archiveからiPhoneOS Release archiveを作り、ARCHIVE SUCCEEDEDを確認する。zsign 1.1.3（source `9299685bab7ef99827e06e5dfda93af747386590`）でファイル署名し、Payload配下のappをIPA化する。bundle・version 1.0.1・build 2・テスト用resource不在を確認する。配布ファイルのSHA256と状態は `white-photo-background-release.json` に記録する。
+- fresh contextのread-only検証者がcodesign strict/deep、固定main全76ファイルとの一致、IPA全8ファイル・profile・証明書・本番entitlementの一致を確認し、P1/P2無しと判定する。同じSHA256のIPAをAppleがupload ID `5719c511-cfb8-492c-ac6e-2f0740f0709d` で受理する。現在は処理待ちであり、審査へ提出済みとは扱わない。
 
 StoreKitテストの再実行（実行中のSimulatorを指定し、Keychainを使わない）:
 
@@ -62,4 +63,4 @@ StoreKitテストの再実行（実行中のSimulatorを指定し、Keychainを�
 rtk proxy xcodebuild test -project ios/STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE -testPlan Closet -destination 'platform=iOS Simulator,id=2DD080F2-F9F3-45DA-99E3-BAF4F1C60C1C' -only-testing:STUDIOCHERIETests/ClosetSubscriptionTests -parallel-testing-enabled NO -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES CODE_SIGN_ENTITLEMENTS="$PWD/ios/STUDIOCHERIETests/StoreKitTest.entitlements"
 ```
 
-現在cursor: 署名済IPAの独立静的検証・Appleへのupload、その後に初回購読との同時再申請。
+現在cursor: Appleのbuild処理完了を確認し、初回購読との同時再申請。
