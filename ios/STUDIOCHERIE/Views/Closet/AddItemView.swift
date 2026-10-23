@@ -10,6 +10,7 @@ struct AddItemView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var imageData: Data?
+    @State private var isProcessingPhoto = false
     @State private var category: ItemCategory = .tops
     @State private var subLabel: String = ""
     @State private var brand: String = ""
@@ -47,6 +48,7 @@ struct AddItemView: View {
                             Text("クローゼットに登録")
                         }
                         .buttonStyle(InkButtonStyle())
+                        .disabled(isProcessingPhoto)
                         .padding(.top, 8)
                     }
                     .padding(20)
@@ -64,7 +66,7 @@ struct AddItemView: View {
     }
 
     private var photoSection: some View {
-        PhotoPickerButton(imageData: $imageData) {
+        PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessingPhoto) {
             Color(.secondarySystemBackground)
                 .frame(height: 280)
                 .overlay {
@@ -72,10 +74,15 @@ struct AddItemView: View {
                         VStack(spacing: 8) {
                             Image(systemName: "camera")
                                 .font(.system(size: 28, weight: .ultraLight))
-                            Text("写真を選ぶ")
+                            Text("撮影・写真を選ぶ")
                                 .font(.gothic(12))
                         }
                         .foregroundStyle(Theme.inkMute)
+                        .overlay(alignment: .bottom) {
+                            Text("服を1点ずつ撮影すると背景が白になります")
+                                .font(.gothic(10))
+                                .offset(y: 28)
+                        }
                     } else {
                         ItemImage(data: imageData)
                     }

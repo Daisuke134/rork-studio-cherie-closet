@@ -18,7 +18,7 @@ struct STUDIOCHERIETests {
             UIColor.red.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 1600, height: 800))
         }
-        let output = await PhotoPickerButton<Text>.compress(try #require(image.jpegData(compressionQuality: 1)))
+        let output = try PhotoProcessor.process(try #require(image.jpegData(compressionQuality: 1)), removesBackground: false)
         let decoded = try #require(UIImage(data: output)?.cgImage)
         #expect(decoded.width <= 1400)
         #expect(decoded.height <= 1400)
@@ -31,12 +31,32 @@ struct STUDIOCHERIETests {
             UIColor.red.setFill()
             context.fill(CGRect(x: 25, y: 25, width: 50, height: 50))
         }
-        let output = await PhotoPickerButton<Text>.compress(try #require(image.pngData()))
+        let output = try PhotoProcessor.whiteBackgroundJPEG(image)
         let decoded = try #require(UIImage(data: output)?.cgImage)
         let corner = try pixel(decoded, x: 5, y: 5)
         #expect(corner[0] > 245 && corner[1] > 245 && corner[2] > 245)
         let center = try pixel(decoded, x: decoded.width / 2, y: decoded.height / 2)
         #expect(center[0] > 240 && center[1] < 15 && center[2] < 15)
+    }
+
+    @Test func invalidPhotoIsRejectedInsteadOfStored() {
+        #expect(throws: PhotoProcessor.ProcessingError.self) {
+            try PhotoProcessor.process(Data([1, 2, 3]), removesBackground: true)
+        }
+    }
+
+    @Test func removesWoodBackgroundFromSingleBlousePhoto() throws {
+        // Generated illustration fixture: isolate the left, unprocessed photo panel.
+        let url = try #require(Bundle(for: PhotoFixtureBundle.self).url(forResource: "white-background-example", withExtension: "png"))
+        let example = try #require(UIImage(contentsOfFile: url.path)?.cgImage)
+        let source = try #require(example.cropping(to: CGRect(x: 40, y: 256, width: 755, height: 596)))
+        let data = try #require(UIImage(cgImage: source).jpegData(compressionQuality: 1))
+        let output = try PhotoProcessor.process(data, removesBackground: true)
+        let result = try #require(UIImage(data: output)?.cgImage)
+        let background = try pixel(result, x: 50, y: 50)
+        #expect(background[0] > 245 && background[1] > 245 && background[2] > 245)
+        let blouse = try pixel(result, x: result.width / 2, y: result.height / 2)
+        #expect(blouse[0] > 150 && blouse[0] > blouse[2] + 10)
     }
 
     private func pixel(_ image: CGImage, x: Int, y: Int) throws -> [UInt8] {
@@ -49,3 +69,5 @@ struct STUDIOCHERIETests {
     }
 
 }
+
+private final class PhotoFixtureBundle {}
