@@ -49,7 +49,10 @@ main `c9f1490` はSwiftUI / SwiftData、iOS 18以上。`PhotoPickerButton` が�
 - ASC更新版 `277266d6-bde4-4e3f-92ec-0659b78493a5`（1.0.1）はPREPARE_FOR_SUBMISSION。日本語・英語の更新内容、料金とEULAの追記、公式サイトURL、審査メモを反映する。既存スクリーンショットは引き継ぐ。審査用の実画面は `docs/screenshots/closet-monthly-plan.png`、ASC screenshot `142206a3-c4b8-4f34-b45b-bd4cef93a574`、assetDeliveryState COMPLETE（1206×2622）を確認する。新buildはまだ未登録。
 - 審査画像登録後、公開APIと購読validationはREADY_TO_SUBMIT・blocking=0を返す。一方、webの旧購読一覧はMISSING_METADATAを返し、web attachのpreflightが拒否する。再送せず両出所を比較し、build後に同じreview submissionへのsubscriptionVersion/groupVersionの紐づけを確認する。紐づけ済みとは扱わない。
 - 契約の集約判定にはpending alertがある一方、公式契約履歴は現行Developer Program契約active/accepted・pending=falseを返す。未承認と断定せず、実際の提出時のserver判定を確認する。
-- Rorkは既存Googleセッションで既存projectへ到達し、正しいGitHub接続先とApp Store提出ボタンを確認する。現在はBuild/Submitをまだ実行しない。
+- PR #1をmain `9f21d9e78e615fb2ab5a725a9446902ba4f2ea4b` へ統合する。RorkのGitHub同期と新コードをDOMで確認する。公開フォームでSTUDIO CHERIE / 1.0.1を保存したRork自身のcommitは `39d00eed5a6da4d41331089bfd2a5772c040c9c8`。差分は表示名設定、空のConfig辞書、pbxprojの引用符整理で、機能コードの変更はない。
+- 初回購読の旧web attachに代わり、Appleの現行手順とPOST reviewSubmissionItems schemaを確認する。公式手順は初回購読・新グループ・アプリ版を同じsubmissionへ追加できると明記する: https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase 。root所有draft `aae01369-4998-49ba-ac6a-a25f90207e0d` にsubscriptionVersionとsubscriptionGroupVersionの2 item追加を公式readbackで確認する。appVersion追加はbuild未登録で拒否され、まだ未追加である。
+- Rorkで1.0.1 (2)の申請フローを実行する。Appleの確認コードは受理されるが、配布証明書 `3HYT4SA4GN` の秘密鍵がRorkにないためビルド前に失敗する。新buildはASCに存在しない。公式証明書/profile照合では、このDISTRIBUTION証明書を他アプリのprofileも参照する。
+- 既存DISTRIBUTION 3本に対しIOS_DISTRIBUTIONは0本。Apple APIが受理する専用IOS_DISTRIBUTION証明書の追加を試し、秘密鍵はprivate SSOTへ保存する。Keychainを使わず、main由来のunsigned archiveをzsignのファイル署名で配布IPAにする経路へ切り替える。参考: https://github.com/zhlynn/zsign 。既存証明書の失効はこの経路には不要である。
 
 StoreKitテストの再実行（実行中のSimulatorを指定し、Keychainを使わない）:
 
@@ -57,4 +60,4 @@ StoreKitテストの再実行（実行中のSimulatorを指定し、Keychainを�
 rtk proxy xcodebuild test -project ios/STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE -testPlan Closet -destination 'platform=iOS Simulator,id=2DD080F2-F9F3-45DA-99E3-BAF4F1C60C1C' -only-testing:STUDIOCHERIETests/ClosetSubscriptionTests -parallel-testing-enabled NO -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES CODE_SIGN_ENTITLEMENTS="$PWD/ios/STUDIOCHERIETests/StoreKitTest.entitlements"
 ```
 
-現在cursor: PR/main統合・Rork署名ビルド、その後に初回購読との同時再申請。
+現在cursor: 専用証明書の追加・ファイル署名による配布ビルド、その後に初回購読との同時再申請。
