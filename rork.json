@@ -4,7 +4,10 @@
     {
       "name": "STUDIO CHERIE",
       "path": "ios",
-      "framework": "swift"
+      "framework": "swift",
+      "settings": {
+        "displayName": "STUDIO CHERIE"
+      }
     }
   ]
 }
