@@ -33,6 +33,32 @@
           "referenceName": "Closet Monthly",
           "subscriptionGroupID": "cherie-closet",
           "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "1800",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "cherie-closet-annual",
+          "localizations": [
+            {
+              "locale": "ja_JP",
+              "displayName": "クローゼット年額プラン",
+              "description": "登録無制限・コーデ提案・購入前シミュレーション。"
+            }
+          ],
+          "productID": "app.rork.xhozd938ie79zdqd5plem.closet.annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Closet Annual (test price)",
+          "subscriptionGroupID": "cherie-closet",
+          "type": "RecurringSubscription",
+          "introductoryOffer": {
+            "internalID": "cherie-closet-annual-trial",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P3D"
+          }
         }
       ]
     }
