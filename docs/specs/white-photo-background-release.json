@@ -1,7 +1,7 @@
 {
   "run_id": "cherie-1.0.1-2",
   "owner_id": "cherie-white-background-release",
-  "occurrence_id": "upload-committed",
+  "occurrence_id": "submission-prepared",
   "release_sha": "39d00eed5a6da4d41331089bfd2a5772c040c9c8",
   "loaded_argv": [
     "xcodebuild archive",
@@ -13,10 +13,10 @@
   "loaded_env": {
     "ASC_BYPASS_KEYCHAIN": "1"
   },
-  "phase": "apple_processing",
-  "command": "asc builds upload --app 6766485903 --ipa <verified IPA> --version 1.0.1 --build-number 2",
+  "phase": "ready_for_review_submission",
+  "command": "asc versions attach-build; asc review items add",
   "exit_code": 0,
-  "effect": "IPA upload committed by Apple; build processing pending",
+  "effect": "Apple build VALID and attached to 1.0.1; three review items accepted; not submitted",
   "readback": {
     "archive": "ARCHIVE SUCCEEDED",
     "certificate_id": "MDM9FMF82Y",
@@ -43,9 +43,25 @@
       "fileName": "STUDIOCHERIE-1.0.1-2.ipa",
       "fileSize": 2349904,
       "uploaded": true
+    },
+    "build": {
+      "id": "5719c511-cfb8-492c-ac6e-2f0740f0709d",
+      "version": "1.0.1",
+      "build_number": "2",
+      "processing_state": "VALID",
+      "build_audience_type": "APP_STORE_ELIGIBLE",
+      "uses_non_exempt_encryption": false
+    },
+    "review_submission": {
+      "id": "aae01369-4998-49ba-ac6a-a25f90207e0d",
+      "state": "READY_FOR_REVIEW",
+      "item_count": 3,
+      "app_store_version_id": "277266d6-bde4-4e3f-92ec-0659b78493a5",
+      "subscription_version_id": "12fd2943-f44b-45fe-971f-093bd13e12b5",
+      "subscription_group_version_id": "3bfe8ec3-1b66-464b-ba31-ae4c4ad28c87"
     }
   },
-  "provider_receipt_id": "5719c511-cfb8-492c-ac6e-2f0740f0709d",
+  "provider_receipt_id": "aae01369-4998-49ba-ac6a-a25f90207e0d",
   "evidence_refs": [
     "docs/screenshots/closet-monthly-plan.png",
     "build/release-archive.log",
@@ -54,5 +70,5 @@
   ],
   "error_class": null,
   "retryable": false,
-  "next_action": "observe processing, attach build to version, add appVersion to prepared review submission"
+  "next_action": "verify exact three target relationships, submit, and read official final state"
 }
