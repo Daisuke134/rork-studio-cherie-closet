@@ -1,0 +1,44 @@
+{
+  "identifier": "StudioCherieCloset",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "ja_JP",
+    "_storefront": "JPN",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "cherie-closet",
+      "localizations": [],
+      "name": "STUDIO CHERIE Closet",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "210",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "cherie-closet-monthly",
+          "localizations": [
+            {
+              "locale": "ja_JP",
+              "displayName": "クローゼット月額プラン",
+              "description": "31点目から服を追加登録できます。"
+            }
+          ],
+          "productID": "app.rork.xhozd938ie79zdqd5plem.closet.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Closet Monthly",
+          "subscriptionGroupID": "cherie-closet",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

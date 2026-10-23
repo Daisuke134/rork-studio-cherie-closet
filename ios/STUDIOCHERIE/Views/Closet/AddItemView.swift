@@ -6,11 +6,14 @@ import SwiftUI
 import SwiftData
 
 struct AddItemView: View {
+    @Environment(ClosetSubscriptionStore.self) private var subscription
+    @Query private var registeredItems: [ClosetItem]
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
     @State private var imageData: Data?
     @State private var isProcessingPhoto = false
+    @State private var showSubscription = false
     @State private var category: ItemCategory = .tops
     @State private var subLabel: String = ""
     @State private var brand: String = ""
@@ -63,6 +66,7 @@ struct AddItemView: View {
                 }
             }
         }
+        .sheet(isPresented: $showSubscription) { ClosetSubscriptionView() }
     }
 
     private var photoSection: some View {
@@ -169,6 +173,12 @@ struct AddItemView: View {
     }
 
     private func save() {
+        guard !isProcessingPhoto else { return }
+        guard ClosetRegistrationPolicy.allowsRegistration(itemCount: registeredItems.count,
+                                                         hasSubscription: subscription.hasSubscription) else {
+            showSubscription = true
+            return
+        }
         let item = ClosetItem(
             category: category,
             subLabel: subLabel,

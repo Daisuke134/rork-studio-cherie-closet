@@ -7,6 +7,7 @@ import SwiftUI
 import SwiftData
 
 struct ClosetView: View {
+    @Environment(ClosetSubscriptionStore.self) private var subscription
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \ClosetItem.addedAt, order: .reverse) private var items: [ClosetItem]
     @Query private var settingsList: [AppSettings]
@@ -14,6 +15,7 @@ struct ClosetView: View {
     @State private var selectedCategory: ItemCategory? = nil
     @State private var statusFilter: ItemStatus = .active
     @State private var showAdd = false
+    @State private var showSubscription = false
     @State private var detail: ClosetItem?
     @State private var showStored = false
 
@@ -63,7 +65,11 @@ struct ClosetView: View {
                     Button {
                         let h = UIImpactFeedbackGenerator(style: .medium)
                         h.impactOccurred()
-                        showAdd = true
+                        if ClosetRegistrationPolicy.allowsRegistration(itemCount: items.count, hasSubscription: subscription.hasSubscription) {
+                            showAdd = true
+                        } else {
+                            showSubscription = true
+                        }
                     } label: {
                         Image(systemName: "plus")
                             .font(.system(size: 22, weight: .light))
@@ -79,6 +85,11 @@ struct ClosetView: View {
         }
         .sheet(isPresented: $showAdd) {
             AddItemView()
+        }
+        .sheet(isPresented: $showSubscription, onDismiss: {
+            if subscription.hasSubscription { showAdd = true }
+        }) {
+            ClosetSubscriptionView()
         }
         .sheet(item: $detail) { item in
             ItemDetailView(item: item)
@@ -100,6 +111,12 @@ struct ClosetView: View {
                 StatBlock(value: items.filter { $0.status == .decluttered }.count, label: "断捨離")
             }
             .padding(.top, 14)
+            if !subscription.hasSubscription {
+                Text("無料枠 \(min(items.count, 30)) / 30点 · 31点目から月額プラン")
+                    .font(.gothic(11))
+                    .foregroundStyle(Theme.inkMute)
+                    .padding(.top, 8)
+            }
         }
     }
 

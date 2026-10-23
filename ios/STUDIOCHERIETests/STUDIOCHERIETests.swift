@@ -62,7 +62,7 @@ struct STUDIOCHERIETests {
         let background = try pixel(result, x: 50, y: 50)
         #expect(background[0] > 245 && background[1] > 245 && background[2] > 245)
         let blouse = try pixel(result, x: result.width / 2, y: result.height / 2)
-        #expect(blouse[0] > 150 && blouse[0] > blouse[2] + 10)
+        #expect(blouse[0] > 150 && Int(blouse[0]) > Int(blouse[2]) + 10)
     }
 
     private func pixel(_ image: CGImage, x: Int, y: Int) throws -> [UInt8] {

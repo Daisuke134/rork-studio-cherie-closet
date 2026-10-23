@@ -7,6 +7,7 @@ import SwiftUI
 import SwiftData
 
 struct ProfileView: View {
+    @Environment(ClosetSubscriptionStore.self) private var subscription
     @Environment(\.modelContext) private var modelContext
     @Query private var settingsList: [AppSettings]
     @Query private var allItems: [ClosetItem]
@@ -15,6 +16,7 @@ struct ProfileView: View {
 
     @State private var declutterPrompt: ClosetItem?
     @State private var showThresholdSheet = false
+    @State private var showSubscription = false
 
     private var settings: AppSettings? { settingsList.first }
     private var ownerName: String { settings?.ownerName ?? "" }
@@ -76,6 +78,7 @@ struct ProfileView: View {
                 }
             }
         }
+        .sheet(isPresented: $showSubscription) { ClosetSubscriptionView() }
         .alert(item: $declutterPrompt) { item in
             Alert(
                 title: Text("これは2年以上使用されていません"),
@@ -205,6 +208,11 @@ struct ProfileView: View {
             .padding(.vertical, 8)
             divider2
             settingRow(label: "アイテム数", value: "\(allItems.count)")
+            divider2
+            Button { showSubscription = true } label: {
+                settingRowChevron(label: "月額プラン・購入を復元", value: subscription.hasSubscription ? "利用中" : "30点まで無料")
+            }
+            .buttonStyle(.plain)
             divider2
             Button {
                 if let s = settings {
