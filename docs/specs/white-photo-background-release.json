@@ -1,62 +1,63 @@
 {
-  "run_id": "cherie-1.0.1-2",
-  "owner_id": "cherie-white-background-release",
-  "occurrence_id": "submitted-and-read-back",
-  "release_sha": "39d00eed5a6da4d41331089bfd2a5772c040c9c8",
+  "run_id": "cherie-1.0.1-3",
+  "owner_id": "cherie-photo-caption-release",
+  "occurrence_id": "resubmitted-and-read-back",
+  "release_sha": "233937743024dd60f70e92aec4cd475f44534c82",
   "loaded_argv": [
     "xcodebuild archive",
     "Release",
     "CODE_SIGNING_ALLOWED=NO",
-    "zsign -f -k <SSOT materialized key> -c <dedicated certificate> -m <dedicated profile>",
+    "zsign -f with SSOT materialized dedicated key",
+    "chmod 0755 main executable",
     "ditto -c -k --keepParent Payload"
   ],
   "loaded_env": {
     "ASC_BYPASS_KEYCHAIN": "1"
   },
   "phase": "complete",
-  "command": "asc review submissions-submit; official GET submission and three resources",
+  "command": "asc review submissions-submit; fresh official GET of parent, three resources and build relationship",
   "exit_code": 0,
-  "effect": "App update, first subscription and subscription group submitted together",
+  "effect": "Photo guidance layout fix, app update, first monthly subscription and group submitted together",
   "readback": {
     "archive": "ARCHIVE SUCCEEDED",
     "certificate_id": "MDM9FMF82Y",
     "profile_id": "WL8V3976WQ",
-    "profile_state": "ACTIVE",
     "private_key_matches": true,
     "artifact": {
-      "source_sha": "39d00eed5a6da4d41331089bfd2a5772c040c9c8",
-      "ipa_sha256": "cf959c700daf64095b9143069e2ffe68ece2ef2aee2589a9e07725b743ab4c6e",
-      "size": 2349904,
+      "source_sha": "233937743024dd60f70e92aec4cd475f44534c82",
+      "ipa_sha256": "82688702028f4773e48e0bc04f29c88385d3d68f9cd00a8eaea7c73b967207ab",
+      "size": 2350616,
       "app_id": "6766485903",
       "bundle_id": "app.rork.xhozd938ie79zdqd5plem",
       "version": "1.0.1",
-      "build": "2",
+      "build": "3",
       "certificate_id": "MDM9FMF82Y",
       "profile_id": "WL8V3976WQ",
       "signer_source_sha": "9299685bab7ef99827e06e5dfda93af747386590",
-      "artifact_path": "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-2/cf959c700daf64095b9143069e2ffe68ece2ef2aee2589a9e07725b743ab4c6e.ipa"
+      "artifact_path": "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-3/82688702028f4773e48e0bc04f29c88385d3d68f9cd00a8eaea7c73b967207ab.ipa",
+      "executable_mode": "0755"
     },
-    "independent_static_verification": "PASS; no P1/P2; codesign strict/deep, source, profile, entitlements, and IPA files verified",
+    "independent_static_verification": "PASS; fixed source, arm64/iPhoneOS, strict/deep signatures, certificate/profile/entitlements, IPA content and executable mode verified",
     "upload": {
-      "uploadId": "5719c511-cfb8-492c-ac6e-2f0740f0709d",
-      "fileId": "4390be92-a483-4e2f-9af6-eed638656277",
-      "fileName": "STUDIOCHERIE-1.0.1-2.ipa",
-      "fileSize": 2349904,
+      "uploadId": "be288b79-9de9-4831-aff5-6857ccc5412e",
+      "fileId": "a5357075-c875-4c6a-a530-2f5691e88cfa",
+      "fileName": "82688702028f4773e48e0bc04f29c88385d3d68f9cd00a8eaea7c73b967207ab.ipa",
+      "fileSize": 2350616,
       "uploaded": true
     },
     "build": {
-      "id": "5719c511-cfb8-492c-ac6e-2f0740f0709d",
+      "id": "be288b79-9de9-4831-aff5-6857ccc5412e",
       "version": "1.0.1",
-      "build_number": "2",
+      "build_number": "3",
       "processing_state": "VALID",
       "build_audience_type": "APP_STORE_ELIGIBLE",
       "uses_non_exempt_encryption": false
     },
     "review_submission": {
-      "review_submission_id": "aae01369-4998-49ba-ac6a-a25f90207e0d",
+      "review_submission_id": "e663f6e1-3d1a-4bc6-8394-143b4ecabbc6",
       "app_id": "6766485903",
       "state": "WAITING_FOR_REVIEW",
-      "submitted_at": "2026-10-23T08:33:51.484Z",
+      "submitted_at": "2026-10-23T13:00:40.278Z",
       "resources": [
         {
           "type": "appStoreVersions",
@@ -74,21 +75,23 @@
           "state": "WAITING_FOR_REVIEW"
         }
       ],
-      "build_id": "5719c511-cfb8-492c-ac6e-2f0740f0709d",
+      "build_id": "be288b79-9de9-4831-aff5-6857ccc5412e",
       "version": "1.0.1",
-      "build_number": "2"
+      "build_number": "3",
+      "replaces_review_submission_id": "aae01369-4998-49ba-ac6a-a25f90207e0d"
     },
     "signing_credential_service": "apple-signing-studio-cherie"
   },
-  "provider_receipt_id": "aae01369-4998-49ba-ac6a-a25f90207e0d",
+  "provider_receipt_id": "e663f6e1-3d1a-4bc6-8394-143b4ecabbc6",
   "evidence_refs": [
+    "docs/screenshots/closet-photo-registration.png",
     "docs/screenshots/closet-monthly-plan.png",
-    "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-2/apple-review-receipt.json",
-    "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-2/release-evidence.json",
-    "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-2/release-archive.log",
-    "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-2/release-signing.log"
+    "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-3/apple-review-receipt.json",
+    "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-3/release-evidence.json",
+    "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-3/static-verification.json",
+    "/Users/anicca/.local/share/anicca/releases/studio-cherie/1.0.1-3/provider-readback"
   ],
   "error_class": null,
   "retryable": false,
-  "next_action": "Apple review; resubmission objective is complete"
+  "next_action": "Apple review; resubmission and UI demonstration complete"
 }
