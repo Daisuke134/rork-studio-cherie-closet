@@ -11,7 +11,8 @@ enum ClosetRegistrationPolicy {
 @Observable
 final class ClosetSubscriptionStore {
     static let productID = "app.rork.xhozd938ie79zdqd5plem.closet.monthly"
-    private(set) var hasSubscription = false
+    private var verifiedExpirationDate: Date?
+    var hasSubscription: Bool { verifiedExpirationDate.map { $0 > Date() } ?? false }
     private(set) var product: Product?
     private(set) var isLoading = false
     private(set) var isPurchasing = false
@@ -47,17 +48,17 @@ final class ClosetSubscriptionStore {
     }
 
     func refreshEntitlement() async {
-        var active = false
+        var expiration: Date?
         for await result in Transaction.currentEntitlements {
             if case .verified(let transaction) = result,
                transaction.productID == Self.productID,
                transaction.revocationDate == nil,
                !transaction.isUpgraded,
                let expires = transaction.expirationDate, expires > Date() {
-                active = true
+                expiration = max(expiration ?? .distantPast, expires)
             }
         }
-        hasSubscription = active
+        verifiedExpirationDate = expiration
     }
 
     func purchase() async {

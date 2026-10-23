@@ -46,7 +46,9 @@ struct ClosetSubscriptionView: View {
                         }
                         Button("購入を復元") { Task { await subscription.restore() } }
                             .disabled(subscription.isPurchasing)
+                        Link("プライバシーポリシー", destination: URL(string: "https://studiocherie.official.ec/privacy")!)
                         Link("利用規約", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                        Link("STUDIO CHERIE 公式サイト", destination: URL(string: "https://aniccaai.com/studio-cherie")!)
                     }
                     .padding(24)
                     .foregroundStyle(Theme.ink)

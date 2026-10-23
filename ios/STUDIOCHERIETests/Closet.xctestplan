@@ -1,0 +1,13 @@
+{
+  "configurations": [
+    { "id": "06ED9EAF-8354-4305-B1F4-07F03A9195AE", "name": "Closet", "options": {} }
+  ],
+  "defaultOptions": {
+    "storeKitConfigurationFileReference": { "identifier": "Closet.storekit" }
+  },
+  "testTargets": [
+    { "target": { "containerPath": "container:STUDIOCHERIE.xcodeproj", "identifier": "105FC5882E9EAD3200EA8BCF", "name": "STUDIOCHERIETests" } },
+    { "target": { "containerPath": "container:STUDIOCHERIE.xcodeproj", "identifier": "105FC5922E9EAD3200EA8BCF", "name": "STUDIOCHERIEUITests" } }
+  ],
+  "version": 1
+}
