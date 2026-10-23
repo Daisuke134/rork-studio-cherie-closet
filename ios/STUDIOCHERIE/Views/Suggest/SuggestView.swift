@@ -12,8 +12,14 @@ struct SuggestView: View {
     @Query private var inspirations: [Inspiration]
     @Query(sort: \MaybeBuyItem.addedAt, order: .reverse) private var maybeItems: [MaybeBuyItem]
 
+    @Environment(ClosetSubscriptionStore.self) private var subscription
     @State private var showAddMaybe = false
     @State private var maybeDetail: MaybeBuyItem?
+    @State private var showSubscription = false
+
+    private func canUse(_ feature: PremiumFeature) -> Bool {
+        PremiumAccess.allows(feature, hasSubscription: subscription.hasSubscription)
+    }
 
     private var activeItems: [ClosetItem] { items.filter { $0.status == .active } }
 
@@ -39,7 +45,9 @@ struct SuggestView: View {
                         title: "着回しが効く買い足し",
                         subtitle: "あと1着で、コーデの幅が広がります。"
                     )
-                    if suggestions.isEmpty {
+                    if !canUse(.outfitSuggestions) {
+                        lockedAdvice("プランに登録すると、手持ちに合う買い足し提案が見られます。")
+                    } else if suggestions.isEmpty {
                         emptyAdvice("クローゼットにアイテムを登録すると、買い足し提案が表示されます。")
                     } else {
                         VStack(spacing: 12) {
@@ -58,7 +66,7 @@ struct SuggestView: View {
                     .padding(.top, 8)
 
                     Button {
-                        showAddMaybe = true
+                        if canUse(.purchaseSimulation) { showAddMaybe = true } else { showSubscription = true }
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: "plus.circle")
@@ -86,7 +94,9 @@ struct SuggestView: View {
                         VStack(spacing: 12) {
                             ForEach(maybeItems) { mb in
                                 MaybeBuyCard(item: mb, closet: activeItems)
-                                    .onTapGesture { maybeDetail = mb }
+                                    .onTapGesture {
+                                        if canUse(.purchaseSimulation) { maybeDetail = mb } else { showSubscription = true }
+                                    }
                                     .padding(.horizontal, 20)
                             }
                         }
@@ -102,6 +112,25 @@ struct SuggestView: View {
         .sheet(item: $maybeDetail) { item in
             MaybeBuyDetailView(item: item)
         }
+        .sheet(isPresented: $showSubscription) { ClosetSubscriptionView() }
+    }
+
+    private func lockedAdvice(_ text: String) -> some View {
+        Button { showSubscription = true } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "lock")
+                Text(text).font(.gothic(12)).multilineTextAlignment(.leading)
+                Spacer()
+                Image(systemName: "chevron.right").font(.system(size: 11, weight: .medium))
+            }
+            .foregroundStyle(Theme.ink)
+            .padding(16)
+            .background(Theme.card)
+            .clipShape(.rect(cornerRadius: 4))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 20)
+        .accessibilityIdentifier("suggest_locked")
     }
 
     private func emptyAdvice(_ text: String) -> some View {

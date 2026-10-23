@@ -22,7 +22,7 @@ struct ClosetSubscriptionTests {
         await store.load()
         _ = try #require(store.product)
         #expect(!store.hasSubscription)
-        await store.purchase()
+        await store.purchase(try #require(store.product))
         #expect(store.hasSubscription)
         #expect(store.message == nil)
 
@@ -45,9 +45,47 @@ struct ClosetSubscriptionTests {
         let store = ClosetSubscriptionStore()
         await store.load()
         _ = try #require(store.product)
-        await store.purchase()
+        await store.purchase(try #require(store.product))
         #expect(!store.hasSubscription)
         #expect(store.message != nil)
+    }
+}
+
+@MainActor
+@Suite(.serialized)
+struct AnnualPlanTests {
+    private func session() throws -> SKTestSession {
+        let url = try #require(Bundle(for: StoreFixtureBundle.self).url(forResource: "Closet", withExtension: "storekit"))
+        let session = try SKTestSession(contentsOf: url)
+        session.resetToDefaultState()
+        session.clearTransactions()
+        session.disableDialogs = true
+        return session
+    }
+
+    @Test func loadsBothPlansWithAnnualFirst() async throws {
+        _ = try session()
+        let store = ClosetSubscriptionStore()
+        await store.load()
+        #expect(store.plans.map(\.id) == [ClosetSubscriptionStore.annualID, ClosetSubscriptionStore.monthlyID])
+        #expect(store.annualProduct != nil)
+    }
+
+    @Test func annualPurchaseUnlocksPremium() async throws {
+        _ = try session()
+        let store = ClosetSubscriptionStore()
+        await store.load()
+        let annual = try #require(store.annualProduct)
+        await store.purchase(annual)
+        #expect(store.hasSubscription)
+        #expect(PremiumAccess.allows(.outfitSuggestions, hasSubscription: store.hasSubscription))
+    }
+
+    @Test func premiumFeaturesNeedASubscription() {
+        for feature in PremiumFeature.allCases {
+            #expect(!PremiumAccess.allows(feature, hasSubscription: false))
+            #expect(PremiumAccess.allows(feature, hasSubscription: true))
+        }
     }
 }
 
