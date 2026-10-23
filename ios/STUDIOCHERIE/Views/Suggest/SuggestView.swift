@@ -383,6 +383,7 @@ struct AddMaybeBuyView: View {
     @State private var price: String = ""
     @State private var note: String = ""
     @State private var imageData: Data?
+    @State private var isProcessingPhoto = false
 
     var body: some View {
         NavigationStack {
@@ -390,7 +391,7 @@ struct AddMaybeBuyView: View {
                 PaperBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
-                        PhotoPickerButton(imageData: $imageData) {
+                        PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessingPhoto) {
                             Color(.secondarySystemBackground)
                                 .frame(height: 280)
                                 .overlay {
@@ -398,7 +399,7 @@ struct AddMaybeBuyView: View {
                                         VStack(spacing: 8) {
                                             Image(systemName: "camera.viewfinder")
                                                 .font(.system(size: 28, weight: .ultraLight))
-                                            Text("候補の写真を選ぶ")
+                                            Text("候補を撮影・写真を選ぶ")
                                                 .font(.gothic(12))
                                         }
                                         .foregroundStyle(Theme.inkMute)
@@ -433,6 +434,7 @@ struct AddMaybeBuyView: View {
 
                         Button { save() } label: { Text("候補に追加") }
                             .buttonStyle(InkButtonStyle())
+                            .disabled(isProcessingPhoto)
                             .disabled(name.isEmpty)
                             .opacity(name.isEmpty ? 0.4 : 1)
                             .padding(.top, 6)

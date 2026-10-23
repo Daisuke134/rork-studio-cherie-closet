@@ -4,38 +4,137 @@
 
 import SwiftUI
 import PhotosUI
+import AVFoundation
 
 struct PhotoPickerButton<Label: View>: View {
     @Binding var imageData: Data?
+    @Binding var isProcessing: Bool
+    var removesBackground: Bool
     @State private var selection: PhotosPickerItem?
-    @ViewBuilder var label: () -> Label
+    @State private var isLoading = false
+    @State private var showsSource = false
+    @State private var showsLibrary = false
+    @State private var showsCamera = false
+    @State private var errorMessage: String?
+    var label: () -> Label
+
+    init(imageData: Binding<Data?>, removesBackground: Bool = false,
+         isProcessing: Binding<Bool> = .constant(false), @ViewBuilder label: @escaping () -> Label) {
+        self._imageData = imageData
+        self._isProcessing = isProcessing
+        self.removesBackground = removesBackground
+        self.label = label
+    }
 
     var body: some View {
-        PhotosPicker(selection: $selection, matching: .images, photoLibrary: .shared()) {
+        Button {
+            if removesBackground { showsSource = true } else { showsLibrary = true }
+        } label: {
             label()
+        }
+        .disabled(isLoading)
+        .overlay {
+            if isLoading {
+                ProgressView(removesBackground ? "背景を白にしています…" : "写真を読み込んでいます…")
+                    .padding()
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+            }
+        }
+        .confirmationDialog("服の写真を登録", isPresented: $showsSource, titleVisibility: .visible) {
+            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                Button("撮影する") {
+                    Task {
+                        let granted = await AVCaptureDevice.requestAccess(for: .video)
+                        if granted { showsCamera = true }
+                        else { errorMessage = "設定アプリでカメラの使用を許可するか、写真から選んでください。" }
+                    }
+                }
+            }
+            Button("写真から選ぶ") { showsLibrary = true }
+        } message: {
+            Text("服を1点ずつ撮ると、背景を自動で白にできます。")
+        }
+        .photosPicker(isPresented: $showsLibrary, selection: $selection, matching: .images)
+        .fullScreenCover(isPresented: $showsCamera) {
+            ClothingCamera { image in
+                guard let data = image.jpegData(compressionQuality: 1) else {
+                    errorMessage = "写真を読み込めませんでした。もう一度撮影してください。"
+                    return
+                }
+                Task { await process(data) }
+            }
+            .ignoresSafeArea()
+        }
+        .alert("写真を登録できません", isPresented: Binding(
+            get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("閉じる", role: .cancel) { errorMessage = nil }
+        } message: {
+            Text(errorMessage ?? "")
         }
         .onChange(of: selection) { _, new in
             guard let new else { return }
             Task {
-                if let data = try? await new.loadTransferable(type: Data.self) {
-                    let processed = await Self.compress(data)
-                    await MainActor.run { imageData = processed }
+                setProcessing(true)
+                defer { setProcessing(false); selection = nil }
+                do {
+                    guard let data = try await new.loadTransferable(type: Data.self) else {
+                        throw PhotoProcessor.ProcessingError.invalidImage
+                    }
+                    await process(data)
+                } catch {
+                    errorMessage = "写真を読み込めませんでした。別の写真を選んでください。"
                 }
             }
         }
     }
 
-    nonisolated static func compress(_ data: Data) async -> Data {
-        guard let image = UIImage(data: data) else { return data }
-        let maxDim: CGFloat = 1400
-        let size = image.size
-        let scale = min(1, maxDim / max(size.width, size.height))
-        let newSize = CGSize(width: size.width * scale, height: size.height * scale)
-        let renderer = UIGraphicsImageRenderer(size: newSize)
-        let resized = renderer.image { _ in
-            image.draw(in: CGRect(origin: .zero, size: newSize))
+    private func setProcessing(_ value: Bool) {
+        isLoading = value
+        isProcessing = value
+    }
+
+    private func process(_ data: Data) async {
+        setProcessing(true)
+        defer { setProcessing(false) }
+        let removesBackground = removesBackground
+        do {
+            let processed = try await Task.detached(priority: .userInitiated) {
+                try PhotoProcessor.process(data, removesBackground: removesBackground)
+            }.value
+            imageData = processed
+        } catch {
+            errorMessage = (error as? PhotoProcessor.ProcessingError)?.errorDescription
+                ?? "背景を白にできませんでした。服を1点ずつ、背景と色が異なる場所で撮り直してください。"
         }
-        return resized.jpegData(compressionQuality: 0.82) ?? data
+    }
+}
+
+private struct ClothingCamera: UIViewControllerRepresentable {
+    @Environment(\.dismiss) private var dismiss
+    var onCapture: (UIImage) -> Void
+
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController()
+        picker.sourceType = .camera
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+    func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
+
+    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        let parent: ClothingCamera
+        init(parent: ClothingCamera) { self.parent = parent }
+
+        func imagePickerController(_ picker: UIImagePickerController,
+                                   didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+            parent.dismiss()
+            if let image = info[.originalImage] as? UIImage { parent.onCapture(image) }
+        }
+
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { parent.dismiss() }
     }
 }
 

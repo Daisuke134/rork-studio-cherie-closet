@@ -7,6 +7,8 @@ import SwiftData
 
 @main
 struct STUDIOCHERIEApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var subscription = ClosetSubscriptionStore()
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             ClosetItem.self,
@@ -26,8 +28,13 @@ struct STUDIOCHERIEApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(subscription)
                 .tint(Theme.ink)
                 .preferredColorScheme(.light)
+                .task { await subscription.load() }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { Task { await subscription.refreshEntitlement() } }
+                }
         }
         .modelContainer(sharedModelContainer)
     }

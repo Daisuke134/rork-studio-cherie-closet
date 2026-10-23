@@ -123,6 +123,7 @@ struct AddInspirationView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var imageData: Data?
+    @State private var isProcessingPhoto = false
     @State private var title: String = ""
     @State private var note: String = ""
     @State private var tagInput: String = ""
@@ -134,7 +135,7 @@ struct AddInspirationView: View {
                 PaperBackground()
                 ScrollView {
                     VStack(spacing: 20) {
-                        PhotoPickerButton(imageData: $imageData) {
+                        PhotoPickerButton(imageData: $imageData, isProcessing: $isProcessingPhoto) {
                             Color(.secondarySystemBackground)
                                 .frame(height: 360)
                                 .overlay {
@@ -182,6 +183,7 @@ struct AddInspirationView: View {
 
                         Button { save() } label: { Text("理想に追加") }
                             .buttonStyle(InkButtonStyle())
+                            .disabled(isProcessingPhoto)
                             .padding(.top, 6)
                     }
                     .padding(20)
