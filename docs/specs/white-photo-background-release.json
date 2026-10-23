@@ -1,0 +1,49 @@
+{
+  "run_id": "cherie-1.0.1-2",
+  "owner_id": "cherie-white-background-release",
+  "occurrence_id": "artifact-created",
+  "release_sha": "39d00eed5a6da4d41331089bfd2a5772c040c9c8",
+  "loaded_argv": [
+    "xcodebuild archive",
+    "Release",
+    "CODE_SIGNING_ALLOWED=NO",
+    "zsign -f -k <SSOT materialized key> -c <dedicated certificate> -m <dedicated profile>",
+    "ditto -c -k --keepParent Payload"
+  ],
+  "loaded_env": {
+    "ASC_BYPASS_KEYCHAIN": "1"
+  },
+  "phase": "artifact_created",
+  "command": "unsigned main archive, file signing, IPA packaging",
+  "exit_code": 0,
+  "effect": "local_signed_ipa_created; ASC_upload_not_started",
+  "readback": {
+    "archive": "ARCHIVE SUCCEEDED",
+    "certificate_id": "MDM9FMF82Y",
+    "profile_id": "WL8V3976WQ",
+    "profile_state": "ACTIVE",
+    "private_key_matches": true,
+    "artifact": {
+      "source_sha": "39d00eed5a6da4d41331089bfd2a5772c040c9c8",
+      "ipa_sha256": "cf959c700daf64095b9143069e2ffe68ece2ef2aee2589a9e07725b743ab4c6e",
+      "size": 2349904,
+      "app_id": "6766485903",
+      "bundle_id": "app.rork.xhozd938ie79zdqd5plem",
+      "version": "1.0.1",
+      "build": "2",
+      "certificate_id": "MDM9FMF82Y",
+      "profile_id": "WL8V3976WQ",
+      "signer_source_sha": "9299685bab7ef99827e06e5dfda93af747386590"
+    }
+  },
+  "provider_receipt_id": null,
+  "evidence_refs": [
+    "docs/screenshots/closet-monthly-plan.png",
+    "build/release-archive.log",
+    "build/release-signing.log",
+    "build/release-artifact.json"
+  ],
+  "error_class": null,
+  "retryable": false,
+  "next_action": "independent static artifact verification, then upload exact digest"
+}
