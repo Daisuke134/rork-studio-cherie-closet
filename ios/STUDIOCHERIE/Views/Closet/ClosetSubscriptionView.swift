@@ -21,6 +21,9 @@ struct ClosetSubscriptionView: View {
                         if subscription.hasSubscription {
                             Label("月額プランを利用中です", systemImage: "checkmark.circle.fill")
                             Link("購読を管理する", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+                                .simultaneousGesture(TapGesture().onEnded {
+                                    AnalyticsManager.shared.trackSubscriptionManagementOpened()
+                                })
                         } else if let product = subscription.product {
                             Text("\(product.displayPrice) / 月")
                                 .font(.mincho(28, weight: .bold))
@@ -61,5 +64,12 @@ struct ClosetSubscriptionView: View {
             }
         }
         .task { await subscription.load() }
+        .onAppear {
+            // Presented as a sheet from ClosetView when the free 30-item limit is reached.
+            AnalyticsManager.shared.trackPaywallShown(
+                paywallId: ClosetSubscriptionStore.productID,
+                placement: "closet_limit"
+            )
+        }
     }
 }

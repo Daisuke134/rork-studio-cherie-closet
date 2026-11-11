@@ -42,6 +42,13 @@ struct SuggestView: View {
                     if suggestions.isEmpty {
                         emptyAdvice("クローゼットにアイテムを登録すると、買い足し提案が表示されます。")
                     } else {
+                        // Spec §3.4 (closest mapping): this app's core result = the
+                        // outfit/buy-suggestion result list.
+                        Color.clear
+                            .frame(height: 0)
+                            .onAppear {
+                                AnalyticsManager.shared.trackCoreResultViewed(resultType: "outfit_suggestion")
+                            }
                         VStack(spacing: 12) {
                             ForEach(suggestions) { sug in
                                 SuggestionCard(suggestion: sug)

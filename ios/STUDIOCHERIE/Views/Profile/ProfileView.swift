@@ -189,7 +189,11 @@ struct ProfileView: View {
                     settings?.notificationsEnabled = newVal
                     if newVal {
                         Task {
-                            _ = await NotificationService.requestPermission()
+                            let granted = await NotificationService.requestPermission()
+                            AnalyticsManager.shared.trackNotificationPermissionResult(
+                                result: granted ? "granted" : "denied",
+                                source: "profile"
+                            )
                             await NotificationService.refreshDeclutterReminders(
                                 items: allItems,
                                 thresholdMonths: settings?.declutterMonthsThreshold ?? 24

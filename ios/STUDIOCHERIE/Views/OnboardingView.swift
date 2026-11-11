@@ -65,6 +65,9 @@ struct OnboardingView: View {
                 .padding(.bottom, 40)
             }
         }
+        .onAppear {
+            AnalyticsManager.shared.trackOnboardingStarted()
+        }
     }
 
     private var buttonLabel: String {
@@ -93,8 +96,13 @@ struct OnboardingView: View {
             } else {
                 settings.ownerName = nameInput.trimmingCharacters(in: .whitespaces)
                 settings.hasOnboarded = true
+                AnalyticsManager.shared.trackOnboardingCompleted()
                 Task {
                     let granted = await NotificationService.requestPermission()
+                    AnalyticsManager.shared.trackNotificationPermissionResult(
+                        result: granted ? "granted" : "denied",
+                        source: "onboarding"
+                    )
                     settings.notificationPermissionAsked = true
                     settings.notificationsEnabled = granted
                 }

@@ -66,10 +66,22 @@ final class ClosetSubscriptionStore {
         isPurchasing = true
         message = nil
         defer { isPurchasing = false }
+        // Spec §3.3 purchase_started. Trial start/completion ground truth for
+        // this StoreKit-native app comes from ASC (no RevenueCat, spec §3.5 n/a),
+        // so no client trial_started is fired: trial application cannot be
+        // detected reliably from Product.purchase() results alone.
+        AnalyticsManager.shared.trackPurchaseStarted(
+            productId: Self.productID,
+            price: NSDecimalNumber(decimal: product.price).doubleValue,
+            currency: product.priceFormatStyle.currencyCode ?? "unknown",
+            period: "month",
+            trialEligible: product.subscription?.introductoryOffer != nil
+        )
         do {
             switch try await product.purchase() {
             case .success(let result):
                 guard case .verified(let transaction) = result, transaction.productID == Self.productID else {
+                    AnalyticsManager.shared.trackPurchaseFailed(productId: Self.productID, errorCode: "unverified_transaction")
                     message = "購入を確認できませんでした。「購入を復元」からもう一度確認してください。"
                     return
                 }
@@ -78,15 +90,19 @@ final class ClosetSubscriptionStore {
                    let expiration = transaction.expirationDate, expiration > Date() {
                     verifiedExpirationDate = expiration
                 }
+                AnalyticsManager.shared.trackPurchaseCompleted(productId: Self.productID)
                 await transaction.finish()
             case .pending:
+                // No terminal state yet (e.g. Ask to Buy); no purchase outcome event.
                 message = "購入の承認待ちです。承認が完了すると追加登録できます。"
             case .userCancelled:
-                break
+                AnalyticsManager.shared.trackPurchaseCancelled(productId: Self.productID)
             @unknown default:
+                AnalyticsManager.shared.trackPurchaseFailed(productId: Self.productID, errorCode: "unknown_result")
                 message = "購入を完了できませんでした。もう一度お試しください。"
             }
         } catch {
+            AnalyticsManager.shared.trackPurchaseFailed(productId: Self.productID, errorCode: "\((error as NSError).code)")
             message = "購入を完了できませんでした。通信を確認してもう一度お試しください。"
         }
     }
