@@ -33,6 +33,22 @@ struct RootTabView: View {
             CustomTabBar(selection: $selection, declutterCount: declutterCount)
         }
         .background(PaperBackground())
+        .onAppear {
+            AnalyticsManager.shared.trackScreenViewed(screenName: Self.screenName(for: selection))
+        }
+        .onChange(of: selection) { _, newSelection in
+            AnalyticsManager.shared.trackScreenViewed(screenName: Self.screenName(for: newSelection))
+        }
+    }
+
+    private static func screenName(for tab: Tab) -> String {
+        switch tab {
+        case .closet: return "closet"
+        case .inspiration: return "inspiration"
+        case .outfit: return "outfits"
+        case .suggest: return "suggest"
+        case .profile: return "profile"
+        }
     }
 }
 

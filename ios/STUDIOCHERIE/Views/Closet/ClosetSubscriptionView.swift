@@ -70,6 +70,7 @@ struct ClosetSubscriptionView: View {
                 paywallId: ClosetSubscriptionStore.productID,
                 placement: "closet_limit"
             )
+            AnalyticsManager.shared.trackScreenViewed(screenName: "paywall")
         }
     }
 }

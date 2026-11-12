@@ -67,6 +67,10 @@ struct OnboardingView: View {
         }
         .onAppear {
             AnalyticsManager.shared.trackOnboardingStarted()
+            AnalyticsManager.shared.trackScreenViewed(screenName: "onboarding_step_\(pageIndex + 1)")
+        }
+        .onChange(of: pageIndex) { _, newIndex in
+            AnalyticsManager.shared.trackScreenViewed(screenName: "onboarding_step_\(newIndex + 1)")
         }
     }
 
