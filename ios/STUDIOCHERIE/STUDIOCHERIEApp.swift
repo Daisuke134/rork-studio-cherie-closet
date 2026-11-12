@@ -42,7 +42,11 @@ struct STUDIOCHERIEApp: App {
                 .preferredColorScheme(.light)
                 .task { await subscription.load() }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { Task { await subscription.refreshEntitlement() } }
+                    if phase == .active {
+                        Task { await subscription.refreshEntitlement() }
+                        // Issue #47: accumulate distinct open days for the review-prompt gate.
+                        ReviewPromptCoordinator.shared.recordAppOpen()
+                    }
                 }
         }
         .modelContainer(sharedModelContainer)

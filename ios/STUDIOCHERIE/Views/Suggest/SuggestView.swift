@@ -48,6 +48,11 @@ struct SuggestView: View {
                             .frame(height: 0)
                             .onAppear {
                                 AnalyticsManager.shared.trackCoreResultViewed(resultType: "outfit_suggestion")
+                                // Issue #47: value moment — the core result was just
+                                // viewed. System-dialog review request only, gated by
+                                // the Anicca-canonical policy (>=3 distinct open days,
+                                // 120-day cooldown, never first launch).
+                                ReviewPromptCoordinator.shared.requestReviewIfAppropriate()
                             }
                         VStack(spacing: 12) {
                             ForEach(suggestions) { sug in
