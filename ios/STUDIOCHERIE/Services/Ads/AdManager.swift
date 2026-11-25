@@ -3,11 +3,13 @@
 //  STUDIO CHERIE — AdMob (Google Mobile Ads SDK) bootstrap + interstitials.
 //
 //  Ad unit IDs come from Info.plist keys (INFOPLIST_KEY_CHERIE_AD_* build
-//  settings). Until a real AdMob app is registered for STUDIO CHERIE and the
-//  real IDs are injected at build time, the app falls back to Google's
-//  official TEST ad unit IDs and `isConfiguredForProduction` stays false:
-//  no live ad is ever requested with a placeholder ID in a Release build
-//  (Release builds disable ads entirely while IDs are test IDs).
+//  settings). The real AdMob app (pub-9577612143463282) was registered on
+//  2026-11-25 and the real app ID + all three unit IDs are injected via
+//  those build settings, so Release builds now serve live ads and
+//  `isConfiguredForProduction` is true. The Google TEST IDs below remain
+//  only as a safety-net fallback: if the real keys were ever missing, the
+//  app falls back to test IDs and Release builds disable ads entirely
+//  rather than request a live ad with a placeholder ID.
 //
 //  Mediation: enable networks in the AdMob console (AdMob Mediation:
 //  Meta Audience Network, Unity Ads, AppLovin, ironSource, Vungle/Liftoff,
