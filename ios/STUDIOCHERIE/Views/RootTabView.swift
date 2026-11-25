@@ -7,6 +7,7 @@ import SwiftData
 
 struct RootTabView: View {
     @State private var selection: Tab = .closet
+    @Environment(ClosetSubscriptionStore.self) private var subscription
     @Query private var allItems: [ClosetItem]
 
     enum Tab: Hashable {
@@ -30,7 +31,16 @@ struct RootTabView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            CustomTabBar(selection: $selection, declutterCount: declutterCount)
+            VStack(spacing: 0) {
+                // AdMob banner: Inspiration (browsing) tab only, free users only.
+                // Core flows (closet / suggest / outfit / profile) get no banner.
+                if selection == .inspiration && !subscription.hasSubscription {
+                    AdBannerView()
+                        .frame(height: 50)
+                        .background(Theme.paperDeep.opacity(0.85))
+                }
+                CustomTabBar(selection: $selection, declutterCount: declutterCount)
+            }
         }
         .background(PaperBackground())
         .onAppear {

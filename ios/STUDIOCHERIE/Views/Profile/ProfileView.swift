@@ -74,6 +74,12 @@ struct ProfileView: View {
                     settingsBlock
                         .padding(.horizontal, 20)
 
+                    // AdMob native card: Profile footer only, free users only.
+                    if !subscription.hasSubscription {
+                        AdNativeCardView()
+                            .padding(.horizontal, 20)
+                    }
+
                     Spacer().frame(height: 100)
                 }
             }
