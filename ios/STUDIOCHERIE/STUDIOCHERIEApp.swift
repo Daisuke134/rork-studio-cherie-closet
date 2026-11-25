@@ -17,6 +17,9 @@ struct STUDIOCHERIEApp: App {
         // No RevenueCat in this app: purchase ground truth comes from ASC.
         AnalyticsManager.shared.configure(token: Bundle.main.object(forInfoDictionaryKey: "MIXPANEL_TOKEN") as? String ?? "")
         AnalyticsManager.shared.trackAppOpened()
+        // AdMob (free-tier monetization). Consent (UMP) runs first inside
+        // AdManager; subscribed users never see ads (AdPolicy master gate).
+        AdManager.shared.configure()
     }
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([

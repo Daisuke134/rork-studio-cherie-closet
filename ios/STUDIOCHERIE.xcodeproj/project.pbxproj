@@ -49,6 +49,8 @@
 
 /* Begin PBXBuildFile section */
 		C3D4E5F60718293A4B5C6D7E /* Mixpanel in Frameworks */ = {isa = PBXBuildFile; productRef = B2C3D4E5F60718293A4B5C6D /* Mixpanel */; };
+		F1A2B3C4D5E60718293A4B5C /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = E1F2A3B4C5D60718293A4B5C /* GoogleMobileAds */; };
+		F2A3B4C5D6E70718293A4B5C /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = E2F3A4B5C6D70718293A4B5C /* GoogleUserMessagingPlatform */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -57,6 +59,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				C3D4E5F60718293A4B5C6D7E /* Mixpanel in Frameworks */,
+				F1A2B3C4D5E60718293A4B5C /* GoogleMobileAds in Frameworks */,
+				F2A3B4C5D6E70718293A4B5C /* GoogleUserMessagingPlatform in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -118,6 +122,8 @@
 			name = STUDIOCHERIE;
 			packageProductDependencies = (
 				B2C3D4E5F60718293A4B5C6D /* Mixpanel */,
+				E1F2A3B4C5D60718293A4B5C /* GoogleMobileAds */,
+				E2F3A4B5C6D70718293A4B5C /* GoogleUserMessagingPlatform */,
 			);
 			productName = STUDIOCHERIE;
 			productReference = 105FC57A2E9EAD3100EA8BCF /* STUDIOCHERIE.app */;
@@ -204,6 +210,8 @@
 			preferredProjectObjectVersion = 77;
 			packageReferences = (
 				A1B2C3D4E5F60718293A4B5C /* XCRemoteSwiftPackageReference "mixpanel-swift" */,
+				D1E2F3A4B5C60718293A4B5C /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				D2E3F4A5B6C70718293A4B5C /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
 			);
 			productRefGroup = 105FC57B2E9EAD3100EA8BCF /* Products */;
 			projectDirPath = "";
@@ -286,6 +294,22 @@
 				version = 7.1.0;
 			};
 		};
+		D1E2F3A4B5C60718293A4B5C /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.0.0;
+			};
+		};
+		D2E3F4A5B6C70718293A4B5C /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-user-messaging-platform";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -293,6 +317,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A1B2C3D4E5F60718293A4B5C /* XCRemoteSwiftPackageReference "mixpanel-swift" */;
 			productName = Mixpanel;
+		};
+		E1F2A3B4C5D60718293A4B5C /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D1E2F3A4B5C60718293A4B5C /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		E2F3A4B5C6D70718293A4B5C /* GoogleUserMessagingPlatform */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D2E3F4A5B6C70718293A4B5C /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */;
+			productName = GoogleUserMessagingPlatform;
 		};
 /* End XCSwiftPackageProductDependency section */
 
@@ -433,6 +467,8 @@
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "クローゼットのアイテム写真を登録するために使用します。";
 				INFOPLIST_KEY_NSCameraUsageDescription = "アイテムを撮影してクローゼットに登録するために使用します。";
 				INFOPLIST_KEY_CFBundleDisplayName = "STUDIO CHERIE";
+				INFOPLIST_KEY_GADApplicationIdentifier = "ca-app-pub-3940256099942544~1458002511";
+				INFOPLIST_KEY_NSUserTrackingUsageDescription = "広告の効果測定とパーソナライズに使用します。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -470,6 +506,8 @@
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "クローゼットのアイテム写真を登録するために使用します。";
 				INFOPLIST_KEY_NSCameraUsageDescription = "アイテムを撮影してクローゼットに登録するために使用します。";
 				INFOPLIST_KEY_CFBundleDisplayName = "STUDIO CHERIE";
+				INFOPLIST_KEY_GADApplicationIdentifier = "ca-app-pub-3940256099942544~1458002511";
+				INFOPLIST_KEY_NSUserTrackingUsageDescription = "広告の効果測定とパーソナライズに使用します。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

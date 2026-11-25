@@ -8,7 +8,9 @@ import SwiftData
 struct CreateOutfitView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(ClosetSubscriptionStore.self) private var subscription
     @Query(sort: \ClosetItem.addedAt, order: .reverse) private var allItems: [ClosetItem]
+    @Query private var settingsList: [AppSettings]
 
     var targetInspiration: Inspiration? = nil
 
@@ -172,6 +174,11 @@ struct CreateOutfitView: View {
         )
         modelContext.insert(outfit)
         let h = UINotificationFeedbackGenerator(); h.notificationOccurred(.success)
+        // AdMob: natural break after a completed save (frequency-capped in AdPolicy).
+        AdManager.shared.outfitSaveCompleted(
+            hasSubscription: subscription.hasSubscription,
+            hasOnboarded: settingsList.first?.hasOnboarded ?? false
+        )
         dismiss()
     }
 }
