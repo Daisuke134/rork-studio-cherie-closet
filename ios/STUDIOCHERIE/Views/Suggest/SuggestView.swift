@@ -6,6 +6,7 @@
 
 import SwiftUI
 import SwiftData
+import StoreKit
 
 struct SuggestView: View {
     @Query private var items: [ClosetItem]
@@ -14,6 +15,10 @@ struct SuggestView: View {
 
     @State private var showAddMaybe = false
     @State private var maybeDetail: MaybeBuyItem?
+
+    @Environment(\.requestReview) private var requestReview
+    @AppStorage("suggestCoreResultViewCount") private var coreResultViewCount = 0
+    @AppStorage("hasRequestedReviewAfterValue") private var hasRequestedReview = false
 
     private var activeItems: [ClosetItem] { items.filter { $0.status == .active } }
 
@@ -48,6 +53,11 @@ struct SuggestView: View {
                             .frame(height: 0)
                             .onAppear {
                                 AnalyticsManager.shared.trackCoreResultViewed(resultType: "outfit_suggestion")
+                                coreResultViewCount += 1
+                                if coreResultViewCount >= 2, !hasRequestedReview {
+                                    hasRequestedReview = true
+                                    requestReview()
+                                }
                             }
                         VStack(spacing: 12) {
                             ForEach(suggestions) { sug in
