@@ -214,7 +214,7 @@ struct ProfileView: View {
             settingRow(label: "アイテム数", value: "\(allItems.count)")
             divider2
             Button { showSubscription = true } label: {
-                settingRowChevron(label: "月額プラン・購入を復元", value: subscription.hasSubscription ? "利用中" : "30点まで無料")
+                settingRowChevron(label: ClosetRegistrationPolicy.everythingFree ? "ご利用プラン" : "月額プラン・購入を復元", value: ClosetRegistrationPolicy.everythingFree ? "すべて無料" : (subscription.hasSubscription ? "利用中" : "30点まで無料"))
             }
             .buttonStyle(.plain)
             divider2

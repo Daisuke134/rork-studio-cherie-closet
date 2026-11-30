@@ -100,8 +100,7 @@ struct CustomTabBar: View {
         .padding(.bottom, 28)
         .background(
             ZStack(alignment: .top) {
-                Theme.paperDeep.opacity(0.85)
-                    .background(.ultraThinMaterial)
+                Theme.paperDeep.opacity(0.96)
                 Rectangle().fill(Theme.hairline).frame(height: 0.5)
             }
             .ignoresSafeArea(edges: .bottom)

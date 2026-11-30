@@ -12,13 +12,22 @@ struct ClosetSubscriptionView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
                         EditorialHeader(kicker: "MY CLOSET", title: "もっと服を、\nクローゼットに。",
-                                        subtitle: "30点まで無料でお試しいただけます。")
+                                        subtitle: ClosetRegistrationPolicy.everythingFree
+                                        ? "いまはすべて無料でご利用いただけます。"
+                                        : "30点まで無料でお試しいただけます。")
+                        if ClosetRegistrationPolicy.everythingFree {
+                            Text("登録数の上限はありません。コーデの記録も、背景の白化も、そのままお使いください。")
+                                .font(.mincho(16))
+                        } else {
                         Text("31点目からは月額プランで、登録数を気にせず服を追加できます。")
                             .font(.mincho(16))
                         Text("背景の白化・コーデの記録は無料枠でも使えます。プランを終了しても、登録済みの服や写真は残ります。")
                             .font(.gothic(13))
+                        }
 
-                        if subscription.hasSubscription {
+                        if ClosetRegistrationPolicy.everythingFree {
+                            Label("いまはすべて無料です", systemImage: "checkmark.circle.fill")
+                        } else if subscription.hasSubscription {
                             Label("月額プランを利用中です", systemImage: "checkmark.circle.fill")
                             Link("購読を管理する", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
                                 .simultaneousGesture(TapGesture().onEnded {
@@ -44,11 +53,13 @@ struct ClosetSubscriptionView: View {
                                 .buttonStyle(InkButtonStyle())
                         }
 
-                        if let message = subscription.message {
+                        if !ClosetRegistrationPolicy.everythingFree, let message = subscription.message {
                             Text(message).font(.gothic(13)).foregroundStyle(Theme.inkSoft)
                         }
+                        if !ClosetRegistrationPolicy.everythingFree {
                         Button("購入を復元") { Task { await subscription.restore() } }
                             .disabled(subscription.isPurchasing)
+                        }
                         Link("プライバシーポリシー", destination: URL(string: "https://studiocherie.official.ec/privacy")!)
                         Link("利用規約", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                         Link("STUDIO CHERIE 公式サイト", destination: URL(string: "https://aniccaai.com/studio-cherie")!)
@@ -57,20 +68,23 @@ struct ClosetSubscriptionView: View {
                     .foregroundStyle(Theme.ink)
                 }
             }
-            .navigationTitle("月額プラン")
+            .navigationTitle(ClosetRegistrationPolicy.everythingFree ? "ご利用プラン" : "月額プラン")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("閉じる") { dismiss() } }
             }
         }
-        .task { await subscription.load() }
+        .task { if !ClosetRegistrationPolicy.everythingFree { await subscription.load() } }
         .onAppear {
-            // Presented as a sheet from ClosetView when the free 30-item limit is reached.
-            AnalyticsManager.shared.trackPaywallShown(
-                paywallId: ClosetSubscriptionStore.productID,
-                placement: "closet_limit"
+            AnalyticsManager.shared.trackScreenViewed(
+                screenName: ClosetRegistrationPolicy.everythingFree ? "plan_free" : "paywall"
             )
-            AnalyticsManager.shared.trackScreenViewed(screenName: "paywall")
+            if !ClosetRegistrationPolicy.everythingFree {
+                AnalyticsManager.shared.trackPaywallShown(
+                    paywallId: ClosetSubscriptionStore.productID,
+                    placement: "closet_limit"
+                )
+            }
         }
     }
 }

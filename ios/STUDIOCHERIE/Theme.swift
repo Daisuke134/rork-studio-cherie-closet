@@ -1,28 +1,33 @@
 //
 //  Theme.swift
-//  STUDIO CHERIE — Editorial Japanese fashion aesthetic
+//  STUDIO CHERIE — matches the official BASE shop
+//  https://studiocherie.official.ec
+//  Colors taken from the live shop on 2026-11-30:
+//    body background #6A5B4B, gradient 90deg #8A7966 → #4B3E31
+//    text/title #F5EFE6, light text #ffffff
+//    primary #928452, accent #E88F0B
 //
 
 import SwiftUI
 
 enum Theme {
-    // Warm paper background
-    static let paper = Color(red: 0.957, green: 0.929, blue: 0.875) // #F4ECDF
-    static let paperDeep = Color(red: 0.929, green: 0.894, blue: 0.831)
-    static let card = Color(red: 0.984, green: 0.969, blue: 0.937)
+    // BASE shop body / gradient
+    static let paper = Color(red: 0x6A/255, green: 0x5B/255, blue: 0x4B/255) // #6A5B4B
+    static let paperDeep = Color(red: 0x4B/255, green: 0x3E/255, blue: 0x31/255) // #4B3E31
+    static let paperLight = Color(red: 0x8A/255, green: 0x79/255, blue: 0x66/255) // #8A7966
+    static let card = Color(red: 0x5C/255, green: 0x4E/255, blue: 0x3F/255)
 
-    // Ink for text
-    static let ink = Color(red: 0.122, green: 0.102, blue: 0.090) // #1F1A17
-    static let inkSoft = Color(red: 0.349, green: 0.310, blue: 0.275)
-    static let inkMute = Color(red: 0.502, green: 0.471, blue: 0.435)
+    // Cream / white text (shop --text-color / --light-text-color)
+    static let ink = Color(red: 0xF5/255, green: 0xEF/255, blue: 0xE6/255) // #F5EFE6
+    static let inkSoft = Color(red: 0xE8/255, green: 0xE0/255, blue: 0xD4/255)
+    static let inkMute = Color(red: 0xC9/255, green: 0xBE/255, blue: 0xAD/255)
 
-    // Accents
-    static let gold = Color(red: 0.651, green: 0.545, blue: 0.357) // #A68B5B
-    static let rose = Color(red: 0.780, green: 0.569, blue: 0.541) // #C7918A
+    // Shop primary and accent
+    static let gold = Color(red: 0x92/255, green: 0x84/255, blue: 0x52/255) // #928452
+    static let rose = Color(red: 0xE8/255, green: 0x8F/255, blue: 0x0B/255) // #E88F0B
     static let sage = Color(red: 0.580, green: 0.620, blue: 0.522)
 
-    // Hairline
-    static let hairline = Color(red: 0.804, green: 0.761, blue: 0.690)
+    static let hairline = Color(red: 0xC4/255, green: 0xB3/255, blue: 0x96/255).opacity(0.55)
 }
 
 extension Font {
@@ -51,17 +56,21 @@ extension Font {
 struct PaperBackground: View {
     var body: some View {
         ZStack {
-            Theme.paper.ignoresSafeArea()
-            // Subtle vignette
-            RadialGradient(
-                colors: [.clear, Color.black.opacity(0.05)],
-                center: .center,
-                startRadius: 200,
-                endRadius: 600
+            LinearGradient(
+                colors: [Theme.paperLight, Theme.paper, Theme.paperDeep],
+                startPoint: .leading,
+                endPoint: .trailing
             )
             .ignoresSafeArea()
-            .blendMode(.multiply)
+            // Soft vertical depth so typography stays readable on a phone
+            LinearGradient(
+                colors: [Color.black.opacity(0.08), Color.clear, Color.black.opacity(0.18)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
         }
+        .preferredColorScheme(.dark)
     }
 }
 
@@ -109,7 +118,7 @@ struct PaperCard<Content: View>: View {
                 RoundedRectangle(cornerRadius: 4)
                     .strokeBorder(Theme.hairline.opacity(0.6), lineWidth: 0.5)
             }
-            .shadow(color: .black.opacity(0.04), radius: 8, x: 0, y: 4)
+            .shadow(color: .black.opacity(0.18), radius: 8, x: 0, y: 4)
     }
 }
 
@@ -119,7 +128,7 @@ struct InkButtonStyle: ButtonStyle {
         configuration.label
             .font(.gothic(14, weight: .semibold))
             .tracking(2)
-            .foregroundStyle(filled ? Theme.paper : Theme.ink)
+            .foregroundStyle(filled ? Theme.paperDeep : Theme.ink)
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity)
             .background(filled ? Theme.ink : Color.clear)
@@ -139,7 +148,7 @@ struct GoldChipStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.gothic(12, weight: .medium))
-            .foregroundStyle(selected ? Theme.paper : Theme.ink)
+            .foregroundStyle(selected ? Theme.paperDeep : Theme.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .background(selected ? Theme.ink : Theme.card)

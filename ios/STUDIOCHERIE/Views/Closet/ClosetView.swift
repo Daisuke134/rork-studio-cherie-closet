@@ -111,12 +111,14 @@ struct ClosetView: View {
                 StatBlock(value: items.filter { $0.status == .decluttered }.count, label: "断捨離")
             }
             .padding(.top, 14)
-            if !subscription.hasSubscription {
-                Text("登録 \(items.count)点 · 30点まで無料、31点目から月額プラン")
-                    .font(.gothic(11))
-                    .foregroundStyle(Theme.inkMute)
-                    .padding(.top, 8)
-            }
+            Text(ClosetRegistrationPolicy.everythingFree
+                 ? "登録 \(items.count)点 · いまはすべて無料です"
+                 : (subscription.hasSubscription
+                    ? "登録 \(items.count)点 · 月額プラン利用中"
+                    : "登録 \(items.count)点 · 30点まで無料、31点目から月額プラン"))
+                .font(.gothic(11))
+                .foregroundStyle(Theme.inkMute)
+                .padding(.top, 8)
         }
     }
 

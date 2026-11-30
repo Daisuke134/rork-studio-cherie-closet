@@ -2,8 +2,17 @@ import StoreKit
 import Observation
 
 enum ClosetRegistrationPolicy {
-    nonisolated static func allowsRegistration(itemCount: Int, hasSubscription: Bool) -> Bool {
-        hasSubscription || itemCount < 30
+    /// 2026-11-30: Chie asked in the STUDIO CHERIE LINE group to make everything free for now.
+    /// Set this back to false to restore the 30-item free cap and paywall.
+    nonisolated static let everythingFree = true
+
+    nonisolated static func allowsRegistration(
+        itemCount: Int,
+        hasSubscription: Bool,
+        everythingFree: Bool = ClosetRegistrationPolicy.everythingFree
+    ) -> Bool {
+        if everythingFree { return true }
+        return hasSubscription || itemCount < 30
     }
 }
 
