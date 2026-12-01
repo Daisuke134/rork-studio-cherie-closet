@@ -150,7 +150,7 @@ struct ProfileView: View {
             HStack(spacing: 10) {
                 ForEach(items) { item in
                     VStack(alignment: .leading, spacing: 6) {
-                        Color(.secondarySystemBackground)
+                        Theme.card
                             .frame(width: 110, height: 130)
                             .overlay {
                                 ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
@@ -345,7 +345,7 @@ struct DeclutterAlertRow: View {
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 12) {
-                Color(.secondarySystemBackground)
+                Theme.card
                     .frame(width: 60, height: 76)
                     .overlay { ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol) }
                     .clipShape(.rect(cornerRadius: 3))

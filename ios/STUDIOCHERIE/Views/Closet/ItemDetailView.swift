@@ -16,7 +16,7 @@ struct ItemDetailView: View {
                 PaperBackground()
                 ScrollView {
                     VStack(spacing: 20) {
-                        Color(.secondarySystemBackground)
+                        Theme.card
                             .frame(height: 380)
                             .overlay {
                                 ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)

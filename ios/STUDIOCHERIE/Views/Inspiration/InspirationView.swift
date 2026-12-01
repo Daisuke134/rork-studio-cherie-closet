@@ -37,7 +37,7 @@ struct InspirationView: View {
                     } else {
                         LazyVGrid(columns: columns, spacing: 8) {
                             ForEach(inspirations) { inspo in
-                                Color(.secondarySystemBackground)
+                                Theme.card
                                     .frame(height: cardHeight(for: inspo))
                                     .overlay {
                                         ItemImage(data: inspo.imageData, fallbackSymbol: "heart")
@@ -136,7 +136,7 @@ struct AddInspirationView: View {
                 ScrollView {
                     VStack(spacing: 20) {
                         PhotoPickerButton(imageData: $imageData, isProcessing: $isProcessingPhoto) {
-                            Color(.secondarySystemBackground)
+                            Theme.card
                                 .frame(height: 360)
                                 .overlay {
                                     if imageData == nil {
@@ -258,7 +258,7 @@ struct InspirationDetailView: View {
                 PaperBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Color(.secondarySystemBackground)
+                        Theme.card
                             .frame(height: 460)
                             .overlay { ItemImage(data: inspiration.imageData) }
                             .clipShape(.rect(cornerRadius: 4))

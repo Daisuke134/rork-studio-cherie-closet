@@ -34,7 +34,7 @@ struct CreateOutfitView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         if let target = targetInspiration {
                             HStack(spacing: 12) {
-                                Color(.secondarySystemBackground)
+                                Theme.card
                                     .frame(width: 60, height: 80)
                                     .overlay { ItemImage(data: target.imageData) }
                                     .clipShape(.rect(cornerRadius: 3))
@@ -66,7 +66,7 @@ struct CreateOutfitView: View {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 8) {
                                     ForEach(selectedItems) { item in
-                                        Color(.secondarySystemBackground)
+                                        Theme.card
                                             .frame(width: 80, height: 100)
                                             .overlay {
                                                 ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
@@ -114,7 +114,7 @@ struct CreateOutfitView: View {
                             ], spacing: 8) {
                                 ForEach(available) { item in
                                     let chosen = selectedIDs.contains(item.id)
-                                    Color(.secondarySystemBackground)
+                                    Theme.card
                                         .frame(height: 110)
                                         .overlay {
                                             ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
@@ -199,7 +199,7 @@ struct OutfitDetailView: View {
                     VStack(alignment: .leading, spacing: 20) {
                         if let inspo {
                             HStack(spacing: 12) {
-                                Color(.secondarySystemBackground)
+                                Theme.card
                                     .frame(width: 60, height: 80)
                                     .overlay { ItemImage(data: inspo.imageData) }
                                     .clipShape(.rect(cornerRadius: 3))
@@ -227,7 +227,7 @@ struct OutfitDetailView: View {
                         ], spacing: 8) {
                             ForEach(resolved) { item in
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Color(.secondarySystemBackground)
+                                    Theme.card
                                         .frame(height: 180)
                                         .overlay {
                                             ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)

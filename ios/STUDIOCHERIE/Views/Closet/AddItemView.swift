@@ -71,7 +71,7 @@ struct AddItemView: View {
 
     private var photoSection: some View {
         PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessingPhoto) {
-            Color(.secondarySystemBackground)
+            Theme.card
                 .frame(height: 280)
                 .overlay {
                     if imageData == nil {

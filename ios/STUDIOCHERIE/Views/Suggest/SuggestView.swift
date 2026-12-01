@@ -315,7 +315,7 @@ struct MaybeBuyCard: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Color(.secondarySystemBackground)
+            Theme.card
                 .frame(width: 80, height: 100)
                 .overlay {
                     ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
@@ -409,7 +409,7 @@ struct AddMaybeBuyView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessingPhoto) {
-                            Color(.secondarySystemBackground)
+                            Theme.card
                                 .frame(height: 280)
                                 .overlay {
                                     if imageData == nil {
@@ -526,7 +526,7 @@ struct MaybeBuyDetailView: View {
                 PaperBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Color(.secondarySystemBackground)
+                        Theme.card
                             .frame(height: 360)
                             .overlay { ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol) }
                             .clipShape(.rect(cornerRadius: 4))
