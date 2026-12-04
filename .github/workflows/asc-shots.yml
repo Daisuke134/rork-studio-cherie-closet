@@ -1,0 +1,25 @@
+name: ASC live screenshots
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        required: true
+        default: "ai.anicca.app.ios"
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - name: Fetch
+        env:
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: mkdir -p out && python3 scripts/asc_shots.py "${{ inputs.bundle_id }}" out | tee out/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: asc-live-shots
+          path: out/
