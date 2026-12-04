@@ -1,0 +1,27 @@
+name: ASC Inspect or Submit
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "inspect or submit"
+        required: true
+        default: "inspect"
+      marketing_version:
+        description: "Version"
+        required: true
+        default: "1.0.5"
+
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - name: Run
+        env:
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 scripts/asc_submit.py "${{ inputs.mode }}" "${{ inputs.marketing_version }}" app.rork.xhozd938ie79zdqd5plem
