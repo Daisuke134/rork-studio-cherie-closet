@@ -102,6 +102,17 @@ jobs:
             2>&1 | tee export.log | tail -30
           ls -la build/ipa
 
+      - name: Upload IPA to App Store Connect
+        working-directory: ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          xcrun altool --upload-app --type ios \
+            --file build/ipa/*.ipa \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee upload.log | tail -30
+
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
@@ -117,4 +128,5 @@ jobs:
           path: |
             ios/archive.log
             ios/export.log
+            ios/upload.log
           if-no-files-found: ignore
