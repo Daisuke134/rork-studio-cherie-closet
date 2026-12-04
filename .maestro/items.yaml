@@ -39,6 +39,9 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - tapOn: "例：白ブラウス"
 - inputText: "白ブラウス"
 - tapOn: "ブランド"
+- scrollUntilVisible:
+    element: "クローゼットに登録"
+    direction: DOWN
 - tapOn: "クローゼットに登録"
 - assertVisible: "白ブラウス"
 - takeScreenshot: 13-item-registered
@@ -58,5 +61,8 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - inputText: "白シャツ"
 - tapOn: "ブランド"
 - takeScreenshot: 17-edit
+- scrollUntilVisible:
+    element: "変更を保存"
+    direction: DOWN
 - tapOn: "変更を保存"
 - takeScreenshot: 18-after-edit
