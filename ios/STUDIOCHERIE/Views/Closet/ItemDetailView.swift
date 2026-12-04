@@ -84,7 +84,7 @@ struct ItemDetailView: View {
 
                         // Wear stats
                         HStack(spacing: 12) {
-                            statCard(value: "\(item.wearCount)", label: "着用回数")
+                            wearCard
                             statCard(
                                 value: item.lastUsedAt.map(formatDate) ?? "—",
                                 label: "前回着用",
@@ -163,6 +163,57 @@ struct ItemDetailView: View {
             RoundedRectangle(cornerRadius: 4)
                 .strokeBorder(Theme.hairline.opacity(0.5), lineWidth: 0.5)
         }
+    }
+
+    private var wearCard: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                Text("\(item.wearCount)")
+                    .font(.serifEditorial(28, weight: .light))
+                    .foregroundStyle(Theme.ink)
+                Spacer()
+                Button {
+                    adjustWear(-1)
+                } label: {
+                    Image(systemName: "minus.circle")
+                        .font(.system(size: 18))
+                        .foregroundStyle(item.wearCount > 0 ? Theme.ink : Theme.hairline)
+                }
+                .buttonStyle(.plain)
+                .disabled(item.wearCount <= 0)
+                Button {
+                    adjustWear(+1)
+                } label: {
+                    Image(systemName: "plus.circle")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Theme.ink)
+                }
+                .buttonStyle(.plain)
+            }
+            Text("着用回数")
+                .font(.gothic(9))
+                .tracking(2)
+                .foregroundStyle(Theme.inkMute)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Theme.card)
+        .clipShape(.rect(cornerRadius: 4))
+        .overlay {
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(Theme.hairline.opacity(0.5), lineWidth: 0.5)
+        }
+    }
+
+    private func adjustWear(_ delta: Int) {
+        item.wearCount = max(0, item.wearCount + delta)
+        if delta > 0 {
+            item.lastUsedAt = Date()
+        } else if item.wearCount == 0 {
+            item.lastUsedAt = nil
+        }
+        let h = UIImpactFeedbackGenerator(style: .soft)
+        h.impactOccurred()
     }
 
     private func statusButton(_ s: ItemStatus, label: String, subtitle: String? = nil) -> some View {
