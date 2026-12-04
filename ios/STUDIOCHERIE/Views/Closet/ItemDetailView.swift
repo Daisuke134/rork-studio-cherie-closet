@@ -9,6 +9,7 @@ struct ItemDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Bindable var item: ClosetItem
+    @State private var showEdit = false
 
     var body: some View {
         NavigationStack {
@@ -118,7 +119,14 @@ struct ItemDetailView: View {
                     Button("閉じる") { dismiss() }
                         .foregroundStyle(Theme.ink)
                 }
-                ToolbarItem(placement: .primaryAction) {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Button {
+                        showEdit = true
+                    } label: {
+                        Label("編集", systemImage: "pencil")
+                            .font(.gothic(12, weight: .semibold))
+                    }
+                    .foregroundStyle(Theme.ink)
                     Button {
                         item.wearCount += 1
                         item.lastUsedAt = Date()
@@ -130,6 +138,9 @@ struct ItemDetailView: View {
                     }
                     .foregroundStyle(Theme.gold)
                 }
+            }
+            .sheet(isPresented: $showEdit) {
+                EditItemView(item: item)
             }
         }
     }
