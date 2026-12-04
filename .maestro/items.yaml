@@ -1,0 +1,57 @@
+appId: app.rork.xhozd938ie79zdqd5plem
+---
+- launchApp:
+    clearState: true
+- repeat:
+    while:
+      visible: "つづける"
+    commands:
+      - tapOn: "つづける"
+- tapOn: "はじめる"
+- tapOn: "例：ちえ"
+- inputText: "テスト"
+- tapOn: "クローゼットを開く"
+- assertVisible: "クローゼット"
+# add item with a photo
+- tapOn:
+    point: "87%,81%"
+- assertVisible: "新しいアイテム"
+- takeScreenshot: 10-add-item-form
+- tapOn: "撮影・写真を選ぶ"
+- tapOn: "写真から選ぶ"
+- runFlow:
+    when:
+      visible: "許可"
+    commands:
+      - tapOn: "許可"
+- waitForAnimationToEnd
+- takeScreenshot: 11-photo-picker
+- tapOn:
+    point: "20%,30%"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 12-photo-selected
+- tapOn: "例：白ブラウス"
+- inputText: "白ブラウス"
+- hideKeyboard
+- tapOn: "クローゼットに登録"
+- assertVisible: "白ブラウス"
+- takeScreenshot: 13-item-registered
+# open detail, wear count, edit
+- tapOn: "白ブラウス"
+- assertVisible: "着用回数"
+- takeScreenshot: 14-detail
+- tapOn: "着た"
+- takeScreenshot: 15-wear-1
+- tapOn:
+    point: "88%,58%"
+- takeScreenshot: 16-wear-adjusted
+- tapOn: "編集"
+- assertVisible: "アイテムを編集"
+- tapOn: "白ブラウス"
+- eraseText: 10
+- inputText: "白シャツ"
+- hideKeyboard
+- takeScreenshot: 17-edit
+- tapOn: "変更を保存"
+- takeScreenshot: 18-after-edit
