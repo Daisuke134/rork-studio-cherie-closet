@@ -1,0 +1,60 @@
+name: Maestro E2E (video + screenshots)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
+          sudo xcode-select -s "$XCODE_APP"
+      - name: Install Maestro
+        run: |
+          brew install openjdk@17 || true
+          export PATH="/opt/homebrew/opt/openjdk@17/bin:$PATH"
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          echo "/opt/homebrew/opt/openjdk@17/bin" >> "$GITHUB_PATH"
+      - name: Boot simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for r, ds in d.items() if "iOS" in r for x in ds if x["isAvailable"] and x["name"].startswith("iPhone")))
+          ')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Build for simulator
+        working-directory: ios
+        run: |
+          xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -5
+          APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
+          xcrun simctl install "$UDID" "$APP"
+      - name: Run flow with video
+        run: |
+          mkdir -p out
+          xcrun simctl io "$UDID" recordVideo --codec h264 out/cherie-e2e.mp4 &
+          REC=$!
+          sleep 3
+          set +e
+          (cd out && maestro test --udid "$UDID" ../.maestro/cherie-e2e.yaml)
+          RC=$?
+          xcrun simctl io "$UDID" screenshot out/final.png
+          kill -INT $REC; sleep 3
+          exit $RC
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cherie-maestro-e2e
+          path: |
+            out/*.mp4
+            out/*.png
+            ~/.maestro/tests/**

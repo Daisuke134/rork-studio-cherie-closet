@@ -1,0 +1,29 @@
+appId: app.rork.xhozd938ie79zdqd5plem
+---
+- launchApp:
+    clearState: true
+- takeScreenshot: 01-onboarding-1
+- repeat:
+    while:
+      visible: "つづける"
+    commands:
+      - tapOn: "つづける"
+- takeScreenshot: 02-onboarding-last
+- tapOn: "はじめる"
+- tapOn: "例：ちえ"
+- inputText: "テスト"
+- takeScreenshot: 03-name
+- tapOn: "クローゼットを開く"
+- assertVisible: "クローゼット"
+- takeScreenshot: 04-closet
+- tapOn: "理想"
+- takeScreenshot: 05-inspiration
+- tapOn: "コーデ"
+- takeScreenshot: 06-outfit
+- tapOn: "提案"
+- takeScreenshot: 07-suggest
+- tapOn: "プロフィール"
+- takeScreenshot: 08-profile
+- tapOn: "クローゼット"
+- assertVisible: "クローゼット"
+- takeScreenshot: 09-closet-again
