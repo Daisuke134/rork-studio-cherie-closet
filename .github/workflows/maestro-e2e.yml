@@ -46,14 +46,14 @@ jobs:
       - name: Run flow with video
         run: |
           mkdir -p out
-          mkdir -p /tmp/photo && curl -sL -o /tmp/photo/shirt.jpg "https://picsum.photos/id/1025/800/1000" || true
-          xcrun simctl addmedia "$UDID" /tmp/photo/shirt.jpg || true
+          xcrun simctl addmedia "$UDID" .maestro/fixtures/shirt.jpg
           xcrun simctl io "$UDID" recordVideo --codec h264 out/cherie-e2e.mp4 &
           REC=$!
           sleep 3
           set +e
           (cd out && maestro test --udid "$UDID" ../.maestro/${{ inputs.flow }})
           RC=$?
+          mkdir -p out/maestro-tests && cp -R ~/.maestro/tests/. out/maestro-tests/ || true
           xcrun simctl io "$UDID" screenshot out/final.png
           kill -INT $REC; sleep 3
           exit $RC
@@ -64,4 +64,5 @@ jobs:
           path: |
             out/*.mp4
             out/*.png
+            out/maestro-tests/**
             ~/.maestro/tests/**

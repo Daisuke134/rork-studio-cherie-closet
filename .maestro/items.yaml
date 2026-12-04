@@ -31,6 +31,11 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: 12-photo-selected
+- runFlow:
+    when:
+      visible: "写真を登録できません"
+    commands:
+      - tapOn: "閉じる"
 - tapOn: "例：白ブラウス"
 - inputText: "白ブラウス"
 - hideKeyboard
