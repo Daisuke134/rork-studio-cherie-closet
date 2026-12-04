@@ -14,6 +14,7 @@ struct AddItemView: View {
     @State private var imageData: Data?
     @State private var isProcessingPhoto = false
     @State private var showSubscription = false
+    @State private var showSaveError = false
     @State private var category: ItemCategory = .tops
     @State private var subLabel: String = ""
     @State private var brand: String = ""
@@ -67,6 +68,11 @@ struct AddItemView: View {
             }
         }
         .sheet(isPresented: $showSubscription) { ClosetSubscriptionView() }
+        .alert("服を登録できませんでした", isPresented: $showSaveError) {
+            Button("閉じる", role: .cancel) {}
+        } message: {
+            Text("入力内容はこの画面に残っています。もう一度お試しください。")
+        }
     }
 
     private var photoSection: some View {
@@ -189,6 +195,13 @@ struct AddItemView: View {
             imageData: imageData
         )
         modelContext.insert(item)
+        do {
+            try modelContext.save()
+        } catch {
+            modelContext.delete(item)
+            showSaveError = true
+            return
+        }
         let h = UINotificationFeedbackGenerator()
         h.notificationOccurred(.success)
         dismiss()

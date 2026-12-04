@@ -73,6 +73,8 @@ struct ProfileView: View {
                     SectionHeader(title: "設定")
                     settingsBlock
                         .padding(.horizontal, 20)
+                    ClosetBackupControls()
+                        .padding(.horizontal, 20)
 
                     Spacer().frame(height: 100)
                 }
