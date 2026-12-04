@@ -18,14 +18,18 @@ struct STUDIOCHERIEApp: App {
         AnalyticsManager.shared.configure(token: Bundle.main.object(forInfoDictionaryKey: "MIXPANEL_TOKEN") as? String ?? "")
         AnalyticsManager.shared.trackAppOpened()
     }
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
+    static var storeSchema: Schema {
+        Schema([
             ClosetItem.self,
             Inspiration.self,
             Outfit.self,
             MaybeBuyItem.self,
             AppSettings.self,
         ])
+    }
+
+    var sharedModelContainer: ModelContainer = {
+        let schema = STUDIOCHERIEApp.storeSchema
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         do {
             return try ModelContainer(for: schema, configurations: [modelConfiguration])

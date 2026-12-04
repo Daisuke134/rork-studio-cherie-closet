@@ -134,7 +134,7 @@ struct OutfitCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 ForEach(resolved.prefix(4)) { item in
-                    Color(.secondarySystemBackground)
+                    Theme.card
                         .frame(height: 130)
                         .overlay {
                             ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
@@ -142,7 +142,7 @@ struct OutfitCard: View {
                         .clipShape(.rect(cornerRadius: 3))
                 }
                 if resolved.count > 4 {
-                    Color(.secondarySystemBackground)
+                    Theme.card
                         .frame(height: 130)
                         .overlay {
                             Text("+\(resolved.count - 4)")
@@ -198,7 +198,7 @@ struct SuggestedOutfitCard: View {
             ZStack(alignment: .topLeading) {
                 HStack(spacing: 4) {
                     ForEach(suggestion.items.prefix(3)) { item in
-                        Color(.secondarySystemBackground)
+                        Theme.card
                             .frame(width: 70, height: 96)
                             .overlay {
                                 ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
@@ -264,7 +264,7 @@ struct SuggestedOutfitDetailView: View {
                         ], spacing: 8) {
                             ForEach(suggestion.items) { item in
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Color(.secondarySystemBackground)
+                                    Theme.card
                                         .frame(height: 180)
                                         .overlay {
                                             ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)

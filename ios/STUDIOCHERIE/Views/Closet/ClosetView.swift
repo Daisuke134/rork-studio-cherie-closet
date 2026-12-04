@@ -220,7 +220,7 @@ struct ClosetItemCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Color(.secondarySystemBackground)
+            Theme.card
                 .frame(height: 200)
                 .overlay {
                     ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
