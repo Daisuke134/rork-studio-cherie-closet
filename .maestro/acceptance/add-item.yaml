@@ -1,0 +1,44 @@
+# 受入: 新規インストール -> オンボーディング -> 写真つきアイテム登録 (#1396 データ作成側)
+appId: app.rork.xhozd938ie79zdqd5plem
+---
+- launchApp:
+    clearState: true
+- repeat:
+    while:
+      visible: "つづける"
+    commands:
+      - tapOn: "つづける"
+- tapOn: "はじめる"
+- tapOn: "例：ちえ"
+- inputText: "テスト"
+- tapOn: "クローゼットを開く"
+- assertVisible: "クローゼット"
+- tapOn:
+    point: "87%,81%"
+- assertVisible: "新しいアイテム"
+- tapOn: "撮影・写真を選ぶ"
+- tapOn: "写真から選ぶ"
+- runFlow:
+    when:
+      visible: "許可"
+    commands:
+      - tapOn: "許可"
+- waitForAnimationToEnd
+- tapOn:
+    point: "20%,30%"
+- waitForAnimationToEnd:
+    timeout: 8000
+- runFlow:
+    when:
+      visible: "写真を登録できません"
+    commands:
+      - tapOn: "閉じる"
+- tapOn: "例：白ブラウス"
+- inputText: "白ブラウス"
+- tapOn: "ブランド"
+- scrollUntilVisible:
+    element: "クローゼットに登録"
+    direction: DOWN
+- tapOn: "クローゼットに登録"
+- assertVisible: "白ブラウス"
+- takeScreenshot: a01-item-registered

@@ -1,0 +1,7 @@
+# 受入: 更新/再起動後もオンボーディング完了状態が保持される (#1396 検証側)
+# オンボーディングが再表示されたらこのフローが失敗する。
+appId: app.rork.xhozd938ie79zdqd5plem
+---
+- launchApp
+- assertNotVisible: "つづける"
+- assertVisible: "クローゼット"

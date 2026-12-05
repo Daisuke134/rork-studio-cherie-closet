@@ -92,8 +92,13 @@ struct AddItemView: View {
                         }
                         .foregroundStyle(Theme.inkMute)
                         .padding(.horizontal, 16)
-                    } else {
-                        ItemImage(data: imageData)
+                    } else if let imageData, let ui = UIImage(data: imageData) {
+                        // Fit (not fill) so the whole garment is visible before saving.
+                        Image(uiImage: ui)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .padding(8)
+                            .allowsHitTesting(false)
                     }
                 }
                 .clipShape(.rect(cornerRadius: 4))

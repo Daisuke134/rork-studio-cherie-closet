@@ -12,16 +12,16 @@ struct ClosetBackupControls: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Button("服のバックアップを書き出す", action: export)
-            Button("バックアップから服を復元") { importing = true }
-            Text("写真と登録情報が入ったファイルです。安全な場所に保存してください。")
+            Button("服のデータを保存する", action: export)
+            Button("保存した服のデータを読み込む") { importing = true }
+            Text("写真と登録した情報をまとめて保存します。機種変更のときに読み込めば元に戻ります。")
                 .font(.footnote)
                 .foregroundStyle(Theme.inkMute)
         }
         .fileExporter(isPresented: $exporting, document: document,
                       contentType: .json, defaultFilename: "Studio-Cherie-Closet") { result in
             document = nil
-            if case .failure = result { show("バックアップを書き出せませんでした。") }
+            if case .failure(let error) = result { show("保存できませんでした。\(error.localizedDescription)") }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json], allowsMultipleSelection: false) { result in
             do {
@@ -29,12 +29,12 @@ struct ClosetBackupControls: View {
                 let accessing = url.startAccessingSecurityScopedResource()
                 defer { if accessing { url.stopAccessingSecurityScopedResource() } }
                 let count = try ClosetBackup.restore(Data(contentsOf: url), into: modelContext)
-                show(count == 0 ? "追加できる服はありませんでした。" : "\(count)点の服を復元しました。")
+                show(count == 0 ? "追加できる服はありませんでした。" : "\(count)点の服を読み込みました。")
             } catch {
-                show("バックアップを復元できませんでした。書き出したファイルを確認してください。")
+                show("読み込めませんでした。\(error.localizedDescription)")
             }
         }
-        .alert("服のバックアップ", isPresented: $showingResult) {
+        .alert("服のデータ", isPresented: $showingResult) {
             Button("閉じる", role: .cancel) {}
         } message: {
             Text(message)
@@ -46,7 +46,7 @@ struct ClosetBackupControls: View {
             document = BackupDocument(data: try ClosetBackup.export(from: modelContext))
             exporting = true
         } catch {
-            show("バックアップを作成できませんでした。")
+            show("保存できませんでした。\(error.localizedDescription)")
         }
     }
 
