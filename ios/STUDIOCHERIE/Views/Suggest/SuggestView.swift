@@ -523,6 +523,7 @@ struct MaybeBuyDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var item: MaybeBuyItem
     @Query private var allItems: [ClosetItem]
+    @State private var showTryOn = false
 
     private var closet: [ClosetItem] { allItems.filter { $0.status == .active } }
     private var combos: Int { ComboEngine.estimateCombos(for: item, with: closet) }
@@ -607,6 +608,12 @@ struct MaybeBuyDetailView: View {
                                 .foregroundStyle(Theme.inkSoft)
                         }
 
+                        // Issue #1399 — 写真で全身に試着（まずは無料）。
+                        Button { showTryOn = true } label: {
+                            Text(item.tryOnImageData == nil ? "全身写真で試着して見る" : "試着イメージを見る")
+                        }
+                        .buttonStyle(InkButtonStyle(filled: false))
+
                         VStack(spacing: 10) {
                             Button {
                                 item.decision = .bought
@@ -642,6 +649,9 @@ struct MaybeBuyDetailView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("閉じる") { dismiss() }.foregroundStyle(Theme.ink)
                 }
+            }
+            .sheet(isPresented: $showTryOn) {
+                TryOnView(item: item)
             }
         }
     }

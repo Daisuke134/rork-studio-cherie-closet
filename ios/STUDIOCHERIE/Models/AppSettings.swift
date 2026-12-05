@@ -13,6 +13,11 @@ final class AppSettings {
     var lastDeclutterCheckAt: Date?
     var notificationsEnabled: Bool = true
     var notificationPermissionAsked: Bool = false
+    // Issue #1399 — photo try-on (free for now; pricing is an owner decision).
+    @Attribute(.externalStorage) var tryOnBodyPhoto: Data?
+    var tryOnConsentVersion: Int = 0
+    var tryOnUsageDay: String = ""
+    var tryOnUsageCount: Int = 0
 
     init() {
         self.hasOnboarded = false
@@ -20,5 +25,9 @@ final class AppSettings {
         self.declutterMonthsThreshold = 24
         self.notificationsEnabled = true
         self.notificationPermissionAsked = false
+        self.tryOnBodyPhoto = nil
+        self.tryOnConsentVersion = 0
+        self.tryOnUsageDay = ""
+        self.tryOnUsageCount = 0
     }
 }

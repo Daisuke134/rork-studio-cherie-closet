@@ -23,6 +23,8 @@ final class MaybeBuyItem {
     var note: String = ""
     var decisionRaw: String = MaybeBuyDecision.pending.rawValue
     var addedAt: Date = Date()
+    // Issue #1399 — generated try-on result and the body photo it was made from.
+    @Attribute(.externalStorage) var tryOnImageData: Data?
 
     init(
         name: String,
@@ -41,6 +43,7 @@ final class MaybeBuyItem {
         self.imageData = imageData
         self.decisionRaw = MaybeBuyDecision.pending.rawValue
         self.addedAt = Date()
+        self.tryOnImageData = nil
     }
 
     var category: ItemCategory {
