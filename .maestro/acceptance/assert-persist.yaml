@@ -1,5 +1,7 @@
 # 受入: 状態を消さずに起動 -> 登録済みアイテムが残っている (#1396 検証側)
-# 前提: add-item.yaml で「白ブラウス」が登録済み。オンボーディング完了状態も残っていること。
+# 前提: add-item.yaml で「白ブラウス」が登録済み。
+# オンボーディング完了状態の保持は onboarding-persist.yaml が別途検証する。
+# ここではオンボーディングが再表示されてもタップで進み、データ残存だけを判定する。
 appId: app.rork.xhozd938ie79zdqd5plem
 ---
 - launchApp
@@ -7,8 +9,7 @@ appId: app.rork.xhozd938ie79zdqd5plem
     when:
       visible: "つづける"
     commands:
-      # オンボーディングが再表示されたらデータ喪失ではなく状態未保持として即失敗させる
-      - assertVisible: "オンボーディング再表示=FAIL"
+      - tapOn: "つづける"
 - assertVisible: "クローゼット"
 - runFlow:
     when:
