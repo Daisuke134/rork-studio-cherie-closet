@@ -135,9 +135,9 @@ jobs:
           REC=$!
           sleep 3
           set +e
-          (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/onboarding-persist.yaml)
           (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/assert-persist.yaml)
           RC=$?
+          (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/onboarding-persist.yaml) || RC=$?
           mkdir -p out/maestro-tests && cp -R ~/.maestro/tests/. out/maestro-tests/ || true
           xcrun simctl io "$UDID" screenshot out/final.png
           kill -INT $REC; sleep 3
