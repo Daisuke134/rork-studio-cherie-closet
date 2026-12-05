@@ -12,16 +12,16 @@ struct ClosetBackupControls: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Button("服のバックアップを書き出す", action: export)
-            Button("バックアップから服を復元") { importing = true }
-            Text("写真と登録情報が入ったファイルです。安全な場所に保存してください。")
+            Button("アイテムを保存する", action: export)
+            Button("保存したアイテムを戻す") { importing = true }
+            Text("アイテムと写真が入ったファイルです。大切に保管してください。")
                 .font(.footnote)
                 .foregroundStyle(Theme.inkMute)
         }
         .fileExporter(isPresented: $exporting, document: document,
                       contentType: .json, defaultFilename: "Studio-Cherie-Closet") { result in
             document = nil
-            if case .failure = result { show("バックアップを書き出せませんでした。") }
+            if case .failure = result { show("アイテムを保存できませんでした。") }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json], allowsMultipleSelection: false) { result in
             do {
@@ -29,12 +29,12 @@ struct ClosetBackupControls: View {
                 let accessing = url.startAccessingSecurityScopedResource()
                 defer { if accessing { url.stopAccessingSecurityScopedResource() } }
                 let count = try ClosetBackup.restore(Data(contentsOf: url), into: modelContext)
-                show(count == 0 ? "追加できる服はありませんでした。" : "\(count)点の服を復元しました。")
+                show(count == 0 ? "追加できるアイテムはありませんでした。" : "\(count)点のアイテムを戻しました。")
             } catch {
-                show("バックアップを復元できませんでした。書き出したファイルを確認してください。")
+                show("アイテムを戻せませんでした。保存したファイルを確認してください。")
             }
         }
-        .alert("服のバックアップ", isPresented: $showingResult) {
+        .alert("アイテムの保存", isPresented: $showingResult) {
             Button("閉じる", role: .cancel) {}
         } message: {
             Text(message)
@@ -46,7 +46,7 @@ struct ClosetBackupControls: View {
             document = BackupDocument(data: try ClosetBackup.export(from: modelContext))
             exporting = true
         } catch {
-            show("バックアップを作成できませんでした。")
+            show("保存するファイルを作成できませんでした。")
         }
     }
 
