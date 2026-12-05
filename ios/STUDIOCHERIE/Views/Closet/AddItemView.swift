@@ -22,6 +22,7 @@ struct AddItemView: View {
     @State private var colorHex: String = "#1F1A17"
     @State private var memo: String = ""
     @State private var seasons: Set<ItemSeason> = []
+    @State private var byeByeMatch: ByeByeEngine.Match?
 
     private let palette: [(String, String)] = [
         ("ホワイト", "#F5F1EA"),
@@ -72,6 +73,16 @@ struct AddItemView: View {
             Button("閉じる", role: .cancel) {}
         } message: {
             Text("入力内容はこの画面に残っています。もう一度お試しください。")
+        }
+        .sheet(item: $byeByeMatch) { match in
+            ByeByeAlarmSheet(
+                match: match,
+                onProceed: {
+                    byeByeMatch = nil
+                    insertItem()
+                },
+                onCancel: { byeByeMatch = nil }
+            )
         }
     }
 
@@ -193,6 +204,19 @@ struct AddItemView: View {
             showSubscription = true
             return
         }
+        if byeByeMatch == nil {
+            if let match = ByeByeEngine.bestMatch(candidateCategory: category,
+                                                  candidateColor: colorName,
+                                                  candidateName: subLabel,
+                                                  in: registeredItems) {
+                byeByeMatch = match
+                return
+            }
+        }
+        insertItem()
+    }
+
+    private func insertItem() {
         let item = ClosetItem(
             category: category,
             subLabel: subLabel,

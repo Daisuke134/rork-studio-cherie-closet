@@ -10,6 +10,7 @@ struct ItemDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var item: ClosetItem
     @State private var showEdit = false
+    @State private var showByeByeEntry = false
 
     var body: some View {
         NavigationStack {
@@ -96,9 +97,40 @@ struct ItemDetailView: View {
                         VStack(spacing: 10) {
                             statusButton(.active, label: "アクティブに戻す")
                             statusButton(.stored, label: "保管庫に入れる", subtitle: "コーデの選択肢から外しますが、データは残ります")
-                            statusButton(.decluttered, label: "断捨離BOXに入れる", subtitle: "手放す候補。後でいつでも戻せます")
                         }
                         .padding(.top, 6)
+
+                        // Bye-Bye box (#1400)
+                        if item.isInByeByeBox {
+                            byeByeSummary
+                        } else {
+                            Button {
+                                showByeByeEntry = true
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text("バイバイボックスへ")
+                                            .font(.mincho(14, weight: .bold))
+                                            .foregroundStyle(Theme.ink)
+                                        Text("手放す品を、写真と思い出で残す")
+                                            .font(.gothic(10))
+                                            .foregroundStyle(Theme.inkMute)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(Theme.inkMute)
+                                }
+                                .padding(14)
+                                .background(Theme.card)
+                                .clipShape(.rect(cornerRadius: 4))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 4)
+                                        .strokeBorder(Theme.gold.opacity(0.6), lineWidth: 0.5)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                        }
 
                         Button(role: .destructive) {
                             modelContext.delete(item)
@@ -142,6 +174,55 @@ struct ItemDetailView: View {
             .sheet(isPresented: $showEdit) {
                 EditItemView(item: item)
             }
+            .sheet(isPresented: $showByeByeEntry) {
+                ByeByeEntrySheet(item: item)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var byeByeSummary: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: item.byeByeState.symbol)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.gold)
+                Text("バイバイボックス: \(item.byeByeState.label)")
+                    .font(.mincho(13, weight: .bold))
+                    .foregroundStyle(Theme.ink)
+                Spacer()
+            }
+            if let at = item.byeByeAt {
+                Text("お別れした日: \(formatDate(at))")
+                    .font(.gothic(10))
+                    .foregroundStyle(Theme.inkMute)
+            }
+            if !item.byeByeNote.isEmpty {
+                Text(item.byeByeNote)
+                    .font(.gothic(11))
+                    .foregroundStyle(Theme.inkSoft)
+            }
+            if let memory = item.byeByeMemoryPhotoData {
+                Color(.secondarySystemBackground)
+                    .frame(height: 180)
+                    .overlay { ItemImage(data: memory, contentMode: .fit).padding(8) }
+                    .clipShape(.rect(cornerRadius: 4))
+            }
+            Button {
+                item.restoreFromByeByeBox()
+                try? modelContext.save()
+            } label: {
+                Text("クローゼットに戻す")
+            }
+            .buttonStyle(InkButtonStyle(filled: false))
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card)
+        .clipShape(.rect(cornerRadius: 4))
+        .overlay {
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(Theme.gold.opacity(0.6), lineWidth: 0.5)
         }
     }
 

@@ -62,6 +62,14 @@ final class ClosetItem {
     var lastUsedAt: Date?
     var wearCount: Int = 0
 
+    // Bye-Bye box (#1400). Additive and defaulted so the CloudKit store (#1396)
+    // migrates without a schema break. `status == .decluttered` means "in the box";
+    // `byeByeStateRaw` is "" until the owner picks one of the three states.
+    var byeByeStateRaw: String = ""
+    var byeByeAt: Date?
+    var byeByeNote: String = ""
+    @Attribute(.externalStorage) var byeByeMemoryPhotoData: Data?
+
     init(
         category: ItemCategory,
         subLabel: String = "",
@@ -114,5 +122,36 @@ final class ClosetItem {
     /// Triggers the declutter prompt: not used 24 months and still active.
     var isDeclutterCandidate: Bool {
         status == .active && (monthsSinceLastUse ?? 0) >= 24
+    }
+
+    // MARK: Bye-Bye box (#1400)
+
+    var isInByeByeBox: Bool { status == .decluttered }
+
+    /// The chosen state; legacy `.decluttered` rows without one read as "お別れしたい".
+    var byeByeState: ByeByeState {
+        get { ByeByeEngine.displayState(raw: byeByeStateRaw) }
+        set {
+            byeByeStateRaw = newValue.rawValue
+            if newValue.recordsDate {
+                if byeByeAt == nil { byeByeAt = Date() }
+            } else {
+                byeByeAt = nil
+            }
+        }
+    }
+
+    /// Move into the box in one tap. Keeps the item photo and any memory photo.
+    func moveToByeByeBox(_ state: ByeByeState, note: String = "") {
+        status = .decluttered
+        byeByeState = state
+        if !note.isEmpty { byeByeNote = note }
+    }
+
+    /// Bring it back to the active closet and clear the box metadata.
+    func restoreFromByeByeBox() {
+        status = .active
+        byeByeStateRaw = ""
+        byeByeAt = nil
     }
 }

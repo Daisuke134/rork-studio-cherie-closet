@@ -28,55 +28,56 @@ struct ProfileView: View {
     private var declutterBox: [ClosetItem] { allItems.filter { $0.status == .decluttered } }
 
     var body: some View {
-        ZStack {
-            PaperBackground()
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 24) {
-                    profileHeader
-                        .padding(.horizontal, 20)
-                        .padding(.top, 12)
+        NavigationStack {
+            ZStack {
+                PaperBackground()
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 24) {
+                        profileHeader
+                            .padding(.horizontal, 20)
+                            .padding(.top, 12)
 
-                    statsBlock
-                        .padding(.horizontal, 20)
+                        statsBlock
+                            .padding(.horizontal, 20)
 
-                    if !declutterCandidates.isEmpty {
-                        SectionHeader(
-                            title: "断捨離のお知らせ",
-                            subtitle: "2年以上着ていないアイテムがあります。"
-                        )
-                        VStack(spacing: 10) {
-                            ForEach(declutterCandidates) { item in
-                                DeclutterAlertRow(item: item) {
-                                    declutterPrompt = item
+                        if !declutterCandidates.isEmpty {
+                            SectionHeader(
+                                title: "断捨離のお知らせ",
+                                subtitle: "2年以上着ていないアイテムがあります。"
+                            )
+                            VStack(spacing: 10) {
+                                ForEach(declutterCandidates) { item in
+                                    DeclutterAlertRow(item: item) {
+                                        declutterPrompt = item
+                                    }
+                                    .padding(.horizontal, 20)
                                 }
-                                .padding(.horizontal, 20)
                             }
                         }
-                    }
 
-                    if !storedItems.isEmpty {
+                        if !storedItems.isEmpty {
+                            SectionHeader(
+                                title: "保管庫",
+                                subtitle: "コーデ提案から外しているアイテム。"
+                            )
+                            boxStrip(items: storedItems, symbol: "archivebox")
+                        }
+
+                        // Bye-Bye box entry (#1400)
                         SectionHeader(
-                            title: "保管庫",
-                            subtitle: "コーデ提案から外しているアイテム。"
+                            title: "Bye-Bye box",
+                            subtitle: "手放した服を、写真と思い出で残す。"
                         )
-                        boxStrip(items: storedItems, symbol: "archivebox")
+                        byeByeLink
+
+                        SectionHeader(title: "設定")
+                        settingsBlock
+                            .padding(.horizontal, 20)
+                        ClosetBackupControls()
+                            .padding(.horizontal, 20)
+
+                        Spacer().frame(height: 100)
                     }
-
-                    if !declutterBox.isEmpty {
-                        SectionHeader(
-                            title: "断捨離BOX",
-                            subtitle: "手放す候補のアイテム。"
-                        )
-                        boxStrip(items: declutterBox, symbol: "trash")
-                    }
-
-                    SectionHeader(title: "設定")
-                    settingsBlock
-                        .padding(.horizontal, 20)
-                    ClosetBackupControls()
-                        .padding(.horizontal, 20)
-
-                    Spacer().frame(height: 100)
                 }
             }
         }
@@ -84,9 +85,10 @@ struct ProfileView: View {
         .alert(item: $declutterPrompt) { item in
             Alert(
                 title: Text("これは2年以上使用されていません"),
-                message: Text("「\(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)」を断捨離BOXに入れますか？"),
-                primaryButton: .destructive(Text("断捨離BOXへ")) {
-                    item.status = .decluttered
+                message: Text("「\(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)」をバイバイボックス（お別れしたい）に入れますか？"),
+                primaryButton: .destructive(Text("バイバイボックスへ")) {
+                    item.moveToByeByeBox(.wanting)
+                    try? modelContext.save()
                 },
                 secondaryButton: .cancel(Text("もう少し置いておく")) {
                     // mark to suppress for a while - bump lastUsedAt to now to defer
@@ -94,6 +96,60 @@ struct ProfileView: View {
                 }
             )
         }
+    }
+
+    private func byeByeCount(_ state: ByeByeState) -> Int {
+        declutterBox.filter { $0.byeByeState == state }.count
+    }
+
+    private var byeByeLink: some View {
+        NavigationLink {
+            ByeByeBoxView()
+        } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
+                    Image(systemName: "hands.and.sparkles")
+                        .font(.system(size: 18, weight: .light))
+                        .foregroundStyle(Theme.gold)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("バイバイボックス")
+                            .font(.mincho(15, weight: .bold))
+                            .foregroundStyle(Theme.ink)
+                        Text(declutterBox.isEmpty ? "まだ空です" : "\(declutterBox.count)点を記録中")
+                            .font(.gothic(10))
+                            .foregroundStyle(Theme.inkMute)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.inkMute)
+                }
+                HStack(spacing: 0) {
+                    ForEach(ByeByeState.allCases) { state in
+                        VStack(spacing: 2) {
+                            Text("\(byeByeCount(state))")
+                                .font(.serifEditorial(18, weight: .light))
+                                .foregroundStyle(Theme.ink)
+                            Text(state.shortLabel)
+                                .font(.gothic(9))
+                                .foregroundStyle(Theme.inkMute)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+            .padding(16)
+            .background(Theme.card)
+            .clipShape(.rect(cornerRadius: 4))
+            .overlay {
+                RoundedRectangle(cornerRadius: 4)
+                    .strokeBorder(Theme.gold.opacity(0.6), lineWidth: 0.5)
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 20)
     }
 
     private var profileHeader: some View {

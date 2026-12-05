@@ -1,0 +1,52 @@
+name: Acceptance #1400 (Bye-Bye box)
+
+on:
+  push:
+    branches: [feat/1400-bye-bye-box]
+  pull_request:
+    branches: [main]
+    paths:
+      - "ios/STUDIOCHERIE/Views/ByeBye/**"
+      - "ios/STUDIOCHERIE/Models/ByeBye.swift"
+      - "ios/STUDIOCHERIE/Models/ClosetItem.swift"
+      - "ios/STUDIOCHERIE/Services/ClosetBackup.swift"
+      - "ios/STUDIOCHERIETests/ByeByeTests.swift"
+  workflow_dispatch:
+
+jobs:
+  unit:
+    # Bye-Bye box contract tests + the #1396 persistence suite that must keep passing.
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
+          sudo xcode-select -s "$XCODE_APP"
+      - name: Boot simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for r, ds in d.items() if "iOS" in r for x in ds if x["isAvailable"] and x["name"].startswith("iPhone")))
+          ')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Run unit tests (ByeBye + persistence + registration)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild test -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
+            -destination "id=$UDID" -derivedDataPath build \
+            -only-testing:STUDIOCHERIETests/ByeByeTests \
+            -only-testing:STUDIOCHERIETests/ClosetPersistenceTests \
+            -only-testing:STUDIOCHERIETests/ClosetRegistrationTests \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-test.log | tail -60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acceptance-1400-unit
+          path: out-test.log
