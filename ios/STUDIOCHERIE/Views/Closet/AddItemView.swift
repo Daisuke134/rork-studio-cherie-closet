@@ -93,7 +93,16 @@ struct AddItemView: View {
                         .foregroundStyle(Theme.inkMute)
                         .padding(.horizontal, 16)
                     } else {
-                        ItemImage(data: imageData)
+                        ItemImage(data: imageData, contentMode: .fit)
+                            .overlay(alignment: .bottom) {
+                                Text("この状態で保存されます")
+                                    .font(.gothic(10))
+                                    .foregroundStyle(Theme.ink)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(.regularMaterial, in: Capsule())
+                                    .padding(.bottom, 8)
+                            }
                     }
                 }
                 .clipShape(.rect(cornerRadius: 4))
