@@ -1,0 +1,22 @@
+# 受入: 状態を消さずに起動 -> 登録済みアイテムが残っている (#1396 検証側)
+# 前提: add-item.yaml で「白ブラウス」が登録済み。オンボーディング完了状態も残っていること。
+appId: app.rork.xhozd938ie79zdqd5plem
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "つづける"
+    commands:
+      # オンボーディングが再表示されたらデータ喪失ではなく状態未保持として即失敗させる
+      - assertVisible: "オンボーディング再表示=FAIL"
+- assertVisible: "クローゼット"
+- runFlow:
+    when:
+      notVisible: "白ブラウス"
+    commands:
+      - tapOn: "クローゼット"
+- scrollUntilVisible:
+    element: "白ブラウス"
+    direction: DOWN
+- assertVisible: "白ブラウス"
+- takeScreenshot: a02-item-persisted

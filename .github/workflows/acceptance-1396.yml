@@ -1,0 +1,154 @@
+name: Acceptance #1396 (data persistence)
+
+on:
+  push:
+    branches: [cherie-1396-icloud-sync]
+  workflow_dispatch:
+
+jobs:
+  persist-relaunch:
+    # シナリオ1: 単一ビルドで 登録 -> 強制終了 -> 再起動 しても消えない
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 26
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
+          sudo xcode-select -s "$XCODE_APP"
+      - name: Install Maestro
+        run: |
+          brew install openjdk@17 || true
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          echo "/opt/homebrew/opt/openjdk@17/bin" >> "$GITHUB_PATH"
+      - name: Boot simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for r, ds in d.items() if "iOS" in r for x in ds if x["isAvailable"] and x["name"].startswith("iPhone")))
+          ')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Build fix branch
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-build.log | tail -40
+          APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
+          xcrun simctl install "$UDID" "$APP"
+      - name: Run persist-relaunch flow with video
+        run: |
+          mkdir -p out
+          xcrun simctl addmedia "$UDID" .maestro/fixtures/shirt.jpg
+          xcrun simctl io "$UDID" recordVideo --codec h264 out/persist-relaunch.mp4 &
+          REC=$!
+          sleep 3
+          set +e
+          (cd out && maestro test --udid "$UDID" ../.maestro/acceptance/persist-relaunch.yaml)
+          RC=$?
+          mkdir -p out/maestro-tests && cp -R ~/.maestro/tests/. out/maestro-tests/ || true
+          xcrun simctl io "$UDID" screenshot out/final.png
+          kill -INT $REC; sleep 3
+          exit $RC
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acceptance-1396-persist-relaunch
+          path: |
+            out/*.mp4
+            out/*.png
+            out/maestro-tests/**
+            ~/.maestro/tests/**
+            out-build.log
+
+  update-migration:
+    # シナリオ2: 旧 main で登録 -> 修正版を上書きインストール -> データが残る
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Checkout fix branch
+        uses: actions/checkout@v4
+        with:
+          path: fix
+      - name: Checkout old main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: old
+      - name: Select Xcode 26
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
+          sudo xcode-select -s "$XCODE_APP"
+      - name: Install Maestro
+        run: |
+          brew install openjdk@17 || true
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          echo "/opt/homebrew/opt/openjdk@17/bin" >> "$GITHUB_PATH"
+      - name: Boot simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for r, ds in d.items() if "iOS" in r for x in ds if x["isAvailable"] and x["name"].startswith("iPhone")))
+          ')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Build and install OLD main
+        working-directory: old/ios
+        run: |
+          set -o pipefail
+          xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../../out-build-old.log | tail -40
+          APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
+          xcrun simctl install "$UDID" "$APP"
+      - name: Register item on OLD build
+        run: |
+          mkdir -p out
+          xcrun simctl addmedia "$UDID" fix/.maestro/fixtures/shirt.jpg
+          xcrun simctl io "$UDID" recordVideo --codec h264 out/old-add-item.mp4 &
+          REC=$!
+          sleep 3
+          set +e
+          (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/add-item.yaml)
+          RC=$?
+          kill -INT $REC; sleep 3
+          exit $RC
+      - name: Build FIX branch and install OVER old (update)
+        working-directory: fix/ios
+        run: |
+          set -o pipefail
+          xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../../out-build-fix.log | tail -40
+          APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
+          xcrun simctl install "$UDID" "$APP"
+      - name: Assert data survived the update
+        run: |
+          xcrun simctl io "$UDID" recordVideo --codec h264 out/after-update.mp4 &
+          REC=$!
+          sleep 3
+          set +e
+          (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/assert-persist.yaml)
+          RC=$?
+          mkdir -p out/maestro-tests && cp -R ~/.maestro/tests/. out/maestro-tests/ || true
+          xcrun simctl io "$UDID" screenshot out/final.png
+          kill -INT $REC; sleep 3
+          exit $RC
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acceptance-1396-update-migration
+          path: |
+            out/*.mp4
+            out/*.png
+            out/maestro-tests/**
+            ~/.maestro/tests/**
+            out-build-old.log
+            out-build-fix.log
