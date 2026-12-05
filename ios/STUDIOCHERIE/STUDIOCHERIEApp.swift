@@ -4,6 +4,7 @@
 
 import SwiftUI
 import SwiftData
+import Security
 
 @main
 struct STUDIOCHERIEApp: App {
@@ -35,28 +36,43 @@ struct STUDIOCHERIEApp: App {
 
     var sharedModelContainer: ModelContainer = {
         let schema = STUDIOCHERIEApp.storeSchema
-        // Primary: SwiftData backed by the user's private iCloud database.
-        // Named store "synced" keeps it separate from the legacy default.store.
-        let cloud = ModelConfiguration(
-            "synced",
-            schema: schema,
-            cloudKitDatabase: .private(STUDIOCHERIEApp.cloudContainerID)
-        )
-        do {
-            let container = try ModelContainer(for: schema, configurations: [cloud])
-            STUDIOCHERIEApp.migrateLegacyStoreIfNeeded(into: container, schema: schema)
-            return container
-        } catch {
-            // iCloud unavailable (signed out, or capability not yet enabled on the App ID):
-            // fall back to a local-only store at the same URL so the app stays usable.
+        if STUDIOCHERIEApp.hasICloudEntitlement {
+            // Primary: SwiftData backed by the user's private iCloud database.
+            // Named store "synced" keeps it separate from the legacy default.store.
+            let cloud = ModelConfiguration(
+                "synced",
+                schema: schema,
+                cloudKitDatabase: .private(STUDIOCHERIEApp.cloudContainerID)
+            )
             do {
-                let local = ModelConfiguration("synced", schema: schema, isStoredInMemoryOnly: false)
-                return try ModelContainer(for: schema, configurations: [local])
+                let container = try ModelContainer(for: schema, configurations: [cloud])
+                STUDIOCHERIEApp.migrateLegacyStoreIfNeeded(into: container, schema: schema)
+                return container
             } catch {
-                fatalError("Could not create ModelContainer: \(error)")
+                // Fall through to the local store below.
             }
         }
+        // Local-only store: unsigned/simulator builds (no entitlements embedded) and any
+        // environment where the iCloud capability is not yet enabled on the App ID.
+        // Core Data + CloudKit crashes asynchronously without the entitlement, so the
+        // cloud configuration must never be attempted in that case.
+        do {
+            let local = ModelConfiguration("synced", schema: schema, isStoredInMemoryOnly: false)
+            return try ModelContainer(for: schema, configurations: [local])
+        } catch {
+            fatalError("Could not create ModelContainer: \(error)")
+        }
     }()
+
+    /// True only when this binary was signed with the iCloud container entitlement.
+    /// Unsigned simulator builds embed no entitlements, so this returns false there.
+    private static var hasICloudEntitlement: Bool {
+        guard let task = SecTaskCreateFromSelf(nil) else { return false }
+        guard let value = SecTaskCopyValueForEntitlement(
+            task, "com.apple.developer.icloud-container-identifiers" as CFString, nil
+        ) else { return false }
+        return (value as? [Any])?.isEmpty == false
+    }
 
     /// One-time copy of pre-sync data (default.store) into the synced store.
     /// The legacy file is left in place; the flag prevents repeated imports.
