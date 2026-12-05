@@ -68,7 +68,8 @@ struct STUDIOCHERIEApp: App {
             defaults.set(true, forKey: legacyMigrationKey)
             return
         }
-        let legacyConfig = ModelConfiguration(schema: schema, url: legacyURL, isStoredInMemoryOnly: false)
+        // The unnamed default configuration opens default.store in Application Support.
+        let legacyConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         guard let legacy = try? ModelContainer(for: schema, configurations: [legacyConfig]) else { return }
         let source = ModelContext(legacy)
         let target = ModelContext(container)
