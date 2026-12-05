@@ -48,19 +48,19 @@ enum ItemStatus: String, Codable, CaseIterable {
 
 @Model
 final class ClosetItem {
-    var id: UUID
+    var id: UUID = UUID()
     @Attribute(.externalStorage) var imageData: Data?
-    var categoryRaw: String
-    var subLabel: String
-    var colorName: String
-    var colorHex: String
-    var brand: String
-    var memo: String
-    var seasonsRaw: [String]
-    var statusRaw: String
-    var addedAt: Date
+    var categoryRaw: String = ItemCategory.other.rawValue
+    var subLabel: String = ""
+    var colorName: String = ""
+    var colorHex: String = "#1F1A17"
+    var brand: String = ""
+    var memo: String = ""
+    var seasonsRaw: [String] = []
+    var statusRaw: String = ItemStatus.active.rawValue
+    var addedAt: Date = Date()
     var lastUsedAt: Date?
-    var wearCount: Int
+    var wearCount: Int = 0
 
     init(
         category: ItemCategory,

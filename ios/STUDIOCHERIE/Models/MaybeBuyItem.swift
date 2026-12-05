@@ -14,15 +14,15 @@ enum MaybeBuyDecision: String, Codable, CaseIterable {
 
 @Model
 final class MaybeBuyItem {
-    var id: UUID
+    var id: UUID = UUID()
     @Attribute(.externalStorage) var imageData: Data?
-    var name: String
-    var categoryRaw: String
-    var colorName: String
-    var price: Double
-    var note: String
-    var decisionRaw: String
-    var addedAt: Date
+    var name: String = ""
+    var categoryRaw: String = ItemCategory.other.rawValue
+    var colorName: String = ""
+    var price: Double = 0
+    var note: String = ""
+    var decisionRaw: String = MaybeBuyDecision.pending.rawValue
+    var addedAt: Date = Date()
 
     init(
         name: String,
