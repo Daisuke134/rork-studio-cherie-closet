@@ -95,7 +95,7 @@ struct EditItemView: View {
                         .foregroundStyle(Theme.inkMute)
                         .padding(.horizontal, 16)
                     } else {
-                        ItemImage(data: imageData)
+                        ItemImage(data: imageData, contentMode: .fit)
                     }
                 }
                 .clipShape(.rect(cornerRadius: 4))

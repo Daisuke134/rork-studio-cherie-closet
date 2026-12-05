@@ -92,13 +92,17 @@ struct AddItemView: View {
                         }
                         .foregroundStyle(Theme.inkMute)
                         .padding(.horizontal, 16)
-                    } else if let imageData, let ui = UIImage(data: imageData) {
-                        // Fit (not fill) so the whole garment is visible before saving.
-                        Image(uiImage: ui)
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .padding(8)
-                            .allowsHitTesting(false)
+                    } else {
+                        ItemImage(data: imageData, contentMode: .fit)
+                            .overlay(alignment: .bottom) {
+                                Text("この状態で保存されます")
+                                    .font(.gothic(10))
+                                    .foregroundStyle(Theme.ink)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(.regularMaterial, in: Capsule())
+                                    .padding(.bottom, 8)
+                            }
                     }
                 }
                 .clipShape(.rect(cornerRadius: 4))
