@@ -21,7 +21,7 @@ struct ClosetBackupControls: View {
         .fileExporter(isPresented: $exporting, document: document,
                       contentType: .json, defaultFilename: "Studio-Cherie-Closet") { result in
             document = nil
-            if case .failure = result { show("バックアップを書き出せませんでした。") }
+            if case .failure(let error) = result { show("バックアップを書き出せませんでした。\(error.localizedDescription)") }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json], allowsMultipleSelection: false) { result in
             do {
@@ -31,7 +31,7 @@ struct ClosetBackupControls: View {
                 let count = try ClosetBackup.restore(Data(contentsOf: url), into: modelContext)
                 show(count == 0 ? "追加できる服はありませんでした。" : "\(count)点の服を復元しました。")
             } catch {
-                show("バックアップを復元できませんでした。書き出したファイルを確認してください。")
+                show("バックアップを復元できませんでした。\(error.localizedDescription)")
             }
         }
         .alert("服のバックアップ", isPresented: $showingResult) {
@@ -46,7 +46,7 @@ struct ClosetBackupControls: View {
             document = BackupDocument(data: try ClosetBackup.export(from: modelContext))
             exporting = true
         } catch {
-            show("バックアップを作成できませんでした。")
+            show("バックアップを作成できませんでした。\(error.localizedDescription)")
         }
     }
 

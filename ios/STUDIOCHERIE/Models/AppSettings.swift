@@ -7,12 +7,12 @@ import SwiftData
 
 @Model
 final class AppSettings {
-    var hasOnboarded: Bool
-    var ownerName: String
-    var declutterMonthsThreshold: Int
+    var hasOnboarded: Bool = false
+    var ownerName: String = ""
+    var declutterMonthsThreshold: Int = 24
     var lastDeclutterCheckAt: Date?
-    var notificationsEnabled: Bool
-    var notificationPermissionAsked: Bool
+    var notificationsEnabled: Bool = true
+    var notificationPermissionAsked: Bool = false
 
     init() {
         self.hasOnboarded = false

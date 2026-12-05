@@ -7,13 +7,13 @@ import SwiftData
 
 @Model
 final class Outfit {
-    var id: UUID
-    var title: String
-    var itemIDsRaw: [String] // UUID strings of ClosetItems
+    var id: UUID = UUID()
+    var title: String = ""
+    var itemIDsRaw: [String] = [] // UUID strings of ClosetItems
     var inspirationIDRaw: String?
-    var memo: String
-    var createdAt: Date
-    var wornDates: [Date]
+    var memo: String = ""
+    var createdAt: Date = Date()
+    var wornDates: [Date] = []
 
     init(title: String = "", itemIDs: [UUID] = [], inspirationID: UUID? = nil, memo: String = "") {
         self.id = UUID()
