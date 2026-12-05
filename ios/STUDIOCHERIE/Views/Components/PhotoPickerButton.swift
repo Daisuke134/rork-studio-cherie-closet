@@ -141,12 +141,13 @@ private struct ClothingCamera: UIViewControllerRepresentable {
 struct ItemImage: View {
     let data: Data?
     var fallbackSymbol: String = "photo"
+    var contentMode: ContentMode = .fill
 
     var body: some View {
         if let data, let ui = UIImage(data: data) {
             Image(uiImage: ui)
                 .resizable()
-                .aspectRatio(contentMode: .fill)
+                .aspectRatio(contentMode: contentMode)
                 .allowsHitTesting(false)
         } else {
             ZStack {
