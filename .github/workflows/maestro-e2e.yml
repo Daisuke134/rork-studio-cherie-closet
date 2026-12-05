@@ -39,8 +39,9 @@ jobs:
       - name: Build for simulator
         working-directory: ios
         run: |
+          set -o pipefail
           xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
-            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -5
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-build.log | tail -40
           APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
           xcrun simctl install "$UDID" "$APP"
       - name: Run flow with video
@@ -66,3 +67,4 @@ jobs:
             out/*.png
             out/maestro-tests/**
             ~/.maestro/tests/**
+            out-build.log

@@ -35,11 +35,11 @@ struct STUDIOCHERIEApp: App {
 
     var sharedModelContainer: ModelContainer = {
         let schema = STUDIOCHERIEApp.storeSchema
-        let storeURL = URL.applicationSupportDirectory.appending(path: "synced.store")
         // Primary: SwiftData backed by the user's private iCloud database.
+        // Named store "synced" keeps it separate from the legacy default.store.
         let cloud = ModelConfiguration(
+            "synced",
             schema: schema,
-            url: storeURL,
             cloudKitDatabase: .private(STUDIOCHERIEApp.cloudContainerID)
         )
         do {
@@ -50,7 +50,7 @@ struct STUDIOCHERIEApp: App {
             // iCloud unavailable (signed out, or capability not yet enabled on the App ID):
             // fall back to a local-only store at the same URL so the app stays usable.
             do {
-                let local = ModelConfiguration(schema: schema, url: storeURL, isStoredInMemoryOnly: false)
+                let local = ModelConfiguration("synced", schema: schema, isStoredInMemoryOnly: false)
                 return try ModelContainer(for: schema, configurations: [local])
             } catch {
                 fatalError("Could not create ModelContainer: \(error)")
