@@ -4,7 +4,6 @@
 
 import SwiftUI
 import SwiftData
-import Security
 
 @main
 struct STUDIOCHERIEApp: App {
@@ -64,14 +63,15 @@ struct STUDIOCHERIEApp: App {
         }
     }()
 
-    /// True only when this binary was signed with the iCloud container entitlement.
-    /// Unsigned simulator builds embed no entitlements, so this returns false there.
+    /// True only when this binary embeds the iCloud container entitlement.
+    /// Signed builds embed the entitlements plist in the code signature; unsigned
+    /// simulator builds (CI) embed nothing, so this returns false there.
+    /// (SecTask* APIs are macOS-only, so the binary is scanned directly.)
     private static var hasICloudEntitlement: Bool {
-        guard let task = SecTaskCreateFromSelf(nil) else { return false }
-        guard let value = SecTaskCopyValueForEntitlement(
-            task, "com.apple.developer.icloud-container-identifiers" as CFString, nil
-        ) else { return false }
-        return (value as? [Any])?.isEmpty == false
+        guard let path = Bundle.main.executablePath,
+              let data = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe)
+        else { return false }
+        return data.range(of: Data("com.apple.developer.icloud-container-identifiers".utf8)) != nil
     }
 
     /// One-time copy of pre-sync data (default.store) into the synced store.
