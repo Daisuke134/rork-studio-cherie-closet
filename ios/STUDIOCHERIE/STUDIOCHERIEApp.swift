@@ -57,7 +57,11 @@ struct STUDIOCHERIEApp: App {
         // cloud configuration must never be attempted in that case.
         do {
             let local = ModelConfiguration("synced", schema: schema, isStoredInMemoryOnly: false)
-            return try ModelContainer(for: schema, configurations: [local])
+            let container = try ModelContainer(for: schema, configurations: [local])
+            // Legacy default.store must be carried over here too, otherwise updating
+            // from a pre-sync build loses items and the onboarding flag.
+            STUDIOCHERIEApp.migrateLegacyStoreIfNeeded(into: container, schema: schema)
+            return container
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
         }
