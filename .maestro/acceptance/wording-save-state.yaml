@@ -1,0 +1,28 @@
+# 検証: 追加画面で写真選択後に「この状態で保存されます」が表示される (1.0.6 FB-4)
+appId: app.rork.xhozd938ie79zdqd5plem
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "つづける"
+    commands:
+      - tapOn: "つづける"
+- assertVisible: "クローゼット"
+- tapOn:
+    point: "87%,81%"
+- assertVisible: "新しいアイテム"
+- takeScreenshot: b01-add-item-empty
+- tapOn: "撮影・写真を選ぶ"
+- tapOn: "写真から選ぶ"
+- runFlow:
+    when:
+      visible: "許可"
+    commands:
+      - tapOn: "許可"
+- waitForAnimationToEnd
+- tapOn:
+    point: "20%,30%"
+- waitForAnimationToEnd:
+    timeout: 8000
+- assertVisible: "この状態で保存されます"
+- takeScreenshot: b02-save-state-label
