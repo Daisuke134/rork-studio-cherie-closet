@@ -16,6 +16,10 @@ jobs:
         with:
           ref: main
           path: fix
+      - name: Checkout flows (this branch)
+        uses: actions/checkout@v4
+        with:
+          path: flows
       - name: Checkout old main
         uses: actions/checkout@v4
         with:
@@ -80,7 +84,7 @@ jobs:
           RC=$?
           (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/onboarding-persist.yaml) || RC=$?
           xcrun simctl addmedia "$UDID" fix/.maestro/fixtures/shirt.jpg
-          (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/wording-save-state.yaml) || RC=$?
+          (cd out && maestro test --udid "$UDID" ../flows/.maestro/acceptance/wording-save-state.yaml) || RC=$?
           mkdir -p out/maestro-tests && cp -R ~/.maestro/tests/. out/maestro-tests/ || true
           xcrun simctl io "$UDID" screenshot out/final.png
           kill -INT $REC; sleep 3
