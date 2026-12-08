@@ -3,11 +3,24 @@ import SwiftData
 
 /// A portable closet snapshot. SwiftData stores photo bytes outside the database;
 /// encoding them here makes the exported file self-contained.
+///
+/// v2 (#1400) adds the Bye-Bye box fields. v1 files written before the box existed
+/// still restore because every new key is decoded with `decodeIfPresent`.
 @MainActor
 enum ClosetBackup {
     private struct Archive: Codable {
-        var version = 1
+        var version = 2
         let items: [Entry]
+
+        private enum CodingKeys: String, CodingKey { case version, items }
+
+        init(items: [Entry]) { self.items = items }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
+            items = try c.decode([Entry].self, forKey: .items)
+        }
     }
 
     private struct Entry: Codable {
@@ -24,6 +37,16 @@ enum ClosetBackup {
         let addedAt: Date
         let lastUsedAt: Date?
         let wearCount: Int
+        let byeByeStateRaw: String
+        let byeByeAt: Date?
+        let byeByeNote: String
+        let byeByeMemoryPhotoData: Data?
+
+        private enum CodingKeys: String, CodingKey {
+            case id, imageData, categoryRaw, subLabel, colorName, colorHex, brand, memo
+            case seasonsRaw, statusRaw, addedAt, lastUsedAt, wearCount
+            case byeByeStateRaw, byeByeAt, byeByeNote, byeByeMemoryPhotoData
+        }
 
         init(_ item: ClosetItem) {
             id = item.id
@@ -39,6 +62,31 @@ enum ClosetBackup {
             addedAt = item.addedAt
             lastUsedAt = item.lastUsedAt
             wearCount = item.wearCount
+            byeByeStateRaw = item.byeByeStateRaw
+            byeByeAt = item.byeByeAt
+            byeByeNote = item.byeByeNote
+            byeByeMemoryPhotoData = item.byeByeMemoryPhotoData
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decode(UUID.self, forKey: .id)
+            imageData = try c.decodeIfPresent(Data.self, forKey: .imageData)
+            categoryRaw = try c.decode(String.self, forKey: .categoryRaw)
+            subLabel = try c.decode(String.self, forKey: .subLabel)
+            colorName = try c.decode(String.self, forKey: .colorName)
+            colorHex = try c.decode(String.self, forKey: .colorHex)
+            brand = try c.decode(String.self, forKey: .brand)
+            memo = try c.decode(String.self, forKey: .memo)
+            seasonsRaw = try c.decode([String].self, forKey: .seasonsRaw)
+            statusRaw = try c.decode(String.self, forKey: .statusRaw)
+            addedAt = try c.decode(Date.self, forKey: .addedAt)
+            lastUsedAt = try c.decodeIfPresent(Date.self, forKey: .lastUsedAt)
+            wearCount = try c.decode(Int.self, forKey: .wearCount)
+            byeByeStateRaw = try c.decodeIfPresent(String.self, forKey: .byeByeStateRaw) ?? ""
+            byeByeAt = try c.decodeIfPresent(Date.self, forKey: .byeByeAt)
+            byeByeNote = try c.decodeIfPresent(String.self, forKey: .byeByeNote) ?? ""
+            byeByeMemoryPhotoData = try c.decodeIfPresent(Data.self, forKey: .byeByeMemoryPhotoData)
         }
 
         func makeItem() -> ClosetItem {
@@ -51,6 +99,10 @@ enum ClosetBackup {
             item.addedAt = addedAt
             item.lastUsedAt = lastUsedAt
             item.wearCount = wearCount
+            item.byeByeStateRaw = byeByeStateRaw
+            item.byeByeAt = byeByeAt
+            item.byeByeNote = byeByeNote
+            item.byeByeMemoryPhotoData = byeByeMemoryPhotoData
             return item
         }
     }
@@ -69,7 +121,7 @@ enum ClosetBackup {
     /// Merge by the original ID. Existing records win and a repeated import is safe.
     static func restore(_ data: Data, into context: ModelContext) throws -> Int {
         let archive = try JSONDecoder().decode(Archive.self, from: data)
-        guard archive.version == 1 else { throw BackupError.unsupportedVersion }
+        guard archive.version == 1 || archive.version == 2 else { throw BackupError.unsupportedVersion }
         guard Set(archive.items.map(\.id)).count == archive.items.count else {
             throw BackupError.duplicateID
         }

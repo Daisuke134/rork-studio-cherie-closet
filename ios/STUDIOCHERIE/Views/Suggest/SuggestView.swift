@@ -394,6 +394,7 @@ enum ComboEngine {
 struct AddMaybeBuyView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Query private var existingItems: [ClosetItem]
     @State private var name: String = ""
     @State private var category: ItemCategory = .tops
     @State private var colorName: String = ""
@@ -401,6 +402,7 @@ struct AddMaybeBuyView: View {
     @State private var note: String = ""
     @State private var imageData: Data?
     @State private var isProcessingPhoto = false
+    @State private var byeByeMatch: ByeByeEngine.Match?
 
     var body: some View {
         NavigationStack {
@@ -467,6 +469,16 @@ struct AddMaybeBuyView: View {
                 }
             }
         }
+        .sheet(item: $byeByeMatch) { match in
+            ByeByeAlarmSheet(
+                match: match,
+                onProceed: {
+                    byeByeMatch = nil
+                    insertItem()
+                },
+                onCancel: { byeByeMatch = nil }
+            )
+        }
     }
 
     private func textfield(_ b: Binding<String>, _ p: String, keyboard: UIKeyboardType = .default) -> some View {
@@ -480,6 +492,19 @@ struct AddMaybeBuyView: View {
     }
 
     private func save() {
+        if byeByeMatch == nil {
+            if let match = ByeByeEngine.bestMatch(candidateCategory: category,
+                                                  candidateColor: colorName,
+                                                  candidateName: name,
+                                                  in: existingItems) {
+                byeByeMatch = match
+                return
+            }
+        }
+        insertItem()
+    }
+
+    private func insertItem() {
         let mb = MaybeBuyItem(
             name: name,
             category: category,
