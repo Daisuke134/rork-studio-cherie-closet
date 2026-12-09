@@ -2,6 +2,8 @@ name: e2e pilot (e2e.com, deterministic)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [feat/e2e-pilot]
 
 jobs:
   e2e:
