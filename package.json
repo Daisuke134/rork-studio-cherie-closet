@@ -1,0 +1,9 @@
+{
+  "name": "studio-cherie-e2e",
+  "private": true,
+  "description": "e2e (e2e.com) pilot for STUDIO CHERIE. Deterministic tests only; no model calls.",
+  "devDependencies": {
+    "@e2e-dev/mobile": "^0.13.1",
+    "e2e": "^0.26.1"
+  }
+}

@@ -4,3 +4,6 @@ node_modules
 .DS_Store
 build/
 .zsign_cache/
+node_modules/
+.e2e/
+package-lock.json

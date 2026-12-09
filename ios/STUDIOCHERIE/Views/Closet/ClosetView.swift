@@ -78,6 +78,8 @@ struct ClosetView: View {
                             .background(Circle().fill(Theme.ink))
                             .shadow(color: .black.opacity(0.18), radius: 14, x: 0, y: 6)
                     }
+                    .accessibilityLabel("アイテムを追加")
+                    .accessibilityIdentifier("closet-add-button")
                     .padding(.trailing, 22)
                     .padding(.bottom, 100)
                 }

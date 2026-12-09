@@ -262,6 +262,8 @@ struct ItemDetailView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(item.wearCount <= 0)
+                .accessibilityLabel("着用回数を減らす")
+                .accessibilityIdentifier("wear-minus")
                 Button {
                     adjustWear(+1)
                 } label: {
@@ -270,6 +272,8 @@ struct ItemDetailView: View {
                         .foregroundStyle(Theme.ink)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("着用回数を増やす")
+                .accessibilityIdentifier("wear-plus")
             }
             Text("着用回数")
                 .font(.gothic(9))
