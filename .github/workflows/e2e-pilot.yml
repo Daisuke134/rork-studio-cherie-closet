@@ -1,4 +1,4 @@
-name: e2e pilot (e2e.com, deterministic)
+name: e2e pilot (e2e.com on Limrun, deterministic)
 
 on:
   workflow_dispatch:
@@ -7,41 +7,40 @@ on:
 
 jobs:
   e2e:
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Select Xcode 26
-        run: |
-          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
-          [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
-          sudo xcode-select -s "$XCODE_APP"
-      - name: Install e2e
+      - name: Install lim CLI
+        run: npm install -g lim
+      - name: Install deps
         run: npm install --no-audit --no-fund
-      - name: Boot simulator
-        run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          d = json.load(sys.stdin)["devices"]
-          print(next(x["udid"] for r, ds in d.items() if "iOS" in r for x in ds if x["isAvailable"] and x["name"].startswith("iPhone")))
-          ')
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-      - name: Build for simulator
+      - name: Remote Xcode build on Limrun (iphonesimulator) + upload asset
         working-directory: ios
+        env:
+          LIM_API_KEY: ${{ secrets.LIM_API_KEY }}
+        run: >
+          lim xcode build . --scheme STUDIOCHERIE --project STUDIOCHERIE.xcodeproj
+          --sdk iphonesimulator --upload cherie-e2e --upload-ttl 2h
+      - name: Download built app bundle
+        env:
+          LIM_API_KEY: ${{ secrets.LIM_API_KEY }}
         run: |
-          set -o pipefail
-          xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
-            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-build.log | tail -40
-          APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
-          xcrun simctl install "$UDID" "$APP"
-      - name: Add photo fixture
-        run: xcrun simctl addmedia "$UDID" .maestro/fixtures/shirt.jpg
-      - name: Run e2e (deterministic)
+          set -e
+          URL=$(curl -sf -H "Authorization: Bearer $LIM_API_KEY" 'https://api.limrun.com/v1/assets?name=cherie-e2e' | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)
+          items = d if isinstance(d, list) else (d.get("items") or d.get("assets") or d.get("data") or [])
+          print(items[0]["signedDownloadUrl"])
+          ')
+          curl -sfL "$URL" -o cherie-app.zip
+          ls -la cherie-app.zip
+      - name: Run e2e on Limrun hosted simulator (deterministic)
+        env:
+          LIMRUN_API_KEY: ${{ secrets.LIMRUN_API_KEY }}
         run: npx e2e run
       - uses: actions/upload-artifact@v4
         if: always()
@@ -49,4 +48,3 @@ jobs:
           name: cherie-e2e-pilot
           path: |
             .e2e/**
-            out-build.log
