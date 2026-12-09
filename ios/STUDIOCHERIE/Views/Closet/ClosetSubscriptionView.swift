@@ -13,7 +13,7 @@ struct ClosetSubscriptionView: View {
                     VStack(alignment: .leading, spacing: 24) {
                         EditorialHeader(kicker: "MY CLOSET", title: "もっと服を、\nクローゼットに。",
                                         subtitle: ClosetRegistrationPolicy.everythingFree
-                                        ? "いまはすべて無料でご利用いただけます。"
+                                        ? nil
                                         : "30点まで無料でお試しいただけます。")
                         if ClosetRegistrationPolicy.everythingFree {
                             Text("登録数の上限はありません。コーデの記録も、背景の白化も、そのままお使いください。")
@@ -26,7 +26,7 @@ struct ClosetSubscriptionView: View {
                         }
 
                         if ClosetRegistrationPolicy.everythingFree {
-                            Label("いまはすべて無料です", systemImage: "checkmark.circle.fill")
+                            EmptyView()
                         } else if subscription.hasSubscription {
                             Label("月額プランを利用中です", systemImage: "checkmark.circle.fill")
                             Link("購読を管理する", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)

@@ -40,7 +40,7 @@ struct InspirationView: View {
                                 Theme.card
                                     .frame(height: cardHeight(for: inspo))
                                     .overlay {
-                                        ItemImage(data: inspo.imageData, fallbackSymbol: "heart")
+                                        ItemImage(data: inspo.imageData, fallbackSymbol: "heart", contentMode: .fit)
                                     }
                                     .overlay(alignment: .bottomLeading) {
                                         if !inspo.title.isEmpty {
@@ -148,7 +148,7 @@ struct AddInspirationView: View {
                                         }
                                         .foregroundStyle(Theme.inkMute)
                                     } else {
-                                        ItemImage(data: imageData)
+                                        ItemImage(data: imageData, contentMode: .fit)
                                     }
                                 }
                                 .clipShape(.rect(cornerRadius: 4))
@@ -260,7 +260,7 @@ struct InspirationDetailView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         Theme.card
                             .frame(height: 460)
-                            .overlay { ItemImage(data: inspiration.imageData) }
+                            .overlay { ItemImage(data: inspiration.imageData, contentMode: .fit) }
                             .clipShape(.rect(cornerRadius: 4))
 
                         if !inspiration.title.isEmpty {
