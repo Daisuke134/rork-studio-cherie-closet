@@ -1,4 +1,19 @@
 import { test, expect } from 'e2e';
+import { execFileSync } from 'node:child_process';
+
+// Limrun-hosted devices start with an empty photo library. Push the fixture
+// photo onto the provider-created instance before the picker test runs.
+function ensureLimrunPhoto() {
+  if (!process.env.LIMRUN_API_KEY) return;
+  const list = JSON.parse(execFileSync('lim', ['ios', 'list', '--json']).toString());
+  const ready = list.filter((i: any) => i.status?.state === 'ready');
+  if (!ready.length) throw new Error('no ready Limrun iOS instance found');
+  const id = ready[ready.length - 1].metadata.name.split('/').pop();
+  const pushed = JSON.parse(
+    execFileSync('lim', ['ios', 'push-file', 'tests/fixtures/shirt.jpg', 'shirt.jpg', '--id', id, '--json']).toString(),
+  );
+  execFileSync('lim', ['ios', 'simctl', '--id', id, 'addmedia', 'booted', pushed.remotePath]);
+}
 
 // Port of .maestro/items.yaml (the most brittle Maestro flow: it used three
 // percentage-based taps). Deterministic locators only: no agent steps, no
@@ -21,7 +36,8 @@ async function swipeUpUntilVisible(screen: any, role: string, name: string, max 
   }
 }
 
-test('closet: add item with photo, wear count, edit', { platforms: ['ios'] }, async ({ app, screen }) => {
+test('closet: add item with photo, wear count, edit', { platforms: ['ios'] }, async ({ app, screen, device }) => {
+  ensureLimrunPhoto();
   await app.open();
 
   // Onboarding (same path as the Maestro flow).
@@ -29,13 +45,14 @@ test('closet: add item with photo, wear count, edit', { platforms: ['ios'] }, as
   await screen.getByRole('button', 'はじめる').tap();
   await screen.getByPlaceholder('例：ちえ').fill('テスト');
   await screen.getByRole('button', 'クローゼットを開く').tap();
-  await expect(screen.getByText('クローゼット')).toBeVisible();
+  await tapWhileVisible(screen, 'button', 'Allow');
+  await expect(screen.getByTestId('closet-add-button')).toBeVisible();
 
   // Add an item (was: tapOn point "87%,81%").
   await screen.getByTestId('closet-add-button').tap();
   await expect(screen.getByText('新しいアイテム')).toBeVisible();
 
-  // Pick a photo from the library (CI pre-adds .maestro/fixtures/shirt.jpg).
+  // Pick a photo from the library (tests/fixtures/shirt.jpg, injected above).
   await screen.getByText('撮影・写真を選ぶ').tap();
   await screen.getByRole('button', '写真から選ぶ').tap();
   await screen.getByRole('image', /^Photo, /).first().tap();
@@ -47,7 +64,8 @@ test('closet: add item with photo, wear count, edit', { platforms: ['ios'] }, as
   }
 
   await screen.getByPlaceholder('例：白ブラウス').fill('白ブラウス');
-  await swipeUpUntilVisible(screen, 'button', 'クローゼットに登録');
+  await screen.getByText('ブランド').first().tap().catch(() => {});
+  await swipeUpUntilVisible(screen, 'button', 'クローゼットに登録', 8);
   await screen.getByRole('button', 'クローゼットに登録').tap();
   await expect(screen.getByText('白ブラウス')).toBeVisible();
 

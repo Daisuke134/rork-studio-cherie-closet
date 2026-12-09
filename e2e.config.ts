@@ -13,7 +13,7 @@ export default defineConfig({
       engine: mobile({ platform: 'ios', device: limrun() }),
       app: {
         bundleId: 'app.rork.xhozd938ie79zdqd5plem',
-        appPath: 'cherie-app.zip',
+        appPath: 'cherie-app.tar.gz',
         permissions: { photos: 'grant', camera: 'grant' },
       },
     },
