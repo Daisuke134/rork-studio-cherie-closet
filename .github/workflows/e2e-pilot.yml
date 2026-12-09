@@ -30,14 +30,14 @@ jobs:
           LIM_API_KEY: ${{ secrets.LIM_API_KEY }}
         run: |
           set -e
-          URL=$(curl -sf -H "Authorization: Bearer $LIM_API_KEY" 'https://api.limrun.com/v1/assets?name=cherie-e2e' | python3 -c '
+          URL=$(curl -sf -H "Authorization: Bearer $LIM_API_KEY" 'https://api.limrun.com/v1/assets?nameFilter=cherie-e2e&includeDownloadUrl=true' | python3 -c '
           import json, sys
           d = json.load(sys.stdin)
           items = d if isinstance(d, list) else (d.get("items") or d.get("assets") or d.get("data") or [])
           print(items[0]["signedDownloadUrl"])
           ')
-          curl -sfL "$URL" -o cherie-app.zip
-          ls -la cherie-app.zip
+          curl -sfL "$URL" -o cherie-app.tar.gz
+          ls -la cherie-app.tar.gz
       - name: Run e2e on Limrun hosted simulator (deterministic)
         env:
           LIMRUN_API_KEY: ${{ secrets.LIMRUN_API_KEY }}

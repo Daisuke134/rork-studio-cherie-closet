@@ -64,8 +64,7 @@ test('closet: add item with photo, wear count, edit', { platforms: ['ios'] }, as
   }
 
   await screen.getByPlaceholder('例：白ブラウス').fill('白ブラウス');
-  await screen.getByText('ブランド').first().tap().catch(() => {});
-  await swipeUpUntilVisible(screen, 'button', 'クローゼットに登録', 8);
+  await screen.scrollUntilVisible(screen.getByRole('button', 'クローゼットに登録'));
   await screen.getByRole('button', 'クローゼットに登録').tap();
   await expect(screen.getByText('白ブラウス')).toBeVisible();
 
@@ -79,7 +78,7 @@ test('closet: add item with photo, wear count, edit', { platforms: ['ios'] }, as
   await screen.getByRole('button', '編集').tap();
   await expect(screen.getByText('アイテムを編集')).toBeVisible();
   await screen.getByDisplayValue('白ブラウス').fill('白シャツ');
-  await swipeUpUntilVisible(screen, 'button', '変更を保存');
+  await screen.scrollUntilVisible(screen.getByRole('button', '変更を保存'));
   await screen.getByRole('button', '変更を保存').tap();
   await expect(screen.getByText('白シャツ')).toBeVisible();
 });
