@@ -137,7 +137,7 @@ struct OutfitCard: View {
                     Theme.card
                         .frame(height: 130)
                         .overlay {
-                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                         }
                         .clipShape(.rect(cornerRadius: 3))
                 }
@@ -201,7 +201,7 @@ struct SuggestedOutfitCard: View {
                         Theme.card
                             .frame(width: 70, height: 96)
                             .overlay {
-                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                             }
                             .clipShape(.rect(cornerRadius: 2))
                     }
@@ -267,7 +267,7 @@ struct SuggestedOutfitDetailView: View {
                                     Theme.card
                                         .frame(height: 180)
                                         .overlay {
-                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                                         }
                                         .clipShape(.rect(cornerRadius: 3))
                                     Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)

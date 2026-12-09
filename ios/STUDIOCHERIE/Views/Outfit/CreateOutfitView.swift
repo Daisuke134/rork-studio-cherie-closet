@@ -36,7 +36,7 @@ struct CreateOutfitView: View {
                             HStack(spacing: 12) {
                                 Theme.card
                                     .frame(width: 60, height: 80)
-                                    .overlay { ItemImage(data: target.imageData) }
+                                    .overlay { ItemImage(data: target.imageData, contentMode: .fit) }
                                     .clipShape(.rect(cornerRadius: 3))
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text("理想に近づける")
@@ -69,7 +69,7 @@ struct CreateOutfitView: View {
                                         Theme.card
                                             .frame(width: 80, height: 100)
                                             .overlay {
-                                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                                             }
                                             .overlay(alignment: .topTrailing) {
                                                 Image(systemName: "xmark.circle.fill")
@@ -117,7 +117,7 @@ struct CreateOutfitView: View {
                                     Theme.card
                                         .frame(height: 110)
                                         .overlay {
-                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                                         }
                                         .overlay {
                                             if chosen {
@@ -201,7 +201,7 @@ struct OutfitDetailView: View {
                             HStack(spacing: 12) {
                                 Theme.card
                                     .frame(width: 60, height: 80)
-                                    .overlay { ItemImage(data: inspo.imageData) }
+                                    .overlay { ItemImage(data: inspo.imageData, contentMode: .fit) }
                                     .clipShape(.rect(cornerRadius: 3))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("INSPIRED BY")
@@ -230,7 +230,7 @@ struct OutfitDetailView: View {
                                     Theme.card
                                         .frame(height: 180)
                                         .overlay {
-                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                                         }
                                         .clipShape(.rect(cornerRadius: 3))
                                     Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
