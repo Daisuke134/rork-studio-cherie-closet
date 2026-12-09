@@ -21,7 +21,7 @@ struct ItemDetailView: View {
                         Theme.card
                             .frame(height: 380)
                             .overlay {
-                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                             }
                             .clipShape(.rect(cornerRadius: 4))
 

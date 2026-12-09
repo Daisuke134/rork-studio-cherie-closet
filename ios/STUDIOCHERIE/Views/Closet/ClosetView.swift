@@ -112,7 +112,7 @@ struct ClosetView: View {
             }
             .padding(.top, 14)
             Text(ClosetRegistrationPolicy.everythingFree
-                 ? "登録 \(items.count)点 · いまはすべて無料です"
+                 ? "登録 \(items.count)点"
                  : (subscription.hasSubscription
                     ? "登録 \(items.count)点 · 月額プラン利用中"
                     : "登録 \(items.count)点 · 30点まで無料、31点目から月額プラン"))
@@ -223,7 +223,7 @@ struct ClosetItemCard: View {
             Theme.card
                 .frame(height: 200)
                 .overlay {
-                    ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                    ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                 }
                 .overlay(alignment: .topTrailing) {
                     if item.wearCount > 0 {
