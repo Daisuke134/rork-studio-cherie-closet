@@ -92,7 +92,6 @@ struct AddItemView: View {
             Theme.card
                 .aspectRatio(3.0 / 4.0, contentMode: .fit)
                 .frame(maxWidth: 300)
-                .frame(maxWidth: .infinity)
                 .overlay {
                     if imageData == nil {
                         VStack(spacing: 8) {
@@ -124,6 +123,7 @@ struct AddItemView: View {
                     RoundedRectangle(cornerRadius: 4)
                         .strokeBorder(Theme.hairline, lineWidth: 0.5)
                 }
+                .frame(maxWidth: .infinity)
         }
     }
 
