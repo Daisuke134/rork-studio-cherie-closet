@@ -318,7 +318,7 @@ struct MaybeBuyCard: View {
             Theme.card
                 .frame(width: 80, height: 100)
                 .overlay {
-                    ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                    ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                 }
                 .clipShape(.rect(cornerRadius: 3))
 
@@ -423,7 +423,7 @@ struct AddMaybeBuyView: View {
                                         }
                                         .foregroundStyle(Theme.inkMute)
                                     } else {
-                                        ItemImage(data: imageData)
+                                        ItemImage(data: imageData, contentMode: .fit)
                                     }
                                 }
                                 .clipShape(.rect(cornerRadius: 4))
@@ -553,7 +553,7 @@ struct MaybeBuyDetailView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         Theme.card
                             .frame(height: 360)
-                            .overlay { ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol) }
+                            .overlay { ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit) }
                             .clipShape(.rect(cornerRadius: 4))
 
                         Text(item.name)
