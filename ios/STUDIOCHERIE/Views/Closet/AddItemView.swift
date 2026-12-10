@@ -20,6 +20,7 @@ struct AddItemView: View {
     @State private var brand: String = ""
     @State private var colorName: String = ""
     @State private var colorHex: String = "#1F1A17"
+    @State private var colorNames: [String] = []
     @State private var memo: String = ""
     @State private var seasons: Set<ItemSeason> = []
     @State private var byeByeMatch: ByeByeEngine.Match?
@@ -89,7 +90,9 @@ struct AddItemView: View {
     private var photoSection: some View {
         PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessingPhoto) {
             Theme.card
-                .frame(height: 280)
+                .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                .frame(maxWidth: 300)
+                .frame(maxWidth: .infinity)
                 .overlay {
                     if imageData == nil {
                         VStack(spacing: 8) {
@@ -143,13 +146,12 @@ struct AddItemView: View {
             FormSectionHeader(title: "ブランド")
             inkField(text: $brand, placeholder: "任意")
 
-            FormSectionHeader(title: "カラー")
+            FormSectionHeader(title: "カラー(複数選べます)")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(palette, id: \.0) { name, hex in
                         Button {
-                            colorName = name
-                            colorHex = hex
+                            toggleColor(name)
                         } label: {
                             VStack(spacing: 6) {
                                 Circle()
@@ -157,13 +159,13 @@ struct AddItemView: View {
                                     .frame(width: 30, height: 30)
                                     .overlay {
                                         Circle().strokeBorder(
-                                            colorName == name ? Theme.ink : Theme.hairline,
-                                            lineWidth: colorName == name ? 1.5 : 0.5
+                                            colorNames.contains(name) ? Theme.ink : Theme.hairline,
+                                            lineWidth: colorNames.contains(name) ? 1.5 : 0.5
                                         )
                                     }
                                 Text(name)
                                     .font(.gothic(9))
-                                    .foregroundStyle(colorName == name ? Theme.ink : Theme.inkMute)
+                                    .foregroundStyle(colorNames.contains(name) ? Theme.ink : Theme.inkMute)
                             }
                         }
                         .buttonStyle(.plain)
@@ -197,6 +199,14 @@ struct AddItemView: View {
         }
     }
 
+    /// Multi-select colours (#1786). The first pick stays the primary colour
+    /// (`colorName`/`colorHex`) so Bye-Bye matching and backups keep working.
+    private func toggleColor(_ name: String) {
+        if let i = colorNames.firstIndex(of: name) { colorNames.remove(at: i) } else { colorNames.append(name) }
+        colorName = colorNames.first ?? ""
+        colorHex = colorNames.first.flatMap { n in palette.first { $0.0 == n }?.1 } ?? "#1F1A17"
+    }
+
     private func save() {
         guard !isProcessingPhoto else { return }
         guard ClosetRegistrationPolicy.allowsRegistration(itemCount: registeredItems.count,
@@ -227,6 +237,7 @@ struct AddItemView: View {
             seasons: Array(seasons),
             imageData: imageData
         )
+        item.colorNames = colorNames
         modelContext.insert(item)
         do {
             try modelContext.save()

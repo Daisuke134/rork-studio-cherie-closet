@@ -41,11 +41,13 @@ struct ItemDetailView: View {
                                 HStack(spacing: 10) {
                                     if !item.colorName.isEmpty {
                                         HStack(spacing: 6) {
-                                            Circle()
-                                                .fill(Color(hex: item.colorHex))
-                                                .frame(width: 12, height: 12)
-                                                .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 0.5))
-                                            Text(item.colorName)
+                                            ForEach(item.colorNames, id: \.self) { n in
+                                                Circle()
+                                                    .fill(Color(hex: ClosetItem.paletteHex[n] ?? item.colorHex))
+                                                    .frame(width: 12, height: 12)
+                                                    .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 0.5))
+                                            }
+                                            Text(item.colorNames.joined(separator: "・"))
                                                 .font(.gothic(12))
                                                 .foregroundStyle(Theme.inkSoft)
                                         }
