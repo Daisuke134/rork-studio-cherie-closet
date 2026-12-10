@@ -54,6 +54,8 @@ final class ClosetItem {
     var subLabel: String = ""
     var colorName: String = ""
     var colorHex: String = "#1F1A17"
+    /// All selected colours, in pick order (#1786). Additive + defaulted for the CloudKit store.
+    var colorNamesRaw: [String] = []
     var brand: String = ""
     var memo: String = ""
     var seasonsRaw: [String] = []
@@ -104,6 +106,17 @@ final class ClosetItem {
         get { ItemStatus(rawValue: statusRaw) ?? .active }
         set { statusRaw = newValue.rawValue }
     }
+
+    var colorNames: [String] {
+        get { colorNamesRaw.isEmpty ? (colorName.isEmpty ? [] : [colorName]) : colorNamesRaw }
+        set { colorNamesRaw = newValue }
+    }
+
+    static let paletteHex: [String: String] = [
+        "ホワイト": "#F5F1EA", "ベージュ": "#D8C7AB", "グレー": "#9C9892", "ブラック": "#1F1A17",
+        "ネイビー": "#2A3450", "ブラウン": "#6B4F33", "カーキ": "#7A7A4F", "レッド": "#9E3A35",
+        "ピンク": "#D8A8A0", "ブルー": "#5C7B9C", "グリーン": "#5F7A55", "イエロー": "#D9B760"
+    ]
 
     var seasons: [ItemSeason] {
         get { seasonsRaw.compactMap { ItemSeason(rawValue: $0) } }
