@@ -193,4 +193,24 @@ struct ByeByeTests {
         #expect(copy.byeByeState == .wanting)   // legacy row reads as "お別れしたい"
         #expect(copy.byeByeMemoryPhotoData == nil)
     }
+
+    @Test func backupRoundTripsMultipleColors() throws {
+        let source = try makeContext()
+        let item = ClosetItem(category: .tops, subLabel: "チェックシャツ", colorName: "グリーン", colorHex: "#5F7A55")
+        item.colorNames = ["グリーン", "ネイビー", "グレー"]
+        source.insert(item)
+        try source.save()
+        let data = try ClosetBackup.export(from: source)
+        let target = try makeContext()
+        #expect(try ClosetBackup.restore(data, into: target) == 1)
+        let copy = try #require(try target.fetch(FetchDescriptor<ClosetItem>()).first)
+        #expect(copy.colorNames == ["グリーン", "ネイビー", "グレー"])
+        #expect(copy.colorName == "グリーン")
+    }
+
+    @Test func legacyItemWithoutColorListReadsPrimaryColor() throws {
+        let item = ClosetItem(category: .tops, colorName: "ネイビー", colorHex: "#2A3450")
+        #expect(item.colorNamesRaw.isEmpty)
+        #expect(item.colorNames == ["ネイビー"])
+    }
 }

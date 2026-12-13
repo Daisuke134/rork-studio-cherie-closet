@@ -141,6 +141,7 @@ struct STUDIOCHERIEApp: App {
         let item = ClosetItem(category: old.category, subLabel: old.subLabel, colorName: old.colorName,
                               colorHex: old.colorHex, brand: old.brand, memo: old.memo,
                               seasons: old.seasons, imageData: old.imageData, status: old.status)
+        item.colorNamesRaw = old.colorNamesRaw
         item.id = old.id
         item.addedAt = old.addedAt
         item.lastUsedAt = old.lastUsedAt
