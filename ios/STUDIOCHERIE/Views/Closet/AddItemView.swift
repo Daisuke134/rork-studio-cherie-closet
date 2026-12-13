@@ -48,6 +48,16 @@ struct AddItemView: View {
                     VStack(spacing: 24) {
                         photoSection
                         formSection
+                        if registeredItems.isEmpty {
+                            Text("はじめての登録です。下の「クローゼットに登録」を押すまで、この服は保存されません。必ず押してください。")
+                                .font(.gothic(13))
+                                .foregroundStyle(Theme.ink)
+                                .multilineTextAlignment(.center)
+                                .padding(12)
+                                .frame(maxWidth: .infinity)
+                                .background(Theme.card, in: RoundedRectangle(cornerRadius: 8))
+                                .accessibilityIdentifier("first-save-note")
+                        }
                         Button {
                             save()
                         } label: {
