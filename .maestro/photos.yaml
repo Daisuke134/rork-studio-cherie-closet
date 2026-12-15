@@ -1,0 +1,56 @@
+# 受入シナリオ1: 登録 -> 強制終了 -> 再起動 でデータが残る (単一ビルド)
+appId: app.rork.xhozd938ie79zdqd5plem
+---
+- launchApp:
+    clearState: true
+- repeat:
+    while:
+      visible: "つづける"
+    commands:
+      - tapOn: "つづける"
+- tapOn: "はじめる"
+- tapOn: "例：ちえ"
+- inputText: "テスト"
+- tapOn: "クローゼットを開く"
+- assertVisible: "クローゼット"
+- tapOn: "服を追加"
+- assertVisible: "新しいアイテム"
+- tapOn: "撮影・写真を選ぶ"
+- tapOn: "背景を残して写真を選ぶ"
+- waitForAnimationToEnd
+- takeScreenshot: picker
+- tapOn:
+    point: "16%,30%"
+- extendedWaitUntil:
+    visible: "この状態で保存されます"
+    timeout: 20000
+- takeScreenshot: preview
+- scrollUntilVisible:
+    element: "ホワイト"
+    direction: DOWN
+- tapOn: "ホワイト"
+- tapOn: "ベージュ"
+- scrollUntilVisible:
+    element: "クローゼットに登録"
+    direction: DOWN
+- tapOn: "クローゼットに登録"
+- assertVisible: ".*ホワイト・ベージュ.*"
+- takeScreenshot: saved
+- stopApp
+- launchApp
+- assertVisible: ".*ホワイト・ベージュ.*"
+- takeScreenshot: relaunched
+- tapOn: "理想"
+- tapOn: "理想を追加"
+- tapOn: "理想の写真を選ぶ"
+- waitForAnimationToEnd
+- tapOn:
+    point: "16%,30%"
+- assertVisible: "理想の写真を変更"
+- takeScreenshot: ideal-preview
+- scrollUntilVisible:
+    element: "理想に追加"
+    direction: DOWN
+- tapOn: "理想に追加"
+- assertVisible: "理想のコーデ"
+- takeScreenshot: ideal-saved

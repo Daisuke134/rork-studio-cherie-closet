@@ -13,6 +13,7 @@ struct PhotoPickerButton<Label: View>: View {
     @State private var selection: PhotosPickerItem?
     @State private var isLoading = false
     @State private var showsSource = false
+    @State private var keepBackground = false
     @State private var showsLibrary = false
     @State private var showsCamera = false
     @State private var errorMessage: String?
@@ -28,6 +29,7 @@ struct PhotoPickerButton<Label: View>: View {
 
     var body: some View {
         Button {
+            keepBackground = false
             if removesBackground { showsSource = true } else { showsLibrary = true }
         } label: {
             label()
@@ -35,7 +37,7 @@ struct PhotoPickerButton<Label: View>: View {
         .disabled(isLoading)
         .overlay {
             if isLoading {
-                ProgressView(removesBackground ? "背景を白にしています…" : "写真を読み込んでいます…")
+                ProgressView(removesBackground && !keepBackground ? "背景を白にしています…" : "写真を読み込んでいます…")
                     .padding()
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
             }
@@ -51,6 +53,10 @@ struct PhotoPickerButton<Label: View>: View {
                 }
             }
             Button("写真から選ぶ") { showsLibrary = true }
+            Button("背景を残して写真を選ぶ") {
+                keepBackground = true
+                showsLibrary = true
+            }
         } message: {
             Text("服を1点ずつ撮ると、背景を自動で白にできます。")
         }
@@ -97,7 +103,7 @@ struct PhotoPickerButton<Label: View>: View {
     private func process(_ data: Data) async {
         setProcessing(true)
         defer { setProcessing(false) }
-        let removesBackground = removesBackground
+        let removesBackground = self.removesBackground && !keepBackground
         do {
             let processed = try await Task.detached(priority: .userInitiated) {
                 try PhotoProcessor.process(data, removesBackground: removesBackground)
@@ -161,5 +167,43 @@ struct ItemImage: View {
             }
             .allowsHitTesting(false)
         }
+    }
+}
+
+struct GarmentPhotoField: View {
+    @Binding var imageData: Data?
+    @Binding var isProcessing: Bool
+
+    var body: some View {
+        VStack(spacing: 8) {
+            PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessing) {
+                Theme.card
+                    .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                    .frame(maxWidth: 300)
+                    .overlay {
+                        if let imageData {
+                            ItemImage(data: imageData, contentMode: .fit)
+                        } else {
+                            VStack(spacing: 8) {
+                                Image(systemName: "camera").font(.title)
+                                Text("撮影・写真を選ぶ").font(.body)
+                                Text("服を1点ずつ撮影すると背景が白になります")
+                                    .font(.footnote).multilineTextAlignment(.center)
+                            }
+                            .foregroundStyle(Theme.inkSoft)
+                            .padding(.horizontal, 16)
+                        }
+                    }
+                    .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(Theme.hairline, lineWidth: 0.5) }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(imageData == nil ? "撮影・写真を選ぶ" : "写真を変更")
+            if imageData != nil && !isProcessing {
+                Text("この状態で保存されます")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.ink)
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 }

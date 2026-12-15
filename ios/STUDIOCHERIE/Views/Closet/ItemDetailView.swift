@@ -19,7 +19,8 @@ struct ItemDetailView: View {
                 ScrollView {
                     VStack(spacing: 20) {
                         Theme.card
-                            .frame(height: 380)
+                            .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                            .frame(maxWidth: 345)
                             .overlay {
                                 ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                             }

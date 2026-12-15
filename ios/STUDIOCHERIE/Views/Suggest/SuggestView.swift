@@ -410,24 +410,7 @@ struct AddMaybeBuyView: View {
                 PaperBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
-                        PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessingPhoto) {
-                            Theme.card
-                                .frame(height: 280)
-                                .overlay {
-                                    if imageData == nil {
-                                        VStack(spacing: 8) {
-                                            Image(systemName: "camera.viewfinder")
-                                                .font(.system(size: 28, weight: .ultraLight))
-                                            Text("候補を撮影・写真を選ぶ")
-                                                .font(.gothic(12))
-                                        }
-                                        .foregroundStyle(Theme.inkMute)
-                                    } else {
-                                        ItemImage(data: imageData, contentMode: .fit)
-                                    }
-                                }
-                                .clipShape(.rect(cornerRadius: 4))
-                        }
+                        GarmentPhotoField(imageData: $imageData, isProcessing: $isProcessingPhoto)
 
                         FormSectionHeader(title: "アイテム名")
                         textfield($name, "例：黒のロングコート")
@@ -552,7 +535,8 @@ struct MaybeBuyDetailView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Theme.card
-                            .frame(height: 360)
+                            .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                            .frame(maxWidth: 345)
                             .overlay { ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit) }
                             .clipShape(.rect(cornerRadius: 4))
 

@@ -78,6 +78,7 @@ struct ClosetView: View {
                             .background(Circle().fill(Theme.ink))
                             .shadow(color: .black.opacity(0.18), radius: 14, x: 0, y: 6)
                     }
+                    .accessibilityLabel("服を追加")
                     .padding(.trailing, 22)
                     .padding(.bottom, 100)
                 }
@@ -221,7 +222,7 @@ struct ClosetItemCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Theme.card
-                .frame(height: 200)
+                .aspectRatio(3.0 / 4.0, contentMode: .fit)
                 .overlay {
                     ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                 }
@@ -244,18 +245,10 @@ struct ClosetItemCard: View {
                     .font(.mincho(13, weight: .bold))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
-                HStack(spacing: 6) {
-                    if !item.colorName.isEmpty {
-                        Circle()
-                            .fill(Color(hex: item.colorHex))
-                            .frame(width: 8, height: 8)
-                            .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 0.5))
-                    }
-                    Text([item.brand, item.colorName].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.gothic(10))
-                        .foregroundStyle(Theme.inkMute)
-                        .lineLimit(1)
-                }
+                Text([item.brand, item.colorNames.joined(separator: "・")].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 4)
             .padding(.bottom, 4)

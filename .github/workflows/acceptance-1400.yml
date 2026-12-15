@@ -41,6 +41,7 @@ jobs:
           set -o pipefail
           xcodebuild test -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
             -destination "id=$UDID" -derivedDataPath build \
+            -only-testing:STUDIOCHERIETests/STUDIOCHERIETests \
             -only-testing:STUDIOCHERIETests/ByeByeTests \
             -only-testing:STUDIOCHERIETests/ClosetPersistenceTests \
             -only-testing:STUDIOCHERIETests/ClosetRegistrationTests \
