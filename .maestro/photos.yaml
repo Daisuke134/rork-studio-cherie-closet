@@ -18,8 +18,15 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - tapOn: "背景を残して写真を選ぶ"
 - waitForAnimationToEnd
 - takeScreenshot: picker
+- extendedWaitUntil:
+    visible:
+      id: "PXGGridLayout-Info"
+      index: 0
+    timeout: 30000
 - tapOn:
-    point: "16%,30%"
+    id: "PXGGridLayout-Info"
+    index: 0
+    retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: "この状態で保存されます"
     timeout: 20000
@@ -54,9 +61,18 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - tapOn: "理想を追加"
 - tapOn: "理想の写真を選ぶ"
 - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      id: "PXGGridLayout-Info"
+      index: 0
+    timeout: 30000
 - tapOn:
-    point: "16%,30%"
-- assertVisible: "理想の写真を変更"
+    id: "PXGGridLayout-Info"
+    index: 0
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "理想の写真を変更"
+    timeout: 30000
 - takeScreenshot: ideal-preview
 - scrollUntilVisible:
     element: "理想に追加"
@@ -72,13 +88,20 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - tapOn: "撮影・写真を選ぶ"
 - tapOn: "背景を残して写真を選ぶ"
 - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      id: "PXGGridLayout-Info"
+      index: 0
+    timeout: 30000
 - tapOn:
-    point: "16%,30%"
+    id: "PXGGridLayout-Info"
+    index: 0
+    retryTapIfNoChange: true
 - assertVisible: "この状態で保存されます"
 - takeScreenshot: candidate-preview
 - tapOn: "例：黒のロングコート"
 - inputText: "Coat"
-- hideKeyboard
+- pressKey: Enter
 - scrollUntilVisible:
     element: "候補に追加"
     direction: DOWN
