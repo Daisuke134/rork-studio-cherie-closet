@@ -187,22 +187,22 @@ enum SuggestionEngine {
 
         let hasWhiteTop = items.contains {
             $0.category == .tops && (
-                $0.colorName.contains("ホワイト") || $0.colorName.contains("白")
+                $0.hasColor("ホワイト") || $0.hasColor("白")
             )
         }
         let hasBlackBottom = items.contains {
             $0.category == .bottoms && (
-                $0.colorName.contains("ブラック") || $0.colorName.contains("黒")
+                $0.hasColor("ブラック") || $0.hasColor("黒")
             )
         }
         let hasBeigeOuter = items.contains {
             $0.category == .outer && (
-                $0.colorName.contains("ベージュ") || $0.colorName.contains("ブラウン")
+                $0.hasColor("ベージュ") || $0.hasColor("ブラウン")
             )
         }
         let hasBlackShoes = items.contains {
             $0.category == .shoes && (
-                $0.colorName.contains("ブラック") || $0.colorName.contains("黒")
+                $0.hasColor("ブラック") || $0.hasColor("黒")
             )
         }
 

@@ -38,28 +38,21 @@ struct ItemDetailView: View {
                                 .font(.mincho(26, weight: .bold))
                                 .foregroundStyle(Theme.ink)
 
-                            if !item.brand.isEmpty || !item.colorName.isEmpty {
-                                HStack(spacing: 10) {
-                                    if !item.colorName.isEmpty {
+                            if !item.colorNames.isEmpty {
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), alignment: .leading)], alignment: .leading) {
+                                    ForEach(item.colorNames, id: \.self) { name in
                                         HStack(spacing: 6) {
-                                            ForEach(item.colorNames, id: \.self) { n in
-                                                Circle()
-                                                    .fill(Color(hex: ClosetItem.paletteHex[n] ?? item.colorHex))
-                                                    .frame(width: 12, height: 12)
-                                                    .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 0.5))
-                                            }
-                                            Text(item.colorNames.joined(separator: "・"))
-                                                .font(.gothic(12))
-                                                .foregroundStyle(Theme.inkSoft)
+                                            Circle()
+                                                .fill(Color(hex: ClosetItem.paletteHex[name] ?? item.colorHex))
+                                                .frame(width: 12, height: 12)
+                                                .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 0.5))
+                                            Text(name).font(.footnote).foregroundStyle(Theme.inkSoft)
                                         }
                                     }
-                                    if !item.brand.isEmpty {
-                                        Text("·").foregroundStyle(Theme.hairline)
-                                        Text(item.brand)
-                                            .font(.gothic(12))
-                                            .foregroundStyle(Theme.inkSoft)
-                                    }
                                 }
+                            }
+                            if !item.brand.isEmpty {
+                                Text(item.brand).font(.footnote).foregroundStyle(Theme.inkSoft)
                             }
 
                             if !item.seasons.isEmpty {

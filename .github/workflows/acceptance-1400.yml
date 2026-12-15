@@ -16,7 +16,7 @@ on:
 jobs:
   unit:
     # Bye-Bye box contract tests + the #1396 persistence suite that must keep passing.
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

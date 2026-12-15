@@ -13,7 +13,7 @@ struct OnboardingView: View {
         .init(
             kicker: "STUDIO CHERIE",
             title: "あなたの\n専属スタイリスト",
-            subtitle: "クローゼットの服すべてを覚え、\n毎日のコーデをそっと提案します。",
+            subtitle: "まずはお気に入りの服を1着、写真で登録。\n無料で始められます。",
             symbol: "sparkles"
         ),
         .init(

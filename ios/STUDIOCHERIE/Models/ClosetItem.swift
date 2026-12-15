@@ -118,6 +118,10 @@ final class ClosetItem {
         "ピンク": "#D8A8A0", "ブルー": "#5C7B9C", "グリーン": "#5F7A55", "イエロー": "#D9B760"
     ]
 
+    func hasColor(_ keyword: String) -> Bool {
+        colorNames.contains { $0.contains(keyword) }
+    }
+
     var seasons: [ItemSeason] {
         get { seasonsRaw.compactMap { ItemSeason(rawValue: $0) } }
         set { seasonsRaw = newValue.map(\.rawValue) }

@@ -49,7 +49,7 @@ struct AddItemView: View {
                         photoSection
                         formSection
                         if registeredItems.isEmpty {
-                            Text("はじめての登録です。下の「クローゼットに登録」を押すまで、この服は保存されません。必ず押してください。")
+                            Text("下の「クローゼットに登録」を押すと、この服が保存されます。\n\niCloudで同期していない方は、機種変更やアプリの削除前に、プロフィールの「アイテムを保存する」で最新の服と写真をファイルに保存してください。")
                                 .font(.gothic(13))
                                 .foregroundStyle(Theme.ink)
                                 .multilineTextAlignment(.center)
