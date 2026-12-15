@@ -162,9 +162,9 @@ enum OutfitSuggestionService {
         var s: Double = 0
         if let season, item.seasons.contains(season) { s += 2 }
         let neutrals = ["白","黒","ベージュ","ブラウン","ネイビー","グレー","ホワイト","ブラック"]
-        if neutrals.contains(where: { item.colorName.contains($0) }) { s += 1 }
+        if neutrals.contains(where: { item.hasColor($0) }) { s += 1 }
         for kw in keywords {
-            if item.subLabel.contains(kw) || item.memo.contains(kw) || item.colorName.contains(kw) {
+            if item.subLabel.contains(kw) || item.memo.contains(kw) || item.hasColor(kw) {
                 s += 1.5
             }
         }

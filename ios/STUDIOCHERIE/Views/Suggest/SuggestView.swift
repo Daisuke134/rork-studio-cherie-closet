@@ -187,22 +187,22 @@ enum SuggestionEngine {
 
         let hasWhiteTop = items.contains {
             $0.category == .tops && (
-                $0.colorName.contains("ホワイト") || $0.colorName.contains("白")
+                $0.hasColor("ホワイト") || $0.hasColor("白")
             )
         }
         let hasBlackBottom = items.contains {
             $0.category == .bottoms && (
-                $0.colorName.contains("ブラック") || $0.colorName.contains("黒")
+                $0.hasColor("ブラック") || $0.hasColor("黒")
             )
         }
         let hasBeigeOuter = items.contains {
             $0.category == .outer && (
-                $0.colorName.contains("ベージュ") || $0.colorName.contains("ブラウン")
+                $0.hasColor("ベージュ") || $0.hasColor("ブラウン")
             )
         }
         let hasBlackShoes = items.contains {
             $0.category == .shoes && (
-                $0.colorName.contains("ブラック") || $0.colorName.contains("黒")
+                $0.hasColor("ブラック") || $0.hasColor("黒")
             )
         }
 
@@ -316,7 +316,7 @@ struct MaybeBuyCard: View {
     var body: some View {
         HStack(spacing: 12) {
             Theme.card
-                .frame(width: 80, height: 100)
+                .frame(width: 81, height: 108)
                 .overlay {
                     ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                 }
@@ -410,24 +410,7 @@ struct AddMaybeBuyView: View {
                 PaperBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
-                        PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessingPhoto) {
-                            Theme.card
-                                .frame(height: 280)
-                                .overlay {
-                                    if imageData == nil {
-                                        VStack(spacing: 8) {
-                                            Image(systemName: "camera.viewfinder")
-                                                .font(.system(size: 28, weight: .ultraLight))
-                                            Text("候補を撮影・写真を選ぶ")
-                                                .font(.gothic(12))
-                                        }
-                                        .foregroundStyle(Theme.inkMute)
-                                    } else {
-                                        ItemImage(data: imageData, contentMode: .fit)
-                                    }
-                                }
-                                .clipShape(.rect(cornerRadius: 4))
-                        }
+                        GarmentPhotoField(imageData: $imageData, isProcessing: $isProcessingPhoto)
 
                         FormSectionHeader(title: "アイテム名")
                         textfield($name, "例：黒のロングコート")
@@ -552,7 +535,8 @@ struct MaybeBuyDetailView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Theme.card
-                            .frame(height: 360)
+                            .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                            .frame(maxWidth: 345)
                             .overlay { ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit) }
                             .clipShape(.rect(cornerRadius: 4))
 

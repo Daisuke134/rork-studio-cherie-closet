@@ -9,7 +9,7 @@ enum ForegroundExtractor {
         guard let observation = request.results?.first, !observation.allInstances.isEmpty else { return nil }
         // shortcut: Vision extracts foreground objects, not clothing from a person; use single-item photos.
         let buffer = try observation.generateMaskedImage(ofInstances: observation.allInstances,
-                                                         from: handler, croppedToInstancesExtent: false)
+                                                         from: handler, croppedToInstancesExtent: true)
         let foreground = CIImage(cvPixelBuffer: buffer)
         return CIContext().createCGImage(foreground, from: foreground.extent)
     }

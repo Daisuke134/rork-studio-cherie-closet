@@ -49,7 +49,7 @@ struct AddItemView: View {
                         photoSection
                         formSection
                         if registeredItems.isEmpty {
-                            Text("はじめての登録です。下の「クローゼットに登録」を押すまで、この服は保存されません。必ず押してください。")
+                            Text("下の「クローゼットに登録」を押すと、この服が保存されます。\n\niCloudで同期していない方は、機種変更やアプリの削除前に、プロフィールの「アイテムを保存する」で最新の服と写真をファイルに保存してください。")
                                 .font(.gothic(13))
                                 .foregroundStyle(Theme.ink)
                                 .multilineTextAlignment(.center)
@@ -98,43 +98,7 @@ struct AddItemView: View {
     }
 
     private var photoSection: some View {
-        PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessingPhoto) {
-            Theme.card
-                .aspectRatio(3.0 / 4.0, contentMode: .fit)
-                .frame(maxWidth: 300)
-                .overlay {
-                    if imageData == nil {
-                        VStack(spacing: 8) {
-                            Image(systemName: "camera")
-                                .font(.system(size: 28, weight: .ultraLight))
-                            Text("撮影・写真を選ぶ")
-                                .font(.gothic(12))
-                            Text("服を1点ずつ撮影すると背景が白になります")
-                                .font(.gothic(10))
-                                .multilineTextAlignment(.center)
-                        }
-                        .foregroundStyle(Theme.inkMute)
-                        .padding(.horizontal, 16)
-                    } else {
-                        ItemImage(data: imageData, contentMode: .fit)
-                            .overlay(alignment: .bottom) {
-                                Text("この状態で保存されます")
-                                    .font(.gothic(10))
-                                    .foregroundStyle(Theme.ink)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(.regularMaterial, in: Capsule())
-                                    .padding(.bottom, 8)
-                            }
-                    }
-                }
-                .clipShape(.rect(cornerRadius: 4))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 4)
-                        .strokeBorder(Theme.hairline, lineWidth: 0.5)
-                }
-                .frame(maxWidth: .infinity)
-        }
+        GarmentPhotoField(imageData: $imageData, isProcessing: $isProcessingPhoto)
     }
 
     private var formSection: some View {

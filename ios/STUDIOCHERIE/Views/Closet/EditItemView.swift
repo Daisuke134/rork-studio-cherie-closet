@@ -80,34 +80,7 @@ struct EditItemView: View {
     }
 
     private var photoSection: some View {
-        PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessingPhoto) {
-            Color(.secondarySystemBackground)
-                .aspectRatio(3.0 / 4.0, contentMode: .fit)
-                .frame(maxWidth: 300)
-                .overlay {
-                    if imageData == nil {
-                        VStack(spacing: 8) {
-                            Image(systemName: "camera")
-                                .font(.system(size: 28, weight: .ultraLight))
-                            Text("撮影・写真を選ぶ")
-                                .font(.gothic(12))
-                            Text("服を1点ずつ撮影すると背景が白になります")
-                                .font(.gothic(10))
-                                .multilineTextAlignment(.center)
-                        }
-                        .foregroundStyle(Theme.inkMute)
-                        .padding(.horizontal, 16)
-                    } else {
-                        ItemImage(data: imageData, contentMode: .fit)
-                    }
-                }
-                .clipShape(.rect(cornerRadius: 4))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 4)
-                        .strokeBorder(Theme.hairline, lineWidth: 0.5)
-                }
-                .frame(maxWidth: .infinity)
-        }
+        GarmentPhotoField(imageData: $imageData, isProcessing: $isProcessingPhoto)
     }
 
     private var formSection: some View {

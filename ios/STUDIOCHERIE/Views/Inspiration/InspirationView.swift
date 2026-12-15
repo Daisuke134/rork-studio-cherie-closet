@@ -37,24 +37,17 @@ struct InspirationView: View {
                     } else {
                         LazyVGrid(columns: columns, spacing: 8) {
                             ForEach(inspirations) { inspo in
-                                Theme.card
-                                    .frame(height: cardHeight(for: inspo))
-                                    .overlay {
-                                        ItemImage(data: inspo.imageData, fallbackSymbol: "heart", contentMode: .fit)
-                                    }
-                                    .overlay(alignment: .bottomLeading) {
-                                        if !inspo.title.isEmpty {
-                                            Text(inspo.title)
-                                                .font(.mincho(11, weight: .bold))
-                                                .foregroundStyle(Theme.paper)
-                                                .padding(.horizontal, 8)
-                                                .padding(.vertical, 4)
-                                                .background(Theme.ink.opacity(0.7))
-                                                .clipShape(.rect(cornerRadius: 2))
-                                                .padding(8)
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Theme.card
+                                        .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                                        .overlay {
+                                            ItemImage(data: inspo.imageData, fallbackSymbol: "heart", contentMode: .fit)
                                         }
+                                    if !inspo.title.isEmpty {
+                                        Text(inspo.title).font(.subheadline).foregroundStyle(Theme.ink)
                                     }
-                                    .clipShape(.rect(cornerRadius: 4))
+                                }
+                                .contentShape(Rectangle())
                                     .onTapGesture { detail = inspo }
                             }
                         }
@@ -81,6 +74,7 @@ struct InspirationView: View {
                             .background(Circle().fill(Theme.ink))
                             .shadow(color: .black.opacity(0.18), radius: 14, x: 0, y: 6)
                     }
+                    .accessibilityLabel("理想を追加")
                     .padding(.trailing, 22)
                     .padding(.bottom, 100)
                 }
@@ -92,13 +86,6 @@ struct InspirationView: View {
         .sheet(item: $detail) { inspo in
             InspirationDetailView(inspiration: inspo)
         }
-    }
-
-    private func cardHeight(for inspo: Inspiration) -> CGFloat {
-        // Pseudo-random varying heights for editorial masonry feel
-        let h = abs(inspo.id.hashValue)
-        let options: [CGFloat] = [220, 260, 300, 240]
-        return options[h % options.count]
     }
 
     private var emptyState: some View {
@@ -137,7 +124,8 @@ struct AddInspirationView: View {
                     VStack(spacing: 20) {
                         PhotoPickerButton(imageData: $imageData, isProcessing: $isProcessingPhoto) {
                             Theme.card
-                                .frame(height: 360)
+                                .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                                .frame(maxWidth: 300)
                                 .overlay {
                                     if imageData == nil {
                                         VStack(spacing: 8) {
@@ -153,6 +141,7 @@ struct AddInspirationView: View {
                                 }
                                 .clipShape(.rect(cornerRadius: 4))
                         }
+                        .accessibilityLabel(imageData == nil ? "理想の写真を選ぶ" : "理想の写真を変更")
 
                         VStack(alignment: .leading, spacing: 16) {
                             FormSectionHeader(title: "タイトル")
@@ -259,7 +248,8 @@ struct InspirationDetailView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Theme.card
-                            .frame(height: 460)
+                            .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                            .frame(maxWidth: 345)
                             .overlay { ItemImage(data: inspiration.imageData, contentMode: .fit) }
                             .clipShape(.rect(cornerRadius: 4))
 
