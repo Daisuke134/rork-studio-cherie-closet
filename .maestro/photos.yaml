@@ -1,8 +1,7 @@
 # 受入シナリオ1: 登録 -> 強制終了 -> 再起動 でデータが残る (単一ビルド)
 appId: app.rork.xhozd938ie79zdqd5plem
 ---
-- launchApp:
-    clearState: true
+- launchApp
 - repeat:
     while:
       visible: "つづける"

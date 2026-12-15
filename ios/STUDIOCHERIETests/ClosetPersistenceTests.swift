@@ -1,10 +1,59 @@
 import Foundation
 import SwiftData
 import Testing
+import SwiftUI
 @testable import STUDIOCHERIE
 
 @MainActor
 struct ClosetPersistenceTests {
+    @Test func portraitPreviewAndRestoredCardShowBothEndsOfThePhoto() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let source = UIGraphicsImageRenderer(size: CGSize(width: 160, height: 360), format: format).image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 160, height: 360))
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 160, height: 35))
+            UIColor.blue.setFill()
+            ctx.fill(CGRect(x: 0, y: 325, width: 160, height: 35))
+        }
+        let data = try PhotoProcessor.process(try #require(source.pngData()), removesBackground: false)
+        let preview = GarmentPhotoField(imageData: .constant(data), isProcessing: .constant(false))
+            .frame(width: 300)
+        let image = try #require(ImageRenderer(content: preview).cgImage)
+        #expect(image.height > 410)
+        try checkEnds(image, center: 150, height: 400)
+
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let original = try openStore(at: directory.appendingPathComponent("original.store"))
+        let top = ClosetItem(category: .tops, colorName: "ネイビー", imageData: data)
+        top.colorNames = ["ネイビー", "グリーン"]
+        original.mainContext.insert(top)
+        try original.mainContext.save()
+        let restored = try openStore(at: directory.appendingPathComponent("restored.store"))
+        let archive = try ClosetBackup.export(from: original.mainContext)
+        _ = try ClosetBackup.restore(archive, into: restored.mainContext)
+        let item = try #require(restored.mainContext.fetch(FetchDescriptor<ClosetItem>()).first)
+        #expect(item.imageData == data)
+        #expect(item.colorNames == top.colorNames)
+        let card = ClosetItemCard(item: item).frame(width: 150)
+        try checkEnds(try #require(ImageRenderer(content: card).cgImage), center: 75, height: 200)
+    }
+
+    private func checkEnds(_ image: CGImage, center: Int, height: Int) throws {
+        var pixel = [UInt8](repeating: 0, count: 4)
+        for y in [8, height - 8] {
+            let sample = try #require(image.cropping(to: CGRect(x: center, y: y, width: 1, height: 1)))
+            let context = try #require(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8,
+                bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(sample, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            #expect(pixel[y == 8 ? 0 : 2] > 220)
+            #expect(pixel[1] < 40)
+        }
+    }
+
     @Test func reopensPreviousReleaseSchemaAndRestoresPhotosAndMetadata() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

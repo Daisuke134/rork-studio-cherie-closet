@@ -11,12 +11,13 @@ on:
       - "ios/STUDIOCHERIE/Models/ClosetItem.swift"
       - "ios/STUDIOCHERIE/Services/ClosetBackup.swift"
       - "ios/STUDIOCHERIETests/ByeByeTests.swift"
+      - "ios/STUDIOCHERIETests/ClosetPersistenceTests.swift"
   workflow_dispatch:
 
 jobs:
   unit:
     # Bye-Bye box contract tests + the #1396 persistence suite that must keep passing.
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
