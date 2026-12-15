@@ -209,9 +209,9 @@ struct ProfileView: View {
                 ForEach(items) { item in
                     VStack(alignment: .leading, spacing: 6) {
                         Theme.card
-                            .frame(width: 110, height: 130)
+                            .frame(width: 108, height: 144)
                             .overlay {
-                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                             }
                             .overlay(alignment: .topLeading) {
                                 Image(systemName: symbol)
@@ -404,8 +404,8 @@ struct DeclutterAlertRow: View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 Theme.card
-                    .frame(width: 60, height: 76)
-                    .overlay { ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol) }
+                    .frame(width: 60, height: 80)
+                    .overlay { ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit) }
                     .clipShape(.rect(cornerRadius: 3))
 
                 VStack(alignment: .leading, spacing: 4) {

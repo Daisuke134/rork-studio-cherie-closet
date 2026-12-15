@@ -316,7 +316,7 @@ struct MaybeBuyCard: View {
     var body: some View {
         HStack(spacing: 12) {
             Theme.card
-                .frame(width: 80, height: 100)
+                .frame(width: 81, height: 108)
                 .overlay {
                     ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                 }
