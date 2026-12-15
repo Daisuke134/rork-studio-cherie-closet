@@ -3,6 +3,7 @@ import SwiftData
 import Testing
 @testable import STUDIOCHERIE
 
+@Suite(.serialized)
 @MainActor
 struct ByeByeTests {
     // MARK: State machine
@@ -103,7 +104,7 @@ struct ByeByeTests {
             for: schema,
             configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]
         )
-        return container.mainContext
+        return ModelContext(container)
     }
 
     @Test func bestMatchIgnoresNonBoxItemsAndReturnsTheBoxTwin() throws {

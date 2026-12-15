@@ -4,6 +4,7 @@ import Testing
 import SwiftUI
 @testable import STUDIOCHERIE
 
+@Suite(.serialized)
 @MainActor
 struct ClosetPersistenceTests {
     @Test func portraitPreviewAndRestoredCardShowBothEndsOfThePhoto() throws {
