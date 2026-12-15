@@ -429,6 +429,9 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_MIXPANEL_TOKEN = 96835bddc4fd0f2613e805d98c5915cd;
+				INFOPLIST_KEY_TRYON_ENABLED = NO;
+				INFOPLIST_KEY_MANAGER_PROXY_BASE_URL = "";
+				INFOPLIST_KEY_MANAGER_APP_TOKEN = "";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "クローゼットのアイテム写真を登録するために使用します。";
 				INFOPLIST_KEY_NSCameraUsageDescription = "アイテムを撮影してクローゼットに登録するために使用します。";
@@ -467,6 +470,9 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_MIXPANEL_TOKEN = 96835bddc4fd0f2613e805d98c5915cd;
+				INFOPLIST_KEY_TRYON_ENABLED = NO;
+				INFOPLIST_KEY_MANAGER_PROXY_BASE_URL = "";
+				INFOPLIST_KEY_MANAGER_APP_TOKEN = "";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "クローゼットのアイテム写真を登録するために使用します。";
 				INFOPLIST_KEY_NSCameraUsageDescription = "アイテムを撮影してクローゼットに登録するために使用します。";
