@@ -81,9 +81,13 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - assertVisible: "理想のコーデ"
 - takeScreenshot: ideal-saved
 - tapOn: "提案"
-- scrollUntilVisible:
-    element: ".*候補に追加してみる.*"
-    direction: DOWN
+# The accessibility tree includes the button underneath the fixed tab bar.
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 550
+- waitForAnimationToEnd
+- takeScreenshot: candidate-button
 - tapOn: ".*候補に追加してみる.*"
 - tapOn: "撮影・写真を選ぶ"
 - tapOn: "背景を残して写真を選ぶ"
@@ -106,7 +110,10 @@ appId: app.rork.xhozd938ie79zdqd5plem
     element: "候補に追加"
     direction: DOWN
 - tapOn: "候補に追加"
-- scrollUntilVisible:
-    element: ".*Coat.*"
-    direction: DOWN
+- waitForAnimationToEnd
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 550
+- assertVisible: ".*Coat.*"
 - takeScreenshot: candidate-saved
