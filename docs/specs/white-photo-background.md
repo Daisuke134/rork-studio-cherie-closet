@@ -104,3 +104,10 @@ UIの表示依頼で、登録画面の写真欄に主ラベルと説明文の重
 
 ### 1.0.10 署名
 [修正前](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/49957110971)の上下2点の失敗と[修正後](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/49957419902)の27件成功を確認する。[初回の配布](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/49959118195)は開発証明書の上限でarchive時に失敗し、アップロードに至らない。既存の証明書は失効させない。手動起動でローカル署名を選ぶ場合はmainの未署名.appをzipで取り出し、既存の配布証明書と有効なApp Storeプロファイルで署名する。iCloud、バージョン、署名を照合し、同じビルドをTestFlight先行で配布する。
+
+### 1.0.10 配布の確認状況
+- [x] [mainの配布ビルド](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/49960440141) `9d4f896fa7f8b3cd6a42f14d6146f86d4eb89c1b` を既存証明書で署名。実行属性0755、署名検証、公開版とのCloudKit権限一致を確認。Appleは1.0.10（202612171141）をVALIDとして受理。IPA SHA256 `16d17824c127000d7e10b3711d94506ae3d32f091a68fd82eb4b2f0ffc4c5b07`。
+- [x] 不具合報告への返信と、外部テストがまだできない旨を添えた参加リンク・手順の案内をそれぞれ送信後に照合。招待URLや会話本文は公開しない。
+- [x] 日英テスト手順、外部グループ割り当て、App Store下書きの更新情報と同一ビルド参照を確認。両方の事前検証で提出を妨げる項目は0件。
+- [ ] 現在位置は外部ベータ審査の受付。AppleのPOST /v1/betaAppReviewSubmissionsがHTTP 422 ENTITY_UNPROCESSABLEを返し、ビルドのbetaAppReviewSubmissionはnull、外部はREADY_FOR_BETA_SUBMISSION。内部テスト中は外部配信成功に数えない。再送前に受付と状態を再確認し、受理後は再送しない。
+- [ ] 外部配信開始を確認し、グループへ一度だけ通知。確認時間を確保し、未解決の不具合がなければ同じビルドを本申請して受付を照合する。
