@@ -100,7 +100,7 @@ UIの表示依頼で、登録画面の写真欄に主ラベルと説明文の重
 横長に切り抜いた服の上下に茶色の帯が出る。登録・編集、一覧、詳細で写真の外側を白く補い、縦3対4の枠に袖と裾まで収める。保存画像と未登録時の表示を変えない。
 - [x] 横長の写真の上下と中央を描画テストし、既存の縦長写真の両端と保存復元も確認する。
 - [ ] main由来の同じビルドを内部TestFlightで2人が試せるようにする。
-- [ ] 先に試せる機会を設けてから同じビルドをApp Storeへ申請し、受付を確認する。
+- [x] 1.0.10（202612171141）の本申請 `2e58bc72-5af1-4cc4-b8b2-a82fdcde29e4` をAppleが受付。申請とバージョンの両方が WAITING_FOR_REVIEW、公開設定は MANUAL。
 
 ### 1.0.10 署名
 [修正前](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/49957110971)の上下2点の失敗と[修正後](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/49957419902)の27件成功を確認する。[初回の配布](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/49959118195)は開発証明書の上限でarchive時に失敗し、アップロードに至らない。既存の証明書は失効させない。手動起動でローカル署名を選ぶ場合はmainの未署名.appをzipで取り出し、既存の配布証明書と有効なApp Storeプロファイルで署名する。iCloud、バージョン、署名を照合し、同じビルドをTestFlight先行で配布する。
@@ -109,6 +109,6 @@ UIの表示依頼で、登録画面の写真欄に主ラベルと説明文の重
 - [x] [mainの配布ビルド](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/49960440141) `9d4f896fa7f8b3cd6a42f14d6146f86d4eb89c1b` を既存証明書で署名。実行属性0755、署名検証、公開版とのCloudKit権限一致を確認。Appleは1.0.10（202612171141）をVALIDとして受理。IPA SHA256 `16d17824c127000d7e10b3711d94506ae3d32f091a68fd82eb4b2f0ffc4c5b07`。
 - [x] 不具合報告への返信と、外部テストがまだできない旨を添えた参加リンク・手順の案内をそれぞれ送信後に照合。招待URLや会話本文は公開しない。
 - [x] 日英テスト手順、外部グループ割り当て、App Store下書きの更新情報と同一ビルド参照を確認。両方の事前検証で提出を妨げる項目は0件。
-- [x] 外部審査の申請はCLIとWebでHTTP 422。受付記録がなく、同じビルドが内部テスト中のため、外部承認後に公開リンクで案内する順序から、[内部テスターをメールで招待](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/)してから本申請する順序に変更。外部審査の再送はしない。
-- [ ] 現在位置は1人のApp Store Connect招待の承諾待ちと、もう1人の招待先確認。権限は本アプリのみのMarketing、証明書アクセスなし。承諾した人から内部グループへ追加し、TestFlight招待と利用可否を個別に照合する。
-- [ ] 両名の試用機会を確保し、未解決の不具合がなければ同じビルドを本申請して受付を照合する。
+- [x] 外部審査の申請はCLIとWebでHTTP 422。受付記録がなく、同じビルドが内部テスト中のため、外部承認後に公開リンクで案内する順序から、[内部テスターをメールで招待](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/)する方式に変更。外部審査の再送はしない。
+- [ ] 1人はApp Store Connect承諾済み、内部TestFlight招待済み。もう1人は宛先の返信待ち。招待とインストールを区別する。
+- [ ] 本申請を優先する依頼により、両名の試用後に提出する順序を変更。現在は審査待ちと内部テストを並行する。両名が利用可能になり、確認の返答または24時間以上の試用機会があり、未解決の不具合や保留希望がないことを公開前に確認する。
