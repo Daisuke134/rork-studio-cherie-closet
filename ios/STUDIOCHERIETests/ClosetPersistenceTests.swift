@@ -7,6 +7,24 @@ import SwiftUI
 @Suite(.serialized)
 @MainActor
 struct ClosetPersistenceTests {
+    @Test func wideGarmentHasWhiteSpaceAboveAndBelow() throws {
+        let data = UIGraphicsImageRenderer(size: CGSize(width: 120, height: 80)).pngData { ctx in
+            UIColor.black.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 120, height: 80))
+        }
+        let item = ClosetItem(category: .tops, imageData: data)
+        let card = ClosetItemCard(item: item).frame(width: 150)
+        let image = try #require(ImageRenderer(content: card).cgImage)
+        for y in [8, 100, 192] {
+            let sample = try #require(image.cropping(to: CGRect(x: 75, y: y, width: 1, height: 1)))
+            var pixel = [UInt8](repeating: 0, count: 4)
+            let context = try #require(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8,
+                bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(sample, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            #expect(pixel.prefix(3).allSatisfy { y == 100 ? $0 < 10 : $0 > 245 })
+        }
+    }
+
     @Test func portraitPreviewAndRestoredCardShowBothEndsOfThePhoto() throws {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1

@@ -177,7 +177,7 @@ struct GarmentPhotoField: View {
     var body: some View {
         VStack(spacing: 8) {
             PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessing) {
-                Theme.card
+                (imageData == nil ? Theme.card : Color.white)
                     .aspectRatio(3.0 / 4.0, contentMode: .fit)
                     .frame(maxWidth: 300)
                     .overlay {

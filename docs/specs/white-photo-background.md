@@ -95,3 +95,9 @@ UIの表示依頼で、登録画面の写真欄に主ラベルと説明文の重
 - [iOSテスト](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/49546603079)と[写真登録の操作テスト](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/49553896684)で確認。Visionの切り抜きは別途ローカルで確認。復元の検証範囲はローカルデータ。実機間のiCloud同期は未確認。
 - [mainの配布ビルド](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/49549913816) 202612152257 は App Store 審査待ち。公開中は1.0.8。LINE返信は送信後に本文一致を確認。
 - [ ] 外部TestFlightの審査申請はAppleの処理エラーで受付記録なし。次は申請状態を照合して外部審査の受付を確認する。App Store審査は重複申請しない。
+
+## 1.0.10 横長の服の写真
+横長に切り抜いた服の上下に茶色の帯が出る。登録・編集、一覧、詳細で写真の外側を白く補い、縦3対4の枠に袖と裾まで収める。保存画像と未登録時の表示を変えない。
+- [ ] 横長の写真の上下と中央を描画テストし、既存の縦長写真の両端と保存復元も確認する。
+- [ ] mainから配布ビルドを作り、外部TestFlightで試せることを確認してグループにリンクと手順を届ける。
+- [ ] 先に試せる機会を設けてから同じビルドをApp Storeへ申請し、受付を確認する。
