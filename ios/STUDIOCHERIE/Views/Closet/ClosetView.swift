@@ -221,7 +221,7 @@ struct ClosetItemCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Theme.card
+            (item.imageData == nil ? Theme.card : Color.white)
                 .aspectRatio(3.0 / 4.0, contentMode: .fit)
                 .overlay {
                     ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)

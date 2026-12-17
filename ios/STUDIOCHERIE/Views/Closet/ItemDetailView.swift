@@ -18,7 +18,7 @@ struct ItemDetailView: View {
                 PaperBackground()
                 ScrollView {
                     VStack(spacing: 20) {
-                        Theme.card
+                        (item.imageData == nil ? Theme.card : Color.white)
                             .aspectRatio(3.0 / 4.0, contentMode: .fit)
                             .frame(maxWidth: 345)
                             .overlay {
