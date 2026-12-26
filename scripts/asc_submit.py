@@ -52,6 +52,28 @@ if mode == "whatsnew":
             print("updated whatsNew", l["attributes"]["locale"])
     sys.exit(0)
 
+if mode == "testflight":
+    # Add newest VALID build of this version to every internal beta group.
+    good = None
+    for b in builds:
+        if b["attributes"]["processingState"] != "VALID" or b["attributes"].get("expired"):
+            continue
+        pre = call("GET", f"/v1/builds/{b['id']}/preReleaseVersion")["data"]["attributes"]["version"]
+        if pre == version:
+            good = b; break
+    if not good:
+        print("no VALID build for", version); sys.exit(3)
+    print("build", good["id"], good["attributes"]["version"])
+    groups = call("GET", f"/v1/apps/{app_id}/betaGroups", params={"limit": 50})["data"]
+    for g in groups:
+        a = g["attributes"]
+        print("betaGroup", g["id"], a.get("name"), "internal:", a.get("isInternalGroup"))
+        if a.get("isInternalGroup"):
+            r = call("POST", f"/v1/betaGroups/{g['id']}/relationships/builds",
+                     {"data": [{"type": "builds", "id": good["id"]}]})
+            print("added build to internal group", a.get("name"), "ok" if r is not None else "FAILED")
+    sys.exit(0)
+
 if mode != "submit":
     sys.exit(0)
 
