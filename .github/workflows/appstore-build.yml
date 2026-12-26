@@ -145,7 +145,14 @@ jobs:
           codesign --verify --deep --strict "${app[0]}"
           codesign -dvv "${app[0]}" 2>&1 | tee sign.txt | grep "Authority="
           grep -Eq "Authority=(Apple|iPhone) Distribution" sign.txt
-          codesign -d --entitlements :- "${app[0]}" 2>/dev/null | plutil -convert xml1 -o - -
+          codesign -d --entitlements - --xml "${app[0]}" 2>/dev/null | plutil -convert json -o rights.json -
+          python3 - <<'PY'
+          import json
+          rights = json.load(open("rights.json"))
+          assert rights["application-identifier"].startswith("S5U8UH3JLJ."), rights
+          assert rights["beta-reports-active"] is True and rights["get-task-allow"] is False, rights
+          assert "CloudKit" in rights["com.apple.developer.icloud-services"], rights
+          PY
 
       - name: Upload IPA to App Store Connect
         if: ${{ !inputs.local_signing && !inputs.check_only }}
