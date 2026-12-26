@@ -11,6 +11,7 @@ struct ItemDetailView: View {
     @Bindable var item: ClosetItem
     @State private var showEdit = false
     @State private var showByeByeEntry = false
+    @State private var showMercari = false
 
     var body: some View {
         NavigationStack {
@@ -128,6 +129,33 @@ struct ItemDetailView: View {
                             .buttonStyle(.plain)
                         }
 
+                        Button {
+                            showMercari = true
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("メルカリに出す")
+                                        .font(.mincho(14, weight: .bold))
+                                        .foregroundStyle(Theme.ink)
+                                    Text("出品文と価格の目安を自動で作ります")
+                                        .font(.gothic(10))
+                                        .foregroundStyle(Theme.inkMute)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(Theme.inkMute)
+                            }
+                            .padding(14)
+                            .background(Theme.card)
+                            .clipShape(.rect(cornerRadius: 4))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 4)
+                                    .strokeBorder(Theme.gold.opacity(0.6), lineWidth: 0.5)
+                            }
+                        }
+                        .buttonStyle(.plain)
+
                         Button(role: .destructive) {
                             modelContext.delete(item)
                             dismiss()
@@ -172,6 +200,9 @@ struct ItemDetailView: View {
             }
             .sheet(isPresented: $showByeByeEntry) {
                 ByeByeEntrySheet(item: item)
+            }
+            .sheet(isPresented: $showMercari) {
+                MercariListingView(item: item)
             }
         }
     }
