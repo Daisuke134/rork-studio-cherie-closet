@@ -92,7 +92,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
-          pip install -q pyjwt cryptography requests
+          python3 -m pip install -q --break-system-packages pyjwt cryptography requests
           python3 scripts/asc_revoke_old_certs.py
 
       - name: Archive
