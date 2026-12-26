@@ -36,6 +36,22 @@ subs = call("GET", f"/v1/apps/{app_id}/reviewSubmissions", params={"limit": 5})[
 for s in subs:
     print("reviewSubmission", s["id"], s["attributes"]["state"])
 
+if mode == "whatsnew":
+    ver = next((v for v in vers if v["attributes"]["versionString"] == version), None)
+    if ver is None:
+        print("version not found", version); sys.exit(3)
+    notes = {"ja": "シェリーメソッド診断（骨格・ベースカラー）を追加しました。お気に入りコーデの保存、メルカリ出品文の自動作成にも対応し、文字が見切れる表示も直しました。",
+             "en": "Added the Cherie Method diagnosis (body type and personal color), favorite outfits, and automatic Mercari listing drafts. Also fixed clipped text."}
+    locs = call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]
+    for l in locs:
+        txt = notes["ja"] if l["attributes"]["locale"].startswith("ja") else notes["en"]
+        print("locale", l["attributes"]["locale"], "current whatsNew:", (l["attributes"].get("whatsNew") or "")[:60])
+        if l["attributes"].get("whatsNew") != txt:
+            call("PATCH", f"/v1/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations",
+                "id": l["id"], "attributes": {"whatsNew": txt}}})
+            print("updated whatsNew", l["attributes"]["locale"])
+    sys.exit(0)
+
 if mode != "submit":
     sys.exit(0)
 
