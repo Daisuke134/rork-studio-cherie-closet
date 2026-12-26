@@ -85,6 +85,16 @@ jobs:
           printf '%s' "$ASC_PRIVATE_KEY" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
           chmod 600 ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
 
+      - name: Prune old signing certificates (CI cert cap)
+        if: ${{ !inputs.local_signing }}
+        env:
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          python3 scripts/asc_revoke_old_certs.py
+
       - name: Archive
         if: ${{ !inputs.local_signing }}
         working-directory: ios
