@@ -17,6 +17,7 @@ struct ProfileView: View {
     @State private var declutterPrompt: ClosetItem?
     @State private var showThresholdSheet = false
     @State private var showSubscription = false
+    @State private var showDiagnosis = false
 
     private var settings: AppSettings? { settingsList.first }
     private var ownerName: String { settings?.ownerName ?? "" }
@@ -63,6 +64,39 @@ struct ProfileView: View {
                             boxStrip(items: storedItems, symbol: "archivebox")
                         }
 
+                        // シェリーメソッド診断（骨格＋ベースカラー）#45
+                        SectionHeader(
+                            title: "シェリーメソッド診断",
+                            subtitle: "骨格とベースカラーから、似合う服の目安を。"
+                        )
+                        Button {
+                            showDiagnosis = true
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("骨格・カラー診断をはじめる")
+                                        .font(.mincho(15, weight: .bold))
+                                        .foregroundStyle(Theme.ink)
+                                    Text("質問に答えるだけ・約1分")
+                                        .font(.gothic(10))
+                                        .foregroundStyle(Theme.inkMute)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(Theme.inkMute)
+                            }
+                            .padding(14)
+                            .background(Theme.card)
+                            .clipShape(.rect(cornerRadius: 4))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 4)
+                                    .strokeBorder(Theme.gold.opacity(0.6), lineWidth: 0.5)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.horizontal, 20)
+
                         // Bye-Bye box entry (#1400)
                         SectionHeader(
                             title: "Bye-Bye box",
@@ -82,6 +116,7 @@ struct ProfileView: View {
             }
         }
         .sheet(isPresented: $showSubscription) { ClosetSubscriptionView() }
+        .sheet(isPresented: $showDiagnosis) { DiagnosisView() }
         .alert(item: $declutterPrompt) { item in
             Alert(
                 title: Text("これは2年以上使用されていません"),
@@ -225,7 +260,8 @@ struct ProfileView: View {
                         Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
                             .font(.mincho(11))
                             .foregroundStyle(Theme.inkSoft)
-                            .lineLimit(1)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
                             .frame(width: 110, alignment: .leading)
                     }
                 }

@@ -97,6 +97,7 @@ struct EditorialHeader: View {
             Text(title)
                 .font(.mincho(30, weight: .bold))
                 .foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
             if let subtitle {
                 Text(subtitle)
                     .font(.gothic(12))
@@ -148,6 +149,8 @@ struct GoldChipStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.gothic(12, weight: .medium))
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
             .foregroundStyle(selected ? Theme.paperDeep : Theme.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)

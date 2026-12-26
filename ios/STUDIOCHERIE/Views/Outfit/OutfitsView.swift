@@ -15,6 +15,11 @@ struct OutfitsView: View {
     @State private var showCreate = false
     @State private var detail: Outfit?
     @State private var suggestedDetail: SuggestedOutfit?
+    @State private var favoritesOnly = false
+
+    private var visibleOutfits: [Outfit] {
+        favoritesOnly ? outfits.filter(\.isFavorite) : outfits
+    }
 
     private var autoSuggestions: [SuggestedOutfit] {
         OutfitSuggestionService.suggest(from: items, inspiredBy: inspirations, limit: 4)
@@ -57,11 +62,20 @@ struct OutfitsView: View {
                         subtitle: nil
                     )
 
-                    if outfits.isEmpty {
+                    HStack(spacing: 8) {
+                        Button("すべて") { favoritesOnly = false }
+                            .buttonStyle(GoldChipStyle(selected: !favoritesOnly))
+                        Button("お気に入り") { favoritesOnly = true }
+                            .buttonStyle(GoldChipStyle(selected: favoritesOnly))
+                        Spacer()
+                    }
+                    .padding(.horizontal, 20)
+
+                    if visibleOutfits.isEmpty {
                         emptyState.padding(.top, 20)
                     } else {
                         VStack(spacing: 16) {
-                            ForEach(outfits) { outfit in
+                            ForEach(visibleOutfits) { outfit in
                                 OutfitCard(outfit: outfit, items: items)
                                     .onTapGesture { detail = outfit }
                                     .padding(.horizontal, 16)
@@ -154,9 +168,25 @@ struct OutfitCard: View {
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(outfit.title.isEmpty ? "無題のコーデ" : outfit.title)
-                    .font(.mincho(15, weight: .bold))
-                    .foregroundStyle(Theme.ink)
+                HStack(spacing: 8) {
+                    Text(outfit.title.isEmpty ? "無題のコーデ" : outfit.title)
+                        .font(.mincho(15, weight: .bold))
+                        .foregroundStyle(Theme.ink)
+                        .lineLimit(2)
+                    Spacer()
+                    Button {
+                        outfit.isFavorite.toggle()
+                        let h = UISelectionFeedbackGenerator(); h.selectionChanged()
+                    } label: {
+                        Image(systemName: outfit.isFavorite ? "heart.fill" : "heart")
+                            .font(.system(size: 18))
+                            .foregroundStyle(outfit.isFavorite ? Theme.rose : Theme.inkMute)
+                            .frame(width: 36, height: 36)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(outfit.isFavorite ? "お気に入りから外す" : "お気に入りに保存")
+                }
                 HStack(spacing: 8) {
                     Text("\(resolved.count)アイテム")
                         .font(.gothic(10))
@@ -236,6 +266,7 @@ struct SuggestedOutfitDetailView: View {
     @Environment(\.dismiss) private var dismiss
     let suggestion: SuggestedOutfit
     @State private var title: String = ""
+    @State private var saveAsFavorite = true
 
     var body: some View {
         NavigationStack {
@@ -289,6 +320,13 @@ struct SuggestedOutfitDetailView: View {
                         }
                         .padding(.top, 6)
 
+                        Toggle(isOn: $saveAsFavorite) {
+                            Text("お気に入りとして保存")
+                                .font(.gothic(13))
+                                .foregroundStyle(Theme.ink)
+                        }
+                        .tint(Theme.rose)
+
                         Button {
                             saveOutfit()
                         } label: { Text("このコーデを保存") }
@@ -314,6 +352,7 @@ struct SuggestedOutfitDetailView: View {
             inspirationID: nil,
             memo: suggestion.rationale
         )
+        outfit.isFavorite = saveAsFavorite
         modelContext.insert(outfit)
         let h = UINotificationFeedbackGenerator(); h.notificationOccurred(.success)
         dismiss()
