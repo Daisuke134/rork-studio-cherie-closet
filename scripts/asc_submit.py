@@ -70,8 +70,8 @@ if good["attributes"].get("usesNonExemptEncryption") is None:
 
 # make sure each locale has What's New
 locs = call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]
-notes = {"ja": "データが消えないように、バックアップと復元を追加しました。アイテムの編集画面と、着用回数の手動修正ができるようになりました。",
-         "en": "Added closet backup and restore so your items stay safe. You can now edit items and adjust wear counts by hand."}
+notes = {"ja": "シェリーメソッド診断（骨格・ベースカラー）を追加しました。お気に入りコーデの保存、メルカリ出品文の自動作成にも対応し、文字が見切れる表示も直しました。",
+         "en": "Added the Cherie Method diagnosis (body type and personal color), favorite outfits, and automatic Mercari listing drafts. Also fixed clipped text."}
 for l in locs:
     if not l["attributes"].get("whatsNew"):
         txt = notes["ja"] if l["attributes"]["locale"].startswith("ja") else notes["en"]
