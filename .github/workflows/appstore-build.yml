@@ -7,6 +7,10 @@ on:
         description: "Export the unsigned app for local distribution signing only"
         type: boolean
         default: false
+      check_only:
+        description: "Build and sign, do not upload"
+        type: boolean
+        default: false
       marketing_version:
         description: "MARKETING_VERSION to build"
         required: true
@@ -85,16 +89,6 @@ jobs:
           printf '%s' "$ASC_PRIVATE_KEY" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
           chmod 600 ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
 
-      - name: Prune old signing certificates (CI cert cap)
-        if: ${{ !inputs.local_signing }}
-        env:
-          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: |
-          python3 -m pip install -q --break-system-packages pyjwt cryptography requests
-          python3 scripts/asc_revoke_old_certs.py
-
       - name: Archive
         if: ${{ !inputs.local_signing }}
         working-directory: ios
@@ -107,16 +101,15 @@ jobs:
           echo "BUILD_NUMBER=${BUILD_NUMBER}" >> "$GITHUB_ENV"
           echo "Building version ${{ inputs.marketing_version }} build ${BUILD_NUMBER}"
           KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          # No development certificate here: a fresh runner would create one every time until the team hits
+          # Apple's limit. Export signs with the team's cloud-managed distribution certificate.
           xcodebuild archive \
             -project STUDIOCHERIE.xcodeproj \
             -scheme STUDIOCHERIE \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$PWD/build/STUDIOCHERIE.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES \
             DEVELOPMENT_TEAM=S5U8UH3JLJ \
             MARKETING_VERSION=${{ inputs.marketing_version }} \
             CURRENT_PROJECT_VERSION=${BUILD_NUMBER} \
@@ -142,8 +135,20 @@ jobs:
             2>&1 | tee export.log | tail -30
           ls -la build/ipa
 
-      - name: Upload IPA to App Store Connect
+      - name: Check the signature
         if: ${{ !inputs.local_signing }}
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          unzip -q build/ipa/*.ipa -d "$RUNNER_TEMP/ipa"
+          app=("$RUNNER_TEMP"/ipa/Payload/*.app)
+          codesign --verify --deep --strict "${app[0]}"
+          codesign -dvv "${app[0]}" 2>&1 | tee sign.txt | grep "Authority="
+          grep -Eq "Authority=(Apple|iPhone) Distribution" sign.txt
+          codesign -d --entitlements :- "${app[0]}" 2>/dev/null | plutil -convert xml1 -o - -
+
+      - name: Upload IPA to App Store Connect
+        if: ${{ !inputs.local_signing && !inputs.check_only }}
         working-directory: ios
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
