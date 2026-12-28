@@ -26,7 +26,7 @@ enum OutfitSuggestionService {
         let active = items.filter { $0.status == .active }
         guard !active.isEmpty else { return [] }
 
-        let inspoKeywords = inspirationKeywords(inspirations)
+        let (inspoKeywords, labels) = inspirationKeywords(inspirations)
 
         let dresses = active.filter { $0.category == .dress }
         let tops = active.filter { $0.category == .tops }
@@ -52,7 +52,7 @@ enum OutfitSuggestionService {
             results.append(.init(
                 items: pieces,
                 score: scoreOutfit(pieces, season: season, keywords: inspoKeywords),
-                rationale: rationaleText(for: pieces, keywords: inspoKeywords)
+                rationale: rationaleText(for: pieces, keywords: labels)
             ))
         }
 
@@ -72,7 +72,7 @@ enum OutfitSuggestionService {
                 results.append(.init(
                     items: pieces,
                     score: scoreOutfit(pieces, season: season, keywords: inspoKeywords),
-                    rationale: rationaleText(for: pieces, keywords: inspoKeywords)
+                    rationale: rationaleText(for: pieces, keywords: labels)
                 ))
             }
         }
@@ -99,7 +99,7 @@ enum OutfitSuggestionService {
         let base = SuggestionEngine.suggest(for: items)
         guard !inspirations.isEmpty else { return base }
 
-        let keywords = inspirationKeywords(inspirations)
+        let keywords = inspirationKeywords(inspirations).keys
 
         // Promote suggestions whose category matches an inspiration vibe.
         // Then prepend tag-driven suggestions if obvious gaps exist.
@@ -116,7 +116,10 @@ enum OutfitSuggestionService {
             ))
         }
         if keywords.contains(where: { ["カジュアル", "シンプル", "デニム"].contains($0) }),
-           !items.contains(where: { $0.category == .bottoms && $0.subLabel.contains("デニム") }) {
+           !items.contains(where: { item in
+               item.category == .bottoms && (item.subLabel.contains("デニム")
+                   || englishStyles(in: item.subLabel).contains { $0.key == "デニム" })
+           }) {
             augmented.append(.init(
                 title: "上質なデニム",
                 reason: "理想のシンプルカジュアルに、ベースになるデニムが1本あると一気に近づきます。",
@@ -163,8 +166,10 @@ enum OutfitSuggestionService {
         if let season, item.seasons.contains(season) { s += 2 }
         let neutrals = ["白","黒","ベージュ","ブラウン","ネイビー","グレー","ホワイト","ブラック"]
         if neutrals.contains(where: { item.hasColor($0) }) { s += 1 }
+        let styles = keywords.isEmpty ? [] : englishStyles(in: item.subLabel + " " + item.memo)
         for kw in keywords {
-            if item.subLabel.contains(kw) || item.memo.contains(kw) || item.hasColor(kw) {
+            if item.subLabel.contains(kw) || item.memo.contains(kw) || item.hasColor(kw)
+                || styles.contains(where: { $0.key == kw }) {
                 s += 1.5
             }
         }
@@ -198,20 +203,41 @@ enum OutfitSuggestionService {
         return "\(cats) の落ち着いた組み合わせ。"
     }
 
-    private static func inspirationKeywords(_ inspirations: [Inspiration]) -> Set<String> {
-        var set = Set<String>()
+    // Match whole English words to the same rules as Japanese input.
+    // Keep the user's wording for the explanation. Never rewrite a saved tag.
+    private static let styleKeys = [
+        "elegant": "エレガント", "polished": "きれいめ", "chic": "きれいめ",
+        "office": "オフィス", "work": "オフィス", "casual": "カジュアル",
+        "simple": "シンプル", "minimal": "シンプル", "denim": "デニム",
+        "jeans": "デニム", "dress": "ワンピース", "party": "華やか",
+        "date": "おでかけ", "natural": "ナチュラル"
+    ]
+
+    private static func englishStyles(in text: String) -> [(key: String, label: String)] {
+        text.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).compactMap { word in
+            guard let key = styleKeys[word.lowercased()] else { return nil }
+            return (key, String(word))
+        }
+    }
+
+    private static func inspirationKeywords(_ inspirations: [Inspiration]) -> (keys: Set<String>, labels: Set<String>) {
+        var labels: [String: String] = [:]
         for i in inspirations {
-            for t in i.tagsRaw { set.insert(t) }
-            // Naive: extract simple keywords from title/note
+            for tag in i.tagsRaw {
+                let terms = englishStyles(in: tag)
+                if terms.isEmpty { labels[tag] = tag }
+                for term in terms { labels[term.key] = term.label }
+            }
             let blob = i.title + " " + i.note
             for kw in [
                 "きれいめ","カジュアル","シンプル","華やか","上品","エレガント",
                 "オフィス","おでかけ","デニム","ワンピース","モード","ナチュラル"
             ] where blob.contains(kw) {
-                set.insert(kw)
+                labels[kw] = kw
             }
+            for term in englishStyles(in: blob) { labels[term.key] = term.label }
         }
-        return set
+        return (Set(labels.keys), Set(labels.values))
     }
 
     private static func currentSeason() -> ItemSeason {
