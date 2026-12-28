@@ -165,7 +165,7 @@ struct DiagnosisView: View {
                     ("パンツ", bone.pantsItems),
                     ("丈の目安", bone.lengthGuide),
                     ("素材", bone.fabrics),
-                    ("色合わせ", "\\(color.colors)／\\(color.metals)"),
+                    ("色合わせ", "\(color.colors)／\(color.metals)"),
                     ("控えめがおすすめ", bone.avoid),
                 ]
             )
