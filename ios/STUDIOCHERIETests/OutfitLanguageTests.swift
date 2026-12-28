@@ -23,13 +23,14 @@ struct OutfitLanguageTests {
         for s in ["dress", "Party", "date", "おでかけ"] {
             #expect(titles(Inspiration(note: s)).contains("華やかワンピース"))
         }
-        for s in ["workout", "artwork", "address update", "simpleton", "jeanswear", "office365"] {
+        for s in ["workout", "artwork", "address update", "simpleton", "jeanswear", "office365",
+                  "dress shirt", "dress pants", "work out", "no jeans", "without denim", "not a dress"] {
             #expect(titles(Inspiration(title: s)).isEmpty)
         }
     }
 
     @Test func aPairOfJeansCountsInEitherLanguage() {
-        for name in ["Blue JEANS", "Denim shorts", "デニム"] {
+        for name in ["Blue JEANS", "Denim shorts", "デニム", "ジーンズ", "青Jeans"] {
             for idea in ["カジュアル", "casual"] {
                 let pants = ClosetItem(category: .bottoms, subLabel: name)
                 #expect(!titles(Inspiration(title: idea), items: [pants]).contains("上質なデニム"))
@@ -37,6 +38,15 @@ struct OutfitLanguageTests {
         }
         let top = ClosetItem(category: .tops, subLabel: "Denim shirt")
         #expect(titles(Inspiration(title: "casual"), items: [top]).contains("上質なデニム"))
+    }
+
+    @Test func avoidDuplicateShoppingAdviceAndKeepBothLanguages() {
+        let pants = ClosetItem(category: .bottoms, subLabel: "パンツ", memo: "Blue Jeans")
+        #expect(!titles(Inspiration(tags: ["jeans"]), items: [pants]).contains("上質なデニム"))
+        let combined = titles(Inspiration(tags: ["デニム office"]))
+        #expect(combined.contains("上質なデニム"))
+        #expect(combined.contains("きれいめパンプス"))
+        #expect(!titles(Inspiration(note: "Casual but no jeans")).contains("上質なデニム"))
     }
 
     @Test func aliasesCountOnlyOnceAndDoNotOverwriteTheCloset() throws {
