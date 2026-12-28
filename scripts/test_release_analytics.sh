@@ -3,7 +3,13 @@
 set -eu
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+cleanup() {
+    for file in "$tmp"/*; do
+        if [ -f "$file" ]; then unlink "$file"; fi
+    done
+    rmdir "$tmp"
+}
+trap cleanup EXIT
 cat > "$tmp/Mixpanel.swift" <<'SWIFT'
 public typealias MixpanelType = Any
 public final class Mixpanel {

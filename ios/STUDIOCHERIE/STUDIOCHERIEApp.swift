@@ -18,8 +18,7 @@ struct STUDIOCHERIEApp: App {
 
     init() {
         // Mixpanel (shared spec: kpi-churn-event-spec-2026-11-11 §3.2/§3.3).
-        // Token is delivered via the INFOPLIST_KEY_MIXPANEL_TOKEN build setting
-        // (this app's Config.swift is generated and must not be edited).
+        // Only Debug can initialize analytics, and only with a configured token.
         // No RevenueCat in this app: purchase ground truth comes from ASC.
         AnalyticsManager.shared.configure(token: Bundle.main.object(forInfoDictionaryKey: "MIXPANEL_TOKEN") as? String ?? "")
         AnalyticsManager.shared.trackAppOpened()
