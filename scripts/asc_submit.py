@@ -40,8 +40,8 @@ if mode == "whatsnew":
     ver = next((v for v in vers if v["attributes"]["versionString"] == version), None)
     if ver is None:
         print("version not found", version); sys.exit(3)
-    notes = {"ja": "シェリーメソッド診断（骨格・ベースカラー）を追加しました。お気に入りコーデの保存、メルカリ出品文の自動作成にも対応し、文字が見切れる表示も直しました。",
-             "en": "Added the Cherie Method diagnosis (body type and personal color), favorite outfits, and automatic Mercari listing drafts. Also fixed clipped text."}
+    notes = {"ja": "動作の安定性を改善しました。",
+             "en": "Improved stability."}
     locs = call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]
     for l in locs:
         txt = notes["ja"] if l["attributes"]["locale"].startswith("ja") else notes["en"]
@@ -108,8 +108,8 @@ if good["attributes"].get("usesNonExemptEncryption") is None:
 
 # make sure each locale has What's New
 locs = call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]
-notes = {"ja": "シェリーメソッド診断（骨格・ベースカラー）を追加しました。お気に入りコーデの保存、メルカリ出品文の自動作成にも対応し、文字が見切れる表示も直しました。",
-         "en": "Added the Cherie Method diagnosis (body type and personal color), favorite outfits, and automatic Mercari listing drafts. Also fixed clipped text."}
+notes = {"ja": "動作の安定性を改善しました。",
+         "en": "Improved stability."}
 for l in locs:
     if not l["attributes"].get("whatsNew"):
         txt = notes["ja"] if l["attributes"]["locale"].startswith("ja") else notes["en"]
