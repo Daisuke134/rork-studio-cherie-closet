@@ -10,6 +10,8 @@
 
 ## 確かめ方
 
+[日英の画面試験で2回ともMacの割当がなかった](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52331480364/attempts/2)ため、`languages.yaml` は [Intel 用の macOS 15](https://github.com/actions/runner-images#available-images) で実行する。Xcode 26 と Java 17 を使い、準備を含む上限は90分とする。他の画面試験は macOS 26 と40分を保つ。割当不足と画面での失敗を区別し、両言語の検査と画像が揃ったときだけ合格とする。
+
 [日英の最初の試験](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52279332042) はアプリを先に開き、両言語でホーム画面を撮って失敗した。[Maestro の言語引数](https://github.com/mobile-dev-inc/Maestro/blob/cli-2.14.0/maestro-ios-driver/src/main/kotlin/util/IOSLaunchArguments.kt#L5-L20) を使い、試験の開始後にアプリを開く。日本語で作った服を消さず、英語で同じ服が見えることを確かめる。
 
 - [日英のプロフィール画面で止まった試験](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52307564950)を回帰条件とする。日英とも設定を上にスワイプして固定タブの上に再紹介の行を表示する。英語で再起動したら「Shirt JA」を確認してから再紹介を開き、「Continue」を確認する。「理想」は集計欄と区別してタブの識別子で押し、追加ボタンが表示されてから撮影する。

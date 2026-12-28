@@ -10,8 +10,8 @@ on:
 
 jobs:
   e2e:
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: ${{ inputs.flow == 'languages.yaml' && 'macos-15-intel' || 'macos-26' }}
+    timeout-minutes: ${{ inputs.flow == 'languages.yaml' && 90 || 40 }}
     env:
       FLOW: ${{ inputs.flow }}
     steps:
@@ -21,13 +21,14 @@ jobs:
           XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
           sudo xcode-select -s "$XCODE_APP"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Install Maestro
         run: |
-          brew install openjdk@17 || true
-          export PATH="/opt/homebrew/opt/openjdk@17/bin:$PATH"
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          echo "/opt/homebrew/opt/openjdk@17/bin" >> "$GITHUB_PATH"
       - name: Boot simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c '

@@ -46,6 +46,13 @@ class Languages(unittest.TestCase):
         self.assertIn('-e APP_LOCALE="$locale"', runner)
         self.assertNotIn("simctl launch", runner)
 
+    def test_language_runner_keeps_the_other_flows_on_their_original_mac(self):
+        runner = (IOS.parent / ".github/workflows/maestro-e2e.yml").read_text()
+        self.assertIn("inputs.flow == 'languages.yaml' && 'macos-15-intel' || 'macos-26'", runner)
+        self.assertIn("inputs.flow == 'languages.yaml' && 90 || 40", runner)
+        self.assertIn("actions/setup-java@", runner)
+        self.assertNotIn("/opt/homebrew", runner)
+
     def test_profile_navigation_avoids_overlay_and_stat_labels(self):
         flow = (IOS.parent / ".maestro/languages.yaml").read_text()
         replay = flow.split('- assertVisible: "Shirt JA"', 1)[1].split("-01-welcome", 1)[0]
