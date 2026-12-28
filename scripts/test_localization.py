@@ -35,6 +35,10 @@ class Languages(unittest.TestCase):
         self.assertIn('AppleLanguages: "(${LANGUAGE})"', flow)
         self.assertIn('AppleLocale: "${APP_LOCALE}"', flow)
         self.assertNotIn("clearState: true", flow)
+        shirt = flow.split("- inputText:", 1)[1].split("-10-registered", 1)[0]
+        self.assertIn("- pressKey: Enter", shirt)
+        self.assertNotIn("- hideKeyboard", shirt)
+        self.assertIn('- tapOn: "クローゼットに登録|Add to Closet"', shirt)
         photo = flow.split("-07-photo-options", 1)[1].split("- scrollUntilVisible:", 1)[0]
         self.assertNotIn("キャンセル|Cancel", photo)
         self.assertIn('- assertNotVisible: "写真から選ぶ|Choose from Library"', photo)

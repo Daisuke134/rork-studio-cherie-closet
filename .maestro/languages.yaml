@@ -56,7 +56,7 @@ appId: app.rork.xhozd938ie79zdqd5plem
     element: "例：白ブラウス|e.g. White blouse"
 - tapOn: "例：白ブラウス|e.g. White blouse"
 - inputText: "${LANGUAGE == 'ja' ? 'Shirt JA' : 'Shirt EN'}"
-- hideKeyboard
+- pressKey: Enter
 - scrollUntilVisible:
     element: "ホワイト|White"
 - tapOn: "ホワイト|White"
