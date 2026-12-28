@@ -10,8 +10,10 @@ on:
 
 jobs:
   e2e:
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: ${{ inputs.flow == 'languages.yaml' && 'macos-15-intel' || 'macos-26' }}
+    timeout-minutes: ${{ inputs.flow == 'languages.yaml' && 90 || 40 }}
+    env:
+      FLOW: ${{ inputs.flow }}
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode 26
@@ -19,13 +21,14 @@ jobs:
           XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
           sudo xcode-select -s "$XCODE_APP"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Install Maestro
         run: |
-          brew install openjdk@17 || true
-          export PATH="/opt/homebrew/opt/openjdk@17/bin:$PATH"
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          echo "/opt/homebrew/opt/openjdk@17/bin" >> "$GITHUB_PATH"
       - name: Boot simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c '
@@ -40,7 +43,10 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
+          # Analytics is disabled in Release.
+          options=()
+          if [[ "$FLOW" == languages.yaml ]]; then options=(-configuration Release); fi
+          xcodebuild build "${options[@]}" -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
             -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-build.log | tail -40
           APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
           xcrun simctl install "$UDID" "$APP"
@@ -52,8 +58,19 @@ jobs:
           REC=$!
           sleep 3
           set +e
-          (cd out && maestro test --udid "$UDID" ../.maestro/${{ inputs.flow }})
-          RC=$?
+          if [[ "$FLOW" == languages.yaml ]]; then
+            RC=0
+            # Keep the same unsigned simulator store across launches.
+            for language in ja en; do
+              locale=ja_JP
+              if [[ "$language" == en ]]; then locale=en_US; fi
+              (cd out && maestro test --udid "$UDID" -e LANGUAGE="$language" -e APP_LOCALE="$locale" "../.maestro/$FLOW") || RC=$?
+              xcrun simctl io "$UDID" screenshot "out/$language-final.png"
+            done
+          else
+            (cd out && maestro test --udid "$UDID" "../.maestro/$FLOW")
+            RC=$?
+          fi
           mkdir -p out/maestro-tests && cp -R ~/.maestro/tests/. out/maestro-tests/ || true
           xcrun simctl io "$UDID" screenshot out/final.png
           kill -INT $REC; sleep 3

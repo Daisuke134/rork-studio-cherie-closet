@@ -26,8 +26,8 @@ struct InspirationView: View {
                 LazyVStack(spacing: 20) {
                     EditorialHeader(
                         kicker: "INSPIRATION",
-                        title: "理想のコーデ",
-                        subtitle: "なりたい人を、たくさん集めましょう。"
+                        title: tr("理想のコーデ"),
+                        subtitle: tr("なりたい人を、たくさん集めましょう。")
                     )
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
@@ -141,13 +141,13 @@ struct AddInspirationView: View {
                                 }
                                 .clipShape(.rect(cornerRadius: 4))
                         }
-                        .accessibilityLabel(imageData == nil ? "理想の写真を選ぶ" : "理想の写真を変更")
+                        .accessibilityLabel(imageData == nil ? tr("理想の写真を選ぶ") : tr("理想の写真を変更"))
 
                         VStack(alignment: .leading, spacing: 16) {
-                            FormSectionHeader(title: "タイトル")
-                            inkField($title, "例：清潔感のあるきれいめ")
+                            FormSectionHeader(title: tr("タイトル"))
+                            inkField($title, tr("例：清潔感のあるきれいめ"))
 
-                            FormSectionHeader(title: "タグ")
+                            FormSectionHeader(title: tr("タグ"))
                             HStack {
                                 TextField("追加してEnter", text: $tagInput)
                                     .font(.mincho(14))
@@ -166,8 +166,8 @@ struct AddInspirationView: View {
                                 }
                             }
 
-                            FormSectionHeader(title: "メモ")
-                            inkField($note, "雰囲気、シーン、好きなところ")
+                            FormSectionHeader(title: tr("メモ"))
+                            inkField($note, tr("雰囲気、シーン、好きなところ"))
                         }
 
                         Button { save() } label: { Text("理想に追加") }

@@ -32,8 +32,8 @@ struct ByeByeBoxView: View {
                 LazyVStack(spacing: 24) {
                     EditorialHeader(
                         kicker: "BYE-BYE BOX",
-                        title: "お別れの記録",
-                        subtitle: "手放した服を、写真と思い出で残します。"
+                        title: tr("お別れの記録"),
+                        subtitle: tr("手放した服を、写真と思い出で残します。")
                     )
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
@@ -57,7 +57,7 @@ struct ByeByeBoxView: View {
                 }
             }
         }
-        .navigationTitle("Bye-Bye box")
+        .navigationTitle("Bye-Bye Box")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $detail) { item in
             ByeByeItemDetailView(item: item)
@@ -71,7 +71,7 @@ struct ByeByeBoxView: View {
                     Text("\(count(state))")
                         .font(.serifEditorial(26, weight: .light))
                         .foregroundStyle(Theme.ink)
-                    Text(state.shortLabel)
+                    Text(tr(state.shortLabel))
                         .font(.gothic(9))
                         .foregroundStyle(Theme.inkMute)
                         .lineLimit(1)
@@ -97,7 +97,7 @@ struct ByeByeBoxView: View {
                         stateFilter = state
                     }
                 } label: {
-                    Text(state.shortLabel)
+                    Text(tr(state.shortLabel))
                 }
                 .buttonStyle(GoldChipStyle(selected: stateFilter == state))
             }
@@ -121,7 +121,7 @@ struct ByeByeBoxView: View {
             Image(systemName: "hands.and.sparkles")
                 .font(.system(size: 48, weight: .ultraLight))
                 .foregroundStyle(Theme.inkMute)
-            Text("「\(stateFilter.label)」の品はまだありません。")
+            Text(tr("「%@」の品はまだありません。", tr(stateFilter.label)))
                 .font(.mincho(16))
                 .foregroundStyle(Theme.inkSoft)
             Text("アイテム詳細から「バイバイボックスへ」を選ぶと、ここに残ります。")
@@ -158,7 +158,7 @@ struct ByeByeCard: View {
                     HStack(spacing: 4) {
                         Image(systemName: state.symbol)
                             .font(.system(size: 9, weight: .semibold))
-                        Text(state.shortLabel)
+                        Text(tr(state.shortLabel))
                             .font(.gothic(9, weight: .semibold))
                     }
                     .foregroundStyle(Theme.paperDeep)
@@ -170,7 +170,7 @@ struct ByeByeCard: View {
                 .clipShape(.rect(cornerRadius: 4))
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                Text(item.subLabel.isEmpty ? tr(item.category.rawValue) : item.subLabel)
                     .font(.mincho(13, weight: .bold))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
@@ -212,11 +212,11 @@ struct ByeByeItemDetailView: View {
                         photoBlock
 
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                            Text(item.subLabel.isEmpty ? tr(item.category.rawValue) : item.subLabel)
                                 .font(.mincho(24, weight: .bold))
                                 .foregroundStyle(Theme.ink)
                             if let at = item.byeByeAt {
-                                Text("お別れした日: \(formatDate(at))")
+                                Text(tr("お別れした日: %@", at.formatted(date: .numeric, time: .omitted)))
                                     .font(.gothic(11))
                                     .foregroundStyle(Theme.inkMute)
                             }
@@ -227,7 +227,7 @@ struct ByeByeItemDetailView: View {
                         memoryPhotoBlock
 
                         VStack(alignment: .leading, spacing: 8) {
-                            FormSectionHeader(title: "手放した理由（任意）")
+                            FormSectionHeader(title: tr("手放した理由（任意）"))
                             TextField("例：サイズが合わなくなった", text: $noteDraft, axis: .vertical)
                                 .font(.mincho(14))
                                 .foregroundStyle(Theme.ink)
@@ -292,7 +292,7 @@ struct ByeByeItemDetailView: View {
 
     private var statePicker: some View {
         VStack(alignment: .leading, spacing: 10) {
-            FormSectionHeader(title: "いまの気持ち")
+            FormSectionHeader(title: tr("いまの気持ち"))
             ForEach(ByeByeState.allCases) { state in
                 Button {
                     item.byeByeState = state
@@ -303,7 +303,7 @@ struct ByeByeItemDetailView: View {
                             .font(.system(size: 14, weight: .regular))
                             .foregroundStyle(Theme.ink)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(state.label)
+                            Text(tr(state.label))
                                 .font(.mincho(14, weight: .bold))
                                 .foregroundStyle(Theme.ink)
                             Text(hint(for: state))
@@ -330,15 +330,15 @@ struct ByeByeItemDetailView: View {
 
     private func hint(for state: ByeByeState) -> String {
         switch state {
-        case .wanting: return "まだ手放していない。考え中の品。"
-        case .done: return "手放した。写真として残しておく。"
-        case .missed: return "惜しい。次に似た品を買いそうなら、教えます。"
+        case .wanting: return tr("まだ手放していない。考え中の品。")
+        case .done: return tr("手放した。写真として残しておく。")
+        case .missed: return tr("惜しい。次に似た品を買いそうなら、教えます。")
         }
     }
 
     private var memoryPhotoBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
-            FormSectionHeader(title: "思い出の写真（任意）")
+            FormSectionHeader(title: tr("思い出の写真（任意）"))
             PhotoPickerButton(imageData: $memoryPhoto) {
                 Color(.secondarySystemBackground)
                     .frame(height: 180)
@@ -377,12 +377,5 @@ struct ByeByeItemDetailView: View {
         item.restoreFromByeByeBox()
         try? modelContext.save()
         dismiss()
-    }
-
-    private func formatDate(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "ja_JP")
-        f.dateFormat = "yyyy/M/d"
-        return f.string(from: d)
     }
 }

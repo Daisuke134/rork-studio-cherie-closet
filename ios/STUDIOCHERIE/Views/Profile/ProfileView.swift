@@ -43,8 +43,8 @@ struct ProfileView: View {
 
                         if !declutterCandidates.isEmpty {
                             SectionHeader(
-                                title: "断捨離のお知らせ",
-                                subtitle: "2年以上着ていないアイテムがあります。"
+                                title: tr("断捨離のお知らせ"),
+                                subtitle: tr("2年以上着ていないアイテムがあります。")
                             )
                             VStack(spacing: 10) {
                                 ForEach(declutterCandidates) { item in
@@ -58,16 +58,16 @@ struct ProfileView: View {
 
                         if !storedItems.isEmpty {
                             SectionHeader(
-                                title: "保管庫",
-                                subtitle: "コーデ提案から外しているアイテム。"
+                                title: tr("保管庫"),
+                                subtitle: tr("コーデ提案から外しているアイテム。")
                             )
                             boxStrip(items: storedItems, symbol: "archivebox")
                         }
 
                         // シェリーメソッド診断（骨格＋ベースカラー）#45
                         SectionHeader(
-                            title: "シェリーメソッド診断",
-                            subtitle: "骨格とベースカラーから、似合う服の目安を。"
+                            title: tr("シェリーメソッド診断"),
+                            subtitle: tr("骨格とベースカラーから、似合う服の目安を。")
                         )
                         Button {
                             showDiagnosis = true
@@ -94,17 +94,18 @@ struct ProfileView: View {
                                     .strokeBorder(Theme.gold.opacity(0.6), lineWidth: 0.5)
                             }
                         }
+                        .accessibilityIdentifier("start-diagnosis")
                         .buttonStyle(.plain)
                         .padding(.horizontal, 20)
 
                         // Bye-Bye box entry (#1400)
                         SectionHeader(
-                            title: "Bye-Bye box",
-                            subtitle: "手放した服を、写真と思い出で残す。"
+                            title: "Bye-Bye Box",
+                            subtitle: tr("手放した服を、写真と思い出で残す。")
                         )
                         byeByeLink
 
-                        SectionHeader(title: "設定")
+                        SectionHeader(title: tr("設定"))
                         settingsBlock
                             .padding(.horizontal, 20)
                         ClosetBackupControls()
@@ -120,7 +121,7 @@ struct ProfileView: View {
         .alert(item: $declutterPrompt) { item in
             Alert(
                 title: Text("これは2年以上使用されていません"),
-                message: Text("「\(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)」をバイバイボックス（お別れしたい）に入れますか？"),
+                message: Text(tr("「%@」をバイバイボックス（お別れしたい）に入れますか？", item.subLabel.isEmpty ? tr(item.category.rawValue) : item.subLabel)),
                 primaryButton: .destructive(Text("バイバイボックスへ")) {
                     item.moveToByeByeBox(.wanting)
                     try? modelContext.save()
@@ -150,7 +151,7 @@ struct ProfileView: View {
                         Text("バイバイボックス")
                             .font(.mincho(15, weight: .bold))
                             .foregroundStyle(Theme.ink)
-                        Text(declutterBox.isEmpty ? "まだ空です" : "\(declutterBox.count)点を記録中")
+                        Text(declutterBox.isEmpty ? tr("まだ空です") : tr("%@点を記録中", String(declutterBox.count)))
                             .font(.gothic(10))
                             .foregroundStyle(Theme.inkMute)
                     }
@@ -165,7 +166,7 @@ struct ProfileView: View {
                             Text("\(byeByeCount(state))")
                                 .font(.serifEditorial(18, weight: .light))
                                 .foregroundStyle(Theme.ink)
-                            Text(state.shortLabel)
+                            Text(tr(state.shortLabel))
                                 .font(.gothic(9))
                                 .foregroundStyle(Theme.inkMute)
                                 .lineLimit(1)
@@ -196,7 +197,7 @@ struct ProfileView: View {
                     .tracking(5)
                     .foregroundStyle(Theme.gold)
             }
-            Text(ownerName.isEmpty ? "プロフィール" : "\(ownerName)さんの\nスタイルログ")
+            Text(ownerName.isEmpty ? tr("プロフィール") : tr("%@さんの\nスタイルログ", ownerName))
                 .font(.mincho(28, weight: .bold))
                 .foregroundStyle(Theme.ink)
                 .lineSpacing(4)
@@ -206,11 +207,11 @@ struct ProfileView: View {
 
     private var statsBlock: some View {
         HStack(spacing: 0) {
-            statTile(value: allItems.count, label: "アイテム")
+            statTile(value: allItems.count, label: tr("アイテム"))
             divider
-            statTile(value: outfits.count, label: "コーデ")
+            statTile(value: outfits.count, label: tr("コーデ"))
             divider
-            statTile(value: inspirations.count, label: "理想")
+            statTile(value: inspirations.count, label: tr("理想"))
         }
         .padding(.vertical, 18)
         .background(Theme.card)
@@ -257,7 +258,7 @@ struct ProfileView: View {
                                     .padding(6)
                             }
                             .clipShape(.rect(cornerRadius: 3))
-                        Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                        Text(item.subLabel.isEmpty ? tr(item.category.rawValue) : item.subLabel)
                             .font(.mincho(11))
                             .foregroundStyle(Theme.inkSoft)
                             .lineLimit(2)
@@ -273,7 +274,7 @@ struct ProfileView: View {
     private var settingsBlock: some View {
         VStack(spacing: 0) {
             Button { showThresholdSheet = true } label: {
-                settingRowChevron(label: "断捨離アラート", value: "\(settings?.declutterMonthsThreshold ?? 24)ヶ月")
+                settingRowChevron(label: tr("断捨離アラート"), value: tr("%@ヶ月", String(settings?.declutterMonthsThreshold ?? 24)))
             }
             .buttonStyle(.plain)
             divider2
@@ -305,10 +306,10 @@ struct ProfileView: View {
             .tint(Theme.ink)
             .padding(.vertical, 8)
             divider2
-            settingRow(label: "アイテム数", value: "\(allItems.count)")
+            settingRow(label: tr("アイテム数"), value: "\(allItems.count)")
             divider2
             Button { showSubscription = true } label: {
-                settingRowChevron(label: ClosetRegistrationPolicy.everythingFree ? "ご利用プラン" : "月額プラン・購入を復元", value: ClosetRegistrationPolicy.everythingFree ? "" : (subscription.hasSubscription ? "利用中" : "30点まで無料"))
+                settingRowChevron(label: ClosetRegistrationPolicy.everythingFree ? tr("ご利用プラン") : tr("月額プラン・購入を復元"), value: ClosetRegistrationPolicy.everythingFree ? "" : (subscription.hasSubscription ? tr("利用中") : tr("30点まで無料")))
             }
             .buttonStyle(.plain)
             divider2
@@ -402,7 +403,7 @@ struct ThresholdEditSheet: View {
                 .lineSpacing(4)
             HStack(spacing: 8) {
                 ForEach(options, id: \.self) { months in
-                    Button("\(months)ヶ月") {
+                    Button(tr("%@ヶ月", String(months))) {
                         settings.declutterMonthsThreshold = months
                         let h = UISelectionFeedbackGenerator(); h.selectionChanged()
                     }
@@ -445,10 +446,10 @@ struct DeclutterAlertRow: View {
                     .clipShape(.rect(cornerRadius: 3))
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                    Text(item.subLabel.isEmpty ? tr(item.category.rawValue) : item.subLabel)
                         .font(.mincho(14, weight: .bold))
                         .foregroundStyle(Theme.ink)
-                    Text("\(item.monthsSinceLastUse ?? 0)ヶ月以上着ていません")
+                    Text(tr("%@ヶ月以上着ていません", String(item.monthsSinceLastUse ?? 0)))
                         .font(.gothic(10))
                         .foregroundStyle(Theme.rose)
                     Text("断捨離BOXに入れますか？")

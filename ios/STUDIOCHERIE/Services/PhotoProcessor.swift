@@ -7,9 +7,9 @@ enum PhotoProcessor {
         var errorDescription: String? {
             switch self {
             case .invalidImage:
-                "写真を読み込めませんでした。別の写真を選んでください。"
+                tr("写真を読み込めませんでした。別の写真を選んでください。")
             case .noSubject:
-                "服を切り抜けませんでした。背景と色が異なる場所で、服を1点ずつ撮影してください。"
+                tr("服を切り抜けませんでした。背景と色が異なる場所で、服を1点ずつ撮影してください。")
             }
         }
     }

@@ -67,15 +67,17 @@ struct STUDIOCHERIEApp: App {
         }
     }()
 
-    /// True only when this binary embeds the iCloud container entitlement.
-    /// Signed builds embed the entitlements plist in the code signature; unsigned
-    /// simulator builds (CI) embed nothing, so this returns false there.
-    /// (SecTask* APIs are macOS-only, so the binary is scanned directly.)
+    // An unsigned Release simulator contains the lookup string in the executable
+    // itself. Use only the local store there, including after a language change.
     private static var hasICloudEntitlement: Bool {
+        #if targetEnvironment(simulator)
+        return false
+        #else
         guard let path = Bundle.main.executablePath,
               let data = try? Data(contentsOf: URL(fileURLWithPath: path), options: .mappedIfSafe)
         else { return false }
         return data.range(of: Data("com.apple.developer.icloud-container-identifiers".utf8)) != nil
+        #endif
     }
 
     /// One-time copy of pre-sync data (default.store) into the synced store.

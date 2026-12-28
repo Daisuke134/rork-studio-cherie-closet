@@ -1,0 +1,149 @@
+appId: app.rork.xhozd938ie79zdqd5plem
+---
+- launchApp:
+    arguments:
+      AppleLanguages: "(${LANGUAGE})"
+      AppleLocale: "${APP_LOCALE}"
+- runFlow:
+    when:
+      true: ${LANGUAGE == 'en'}
+    commands:
+      - assertVisible: "Closet"
+      - takeScreenshot: en-00-relaunch
+      - assertVisible: "Shirt JA"
+      - tapOn: "Profile"
+      - swipe:
+          start: "50%,75%"
+          end: "50%,20%"
+          duration: 550
+      - waitForAnimationToEnd
+      - scrollUntilVisible:
+          element: "Replay introduction"
+      - tapOn:
+          text: "Replay introduction"
+          point: "20%,50%"
+- assertVisible: "${LANGUAGE == 'ja' ? 'つづける' : 'Continue'}"
+- waitForAnimationToEnd
+- takeScreenshot: ${LANGUAGE}-01-welcome
+- tapOn: "つづける|Continue"
+- assertVisible: "CLOSET"
+- waitForAnimationToEnd
+- takeScreenshot: ${LANGUAGE}-02-closet-intro
+- tapOn: "つづける|Continue"
+- assertVisible: "STYLING"
+- waitForAnimationToEnd
+- takeScreenshot: ${LANGUAGE}-03-styling
+- tapOn: "つづける|Continue"
+- assertVisible: "はじめる|Get Started"
+- waitForAnimationToEnd
+- takeScreenshot: ${LANGUAGE}-04-buying
+- tapOn: "はじめる|Get Started"
+- assertVisible: "クローゼットを開く|Open Closet"
+- waitForAnimationToEnd
+- takeScreenshot: ${LANGUAGE}-05-name
+- tapOn: "クローゼットを開く|Open Closet"
+- tapOn:
+    text: "許可しない|Don.t Allow"
+    optional: true
+- assertVisible: "${LANGUAGE == 'ja' ? 'クローゼット' : 'Closet'}"
+- takeScreenshot: ${LANGUAGE}-06-home
+- tapOn: "服を追加|Add Item"
+- assertVisible: "${LANGUAGE == 'ja' ? '新しいアイテム' : 'New Item'}"
+- takeScreenshot: ${LANGUAGE}-07-add
+- tapOn: "撮影・写真を選ぶ|Take or Choose Photo"
+- assertVisible: "写真から選ぶ|Choose from Library"
+- takeScreenshot: ${LANGUAGE}-07-photo-options
+- tapOn:
+    point: "50%,15%"
+- assertNotVisible: "写真から選ぶ|Choose from Library"
+- scrollUntilVisible:
+    element: "例：白ブラウス|e.g. White blouse"
+- tapOn: "例：白ブラウス|e.g. White blouse"
+- inputText: "${LANGUAGE == 'ja' ? 'Shirt JA' : 'Shirt EN'}"
+- pressKey: Enter
+- scrollUntilVisible:
+    element: "ホワイト|White"
+- tapOn: "ホワイト|White"
+- takeScreenshot: ${LANGUAGE}-08-form
+- scrollUntilVisible:
+    element: "クローゼットに登録|Add to Closet"
+- takeScreenshot: ${LANGUAGE}-09-save
+- tapOn: "クローゼットに登録|Add to Closet"
+- assertVisible: "${LANGUAGE == 'ja' ? 'Shirt JA' : 'Shirt EN'}"
+- takeScreenshot: ${LANGUAGE}-10-registered
+- tapOn: "Shirt JA"
+- assertVisible: "${LANGUAGE == 'ja' ? 'ホワイト' : 'White'}"
+- takeScreenshot: ${LANGUAGE}-11-detail
+- tapOn: "編集|Edit"
+- assertVisible: "アイテムを編集|Edit Item"
+- takeScreenshot: ${LANGUAGE}-12-edit
+- tapOn: "閉じる|Close"
+- scrollUntilVisible:
+    element: "(?s)(メルカリに出す|List on Mercari).*"
+- takeScreenshot: ${LANGUAGE}-13-actions
+- tapOn: "(?s)(メルカリに出す|List on Mercari).*"
+- assertVisible: "MERCARI"
+- takeScreenshot: ${LANGUAGE}-14-mercari
+- assertVisible: "${LANGUAGE == 'ja' ? '日本版メルカリへの出品は、日本国内でご利用ください。' : 'To list on Mercari Japan, you must live in Japan and list from within Japan.'}"
+- scrollUntilVisible:
+    element: "出品文をコピーする|Copy Listing"
+- takeScreenshot: ${LANGUAGE}-15-draft
+- scrollUntilVisible:
+    element: "(?s)(コピーした出品文をメルカリに貼り付け|Paste the draft into Mercari).*"
+- takeScreenshot: ${LANGUAGE}-16-instructions
+- tapOn: "閉じる|Close"
+- tapOn: "(?s)(バイバイボックスへ|Move to Bye-Bye Box).*"
+- assertVisible: "BYE-BYE"
+- takeScreenshot: ${LANGUAGE}-17-bye-bye
+- tapOn: "閉じる|Close"
+- tapOn: "閉じる|Close"
+- tapOn: "プロフィール|Profile"
+- scrollUntilVisible:
+    element:
+      id: start-diagnosis
+- waitForAnimationToEnd
+- takeScreenshot: ${LANGUAGE}-18-profile
+- tapOn:
+    id: start-diagnosis
+- assertVisible: "${LANGUAGE == 'ja' ? 'シェリーメソッド診断' : 'CHERIE Style Quiz'}"
+- takeScreenshot: ${LANGUAGE}-19-quiz
+- tapOn: "短めで、首元が詰まって見える|Short, with little space above my shoulders"
+- tapOn: "あまり目立たない|Hardly visible"
+- tapOn: "丸みがある|Rounded"
+- tapOn: "お腹・二の腕など上半身|My upper body, like my stomach or upper arms"
+- tapOn: "ハリ・弾力がある|Firm and springy"
+- tapOn: "シンプルできれいめな服|Simple, polished looks"
+- takeScreenshot: ${LANGUAGE}-20-color
+- tapOn: "緑っぽく見える|Greenish"
+- tapOn: "ゴールド|Gold"
+- tapOn: "小麦色に焼ける|I tan golden brown"
+- tapOn: "生成り・アイボリー|Ecru or ivory"
+- tapOn: "明るく淡い色|Light, pale shades"
+- assertVisible: "ストレート|Straight"
+- takeScreenshot: ${LANGUAGE}-21-result
+- scrollUntilVisible:
+    element: "スカート・パンツの形|Skirts & pants"
+- takeScreenshot: ${LANGUAGE}-22-styles
+- scrollUntilVisible:
+    element: "もう一度診断する|Retake quiz"
+- takeScreenshot: ${LANGUAGE}-23-season
+- tapOn: "閉じる|Close"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 550
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "オンボーディングをやり直す|Replay introduction"
+- takeScreenshot: ${LANGUAGE}-24-settings
+- tapOn:
+    id: tab-inspiration
+- assertVisible: "理想を追加|Add Inspiration"
+- takeScreenshot: ${LANGUAGE}-25-inspiration
+- tapOn: "理想を追加|Add Inspiration"
+- takeScreenshot: ${LANGUAGE}-26-add-inspiration
+- tapOn: "閉じる|Close"
+- tapOn: "コーデ|Outfits"
+- takeScreenshot: ${LANGUAGE}-27-outfits
+- tapOn: "提案|Ideas"
+- takeScreenshot: ${LANGUAGE}-28-ideas

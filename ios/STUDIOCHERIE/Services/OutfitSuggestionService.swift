@@ -191,11 +191,12 @@ enum OutfitSuggestionService {
     }
 
     private static func rationaleText(for items: [ClosetItem], keywords: Set<String>) -> String {
-        let cats = items.map(\.category.rawValue).joined(separator: " × ")
+        let cats = items.map { tr($0.category.rawValue) }.joined(separator: " × ")
         if !keywords.isEmpty {
-            return "理想の「\(keywords.prefix(2).joined(separator: "・"))」に近い印象。\(cats) の組み合わせ。"
+            let tags = keywords.prefix(2).joined(separator: tr("・"))
+            return tr("理想の「%@」に近い印象。%@ の組み合わせ。", tags, cats)
         }
-        return "\(cats) の落ち着いた組み合わせ。"
+        return tr("%@ の落ち着いた組み合わせ。", cats)
     }
 
     private static func inspirationKeywords(_ inspirations: [Inspiration]) -> Set<String> {

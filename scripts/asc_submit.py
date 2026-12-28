@@ -7,6 +7,10 @@ mode, version, bundle = sys.argv[1:4]
 key = os.environ["ASC_PRIVATE_KEY"]
 kid, iss = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"]
 BASE = "https://api.appstoreconnect.apple.com"
+WHATS_NEW = {
+    "ja": "英語でも使えるようになりました。登録済みの服はそのまま残ります。骨格診断から似合うスカート・パンツの形も提案します。",
+    "en": "STUDIO CHERIE is now available in English. Your saved clothes stay as they are. Your skeletal diagnosis also suggests skirt and pants shapes that suit you.",
+}
 
 def tok():
     return jwt.encode({"iss": iss, "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"},
@@ -40,8 +44,7 @@ if mode == "whatsnew":
     ver = next((v for v in vers if v["attributes"]["versionString"] == version), None)
     if ver is None:
         print("version not found", version); sys.exit(3)
-    notes = {"ja": "骨格診断の結果から、似合うスカート・パンツの形まで提案できるようになりました。",
-             "en": "Your skeletal diagnosis now suggests skirt and pants shapes that suit you."}
+    notes = WHATS_NEW
     locs = call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]
     for l in locs:
         txt = notes["ja"] if l["attributes"]["locale"].startswith("ja") else notes["en"]
@@ -108,8 +111,7 @@ if good["attributes"].get("usesNonExemptEncryption") is None:
 
 # make sure each locale has What's New
 locs = call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]
-notes = {"ja": "骨格診断の結果から、似合うスカート・パンツの形まで提案できるようになりました。",
-         "en": "Your skeletal diagnosis now suggests skirt and pants shapes that suit you."}
+notes = WHATS_NEW
 for l in locs:
     if not l["attributes"].get("whatsNew"):
         txt = notes["ja"] if l["attributes"]["locale"].startswith("ja") else notes["en"]

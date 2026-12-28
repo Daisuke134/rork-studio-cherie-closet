@@ -24,7 +24,7 @@ struct MercariListingView: View {
                         EditorialHeader(
                             kicker: "MERCARI",
                             title: "メルカリに出す",
-                            subtitle: "出品文を自動で作りました。コピーして、メルカリの出品画面に貼るだけです。"
+                            subtitle: "日本版メルカリへの出品は、日本国内でご利用ください。"
                         )
 
                         if let data = item.imageData, let image = UIImage(data: data) {
@@ -36,9 +36,13 @@ struct MercariListingView: View {
                                 .clipShape(.rect(cornerRadius: 4))
                         }
 
-                        field(label: "商品名（\(draft.title.count)/40文字）", value: draft.title)
-                        field(label: "商品の説明", value: draft.description)
-                        field(label: "価格の目安", value: "¥\(draft.suggestedPrice.formatted())（目安です。相場に合わせて調整してください）")
+                        Text("日本語の出品文を作りました。")
+                            .font(.gothic(13))
+                            .foregroundStyle(Theme.ink)
+
+                        field(label: tr("商品名（%@/40文字）", String(draft.title.count)), value: draft.title)
+                        field(label: tr("商品の説明"), value: draft.description)
+                        field(label: tr("価格の目安"), value: tr("¥%@（目安です。相場に合わせて調整してください）", draft.suggestedPrice.formatted()))
 
                         Button {
                             UIPasteboard.general.string = draft.shareText
@@ -46,13 +50,13 @@ struct MercariListingView: View {
                             let h = UINotificationFeedbackGenerator()
                             h.notificationOccurred(.success)
                         } label: {
-                            Text(copied ? "コピーしました" : "出品文をコピーする")
+                            Text(tr(copied ? "コピーしました" : "出品文をコピーする"))
                         }
                         .buttonStyle(InkButtonStyle())
 
                         shareButton
 
-                        Text("※メルカリには、他のアプリから自動で出品する仕組み（公開API）がありません。そのため出品の最後のボタンは、メルカリのアプリで押していただく形になります。写真は共有ボタンから保存・送信できます。")
+                        Text("コピーした出品文をメルカリに貼り付け、内容を確認してから出品してください。写真は共有ボタンから保存・送信できます。")
                             .font(.gothic(11))
                             .foregroundStyle(Theme.inkMute)
                             .fixedSize(horizontal: false, vertical: true)
