@@ -35,6 +35,9 @@ class Languages(unittest.TestCase):
         self.assertIn('AppleLanguages: "(${LANGUAGE})"', flow)
         self.assertIn('AppleLocale: "${APP_LOCALE}"', flow)
         self.assertNotIn("clearState: true", flow)
+        photo = flow.split("-07-photo-options", 1)[1].split("- scrollUntilVisible:", 1)[0]
+        self.assertNotIn("キャンセル|Cancel", photo)
+        self.assertIn('- assertNotVisible: "写真から選ぶ|Choose from Library"', photo)
         runner = (IOS.parent / ".github/workflows/maestro-e2e.yml").read_text()
         self.assertIn('-e APP_LOCALE="$locale"', runner)
         self.assertNotIn("simctl launch", runner)

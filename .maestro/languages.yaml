@@ -42,7 +42,9 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - tapOn: "撮影・写真を選ぶ|Take or Choose Photo"
 - assertVisible: "写真から選ぶ|Choose from Library"
 - takeScreenshot: ${LANGUAGE}-07-photo-options
-- tapOn: "キャンセル|Cancel"
+- tapOn:
+    point: "50%,15%"
+- assertNotVisible: "写真から選ぶ|Choose from Library"
 - scrollUntilVisible:
     element: "例：白ブラウス|e.g. White blouse"
 - tapOn: "例：白ブラウス|e.g. White blouse"
