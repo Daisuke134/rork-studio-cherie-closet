@@ -8,6 +8,7 @@ import SwiftData
 @main
 struct STUDIOCHERIEApp: App {
     @Environment(\.scenePhase) private var scenePhase
+    @State private var revisit = AppRevisit()
     @State private var subscription = ClosetSubscriptionStore()
 
     /// iCloud private database holding the closet. Survives app deletion:
@@ -161,5 +162,10 @@ struct STUDIOCHERIEApp: App {
                 }
         }
         .modelContainer(sharedModelContainer)
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if revisit.shouldTrackOpen(on: phase) {
+                AnalyticsManager.shared.trackAppOpened()
+            }
+        }
     }
 }
