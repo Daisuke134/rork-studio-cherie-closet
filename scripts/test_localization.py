@@ -109,6 +109,16 @@ class Languages(unittest.TestCase):
             self.assertIn('= "' + key + '"', source)
             self.assertIn(key, strings("en"))
 
+    def test_english_notes_reach_the_same_styles(self):
+        source = (APP / "Services/OutfitSuggestionService.swift").read_text()
+        table = source.split("englishStyleWords: [String: Set<String>] = [")[1].split("\n    ]")[0]
+        styles = set(re.findall(r'^\s+"([^"]+)": \[', table, re.M))
+        used = set(re.findall(r'"([^"]+)"', source.split("for kw in [")[1].split("]")[0]))
+        self.assertEqual(styles, used)
+        self.assertTrue(styles <= strings("en").keys())
+        words = re.findall(r'"([a-z]+)"', table)
+        self.assertEqual(len(words), len(set(words)))
+
 
 if __name__ == "__main__":
     unittest.main()

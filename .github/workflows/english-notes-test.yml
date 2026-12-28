@@ -1,0 +1,125 @@
+name: English style notes unit & screenshot tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "ios/STUDIOCHERIE/Services/OutfitSuggestionService.swift"
+      - "ios/STUDIOCHERIE/*.lproj/Localizable.strings"
+      - "ios/STUDIOCHERIETests/OutfitEnglishNotesTests.swift"
+      - "scripts/test_localization.py"
+      - ".github/workflows/english-notes-test.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check localization catalog
+        run: python3 -m unittest scripts/test_localization.py -v
+      - name: Select Xcode 26
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+      - name: Boot simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for r, ds in d.items() if "iOS" in r for x in ds if x["isAvailable"] and x["name"].startswith("iPhone")))
+          ')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Build for testing
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project STUDIOCHERIE.xcodeproj \
+            -scheme STUDIOCHERIE \
+            -destination "id=$UDID" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-build.log | tail -40
+      - name: Run English unit & screenshot tests
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project STUDIOCHERIE.xcodeproj \
+            -scheme STUDIOCHERIE \
+            -destination "id=$UDID" \
+            -derivedDataPath build \
+            -parallel-testing-enabled NO \
+            -testLanguage en -testRegion US \
+            -resultBundlePath ../EnglishNotes-en.xcresult \
+            -only-testing:STUDIOCHERIETests/OutfitEnglishNotesTests/testEnglishUnitSuite \
+            -only-testing:STUDIOCHERIETests/OutfitEnglishNotesTests/testEnglishElegantNoteScreenShowsElegant \
+            -only-testing:STUDIOCHERIETests/STUDIOCHERIETests \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-test-en.log | tail -80
+      - name: Run Japanese regression screenshot test
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project STUDIOCHERIE.xcodeproj \
+            -scheme STUDIOCHERIE \
+            -destination "id=$UDID" \
+            -derivedDataPath build \
+            -parallel-testing-enabled NO \
+            -testLanguage ja -testRegion JP \
+            -resultBundlePath ../EnglishNotes-ja.xcresult \
+            -only-testing:STUDIOCHERIETests/OutfitEnglishNotesTests/testJapaneseOutfitScreenMatchesBefore \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-test-ja.log | tail -80
+      - name: Export EN and JA screenshots from xcresult
+        if: always()
+        run: |
+          mkdir -p shots/en shots/ja
+          for lang in en ja; do
+            if [ -d "EnglishNotes-${lang}.xcresult" ]; then
+              xcrun xcresulttool export attachments --path "EnglishNotes-${lang}.xcresult" --output-path "shots/${lang}" || true
+            fi
+          done
+          python3 - <<'PY'
+          import json, pathlib, shutil
+          shots = pathlib.Path("shots")
+          for lang in ("en", "ja"):
+              out_dir = shots / lang
+              manifest = out_dir / "manifest.json"
+              copied = False
+              if manifest.exists():
+                  data = json.loads(manifest.read_text())
+                  for entry in data:
+                      for att in entry.get("attachments", []):
+                          name = att.get("suggestedHumanReadableName", "")
+                          exported = att.get("exportedFileName", "")
+                          if f"{lang}-elegant-rationale" in name and exported:
+                              src = out_dir / exported
+                              if src.exists():
+                                  shutil.copy2(src, shots / f"{lang}-elegant-rationale.png")
+                                  copied = True
+                                  break
+                      if copied:
+                          break
+              if not copied:
+                  pngs = sorted(out_dir.rglob("*.png"))
+                  if pngs:
+                      shutil.copy2(pngs[0], shots / f"{lang}-elegant-rationale.png")
+          for p in sorted(shots.glob("*.png")):
+              print(p, p.stat().st_size)
+          PY
+          test -s shots/en-elegant-rationale.png
+          test -s shots/ja-elegant-rationale.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cherie-english-notes-proof
+          path: |
+            shots/*.png
+            out-build.log
+            out-test-en.log
+            out-test-ja.log
