@@ -23,6 +23,12 @@ def strings(lang, name="Localizable"):
 
 
 class Languages(unittest.TestCase):
+    def test_simulator_release_does_not_probe_itself_for_icloud(self):
+        app = (APP / "STUDIOCHERIEApp.swift").read_text()
+        check = app.split("private static var hasICloudEntitlement: Bool {", 1)[1].split("\n    }", 1)[0]
+        self.assertRegex(check, r"^\s*#if targetEnvironment\(simulator\)\s+return false\s+#else")
+        self.assertIn("Bundle.main.executablePath", check.split("#else", 1)[1])
+
     def test_language_flow_launches_after_driver_without_erasing_the_closet(self):
         flow = (IOS.parent / ".maestro/languages.yaml").read_text().split("---", 1)[1].strip()
         self.assertTrue(flow.startswith("- launchApp:"))
