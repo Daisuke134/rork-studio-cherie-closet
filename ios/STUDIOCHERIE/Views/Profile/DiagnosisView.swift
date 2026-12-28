@@ -157,6 +157,19 @@ struct DiagnosisView: View {
                 ]
             )
             resultCard(
+                kicker: "似合うアイテム",
+                title: "スカート・パンツの形",
+                headline: bone.itemProposal(color: color),
+                rows: [
+                    ("スカート", bone.skirtItems),
+                    ("パンツ", bone.pantsItems),
+                    ("丈の目安", bone.lengthGuide),
+                    ("素材", bone.fabrics),
+                    ("色合わせ", "\\(color.colors)／\\(color.metals)"),
+                    ("控えめがおすすめ", bone.avoid),
+                ]
+            )
+            resultCard(
                 kicker: "ベースカラー（目安）",
                 title: color.rawValue,
                 headline: color.headline,
