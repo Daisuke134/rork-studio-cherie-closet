@@ -46,6 +46,11 @@ class Languages(unittest.TestCase):
         self.assertIn('-e APP_LOCALE="$locale"', runner)
         self.assertNotIn("simctl launch", runner)
 
+    def test_closet_unit_checks_use_the_same_intel_mac_as_the_language_run(self):
+        runner = (IOS.parent / ".github/workflows/acceptance-1400.yml").read_text()
+        self.assertIn("runs-on: macos-15-intel", runner)
+        self.assertEqual(runner.count("-only-testing:STUDIOCHERIETests/"), 4)
+
     def test_language_runner_keeps_the_other_flows_on_their_original_mac(self):
         runner = (IOS.parent / ".github/workflows/maestro-e2e.yml").read_text()
         self.assertIn("inputs.flow == 'languages.yaml' && 'macos-15-intel' || 'macos-26'", runner)
