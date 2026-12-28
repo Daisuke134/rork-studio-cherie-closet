@@ -40,8 +40,8 @@ if mode == "whatsnew":
     ver = next((v for v in vers if v["attributes"]["versionString"] == version), None)
     if ver is None:
         print("version not found", version); sys.exit(3)
-    notes = {"ja": "動作の安定性を改善しました。",
-             "en": "Improved stability."}
+    notes = {"ja": "骨格診断の結果から、似合うスカート・パンツの形まで提案できるようになりました。",
+             "en": "Your skeletal diagnosis now suggests skirt and pants shapes that suit you."}
     locs = call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]
     for l in locs:
         txt = notes["ja"] if l["attributes"]["locale"].startswith("ja") else notes["en"]
@@ -108,8 +108,8 @@ if good["attributes"].get("usesNonExemptEncryption") is None:
 
 # make sure each locale has What's New
 locs = call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]
-notes = {"ja": "動作の安定性を改善しました。",
-         "en": "Improved stability."}
+notes = {"ja": "骨格診断の結果から、似合うスカート・パンツの形まで提案できるようになりました。",
+         "en": "Your skeletal diagnosis now suggests skirt and pants shapes that suit you."}
 for l in locs:
     if not l["attributes"].get("whatsNew"):
         txt = notes["ja"] if l["attributes"]["locale"].startswith("ja") else notes["en"]
