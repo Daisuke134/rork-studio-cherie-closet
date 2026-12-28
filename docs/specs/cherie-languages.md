@@ -10,6 +10,9 @@
 
 ## 確かめ方
 
+- [日英の画面記録](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52348492474)では、日本語の購入前の案内とプロフィールに遷移前の画像が残った。04 は「はじめる」、18 は診断を始めるボタンが見えてから画面を記録する。元の言語で登録した服は言語を変えても残す。
+- 写真の選択肢は明るいシステムの背景に合わせて濃い文字で表示する。写真の登録、背景を残す操作、キャンセルを両言語で読み分けられることを07の写真選択画面で確認する。クローゼット全体の配色は保つ。
+
 [日英の画面試験で2回ともMacの割当がなかった](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52331480364/attempts/2)ため、`languages.yaml` は [Intel 用の macOS 15](https://github.com/actions/runner-images#available-images) で実行する。Xcode 26 と Java 17 を使い、準備を含む上限は90分とする。他の画面試験は macOS 26 と40分を保つ。割当不足と画面での失敗を区別し、両言語の検査と画像が揃ったときだけ合格とする。
 
 [日英の最初の試験](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52279332042) はアプリを先に開き、両言語でホーム画面を撮って失敗した。[Maestro の言語引数](https://github.com/mobile-dev-inc/Maestro/blob/cli-2.14.0/maestro-ios-driver/src/main/kotlin/util/IOSLaunchArguments.kt#L5-L20) を使い、試験の開始後にアプリを開く。日本語で作った服を消さず、英語で同じ服が見えることを確かめる。

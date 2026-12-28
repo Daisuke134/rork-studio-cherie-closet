@@ -60,6 +60,7 @@ struct PhotoPickerButton<Label: View>: View {
         } message: {
             Text("服を1点ずつ撮ると、背景を自動で白にできます。")
         }
+        .tint(Theme.paperDeep)
         .photosPicker(isPresented: $showsLibrary, selection: $selection, matching: .images)
         .fullScreenCover(isPresented: $showsCamera) {
             ClothingCamera { image in

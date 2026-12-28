@@ -26,15 +26,19 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - waitForAnimationToEnd
 - takeScreenshot: ${LANGUAGE}-01-welcome
 - tapOn: "つづける|Continue"
+- assertVisible: "CLOSET"
 - waitForAnimationToEnd
 - takeScreenshot: ${LANGUAGE}-02-closet-intro
 - tapOn: "つづける|Continue"
+- assertVisible: "STYLING"
 - waitForAnimationToEnd
 - takeScreenshot: ${LANGUAGE}-03-styling
 - tapOn: "つづける|Continue"
+- assertVisible: "はじめる|Get Started"
 - waitForAnimationToEnd
 - takeScreenshot: ${LANGUAGE}-04-buying
 - tapOn: "はじめる|Get Started"
+- assertVisible: "クローゼットを開く|Open Closet"
 - waitForAnimationToEnd
 - takeScreenshot: ${LANGUAGE}-05-name
 - tapOn: "クローゼットを開く|Open Closet"
@@ -94,10 +98,11 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - tapOn: "閉じる|Close"
 - tapOn: "閉じる|Close"
 - tapOn: "プロフィール|Profile"
-- takeScreenshot: ${LANGUAGE}-18-profile
 - scrollUntilVisible:
     element:
       id: start-diagnosis
+- waitForAnimationToEnd
+- takeScreenshot: ${LANGUAGE}-18-profile
 - tapOn:
     id: start-diagnosis
 - assertVisible: "${LANGUAGE == 'ja' ? 'シェリーメソッド診断' : 'CHERIE Style Quiz'}"

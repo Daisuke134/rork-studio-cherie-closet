@@ -55,6 +55,10 @@ class Languages(unittest.TestCase):
 
     def test_profile_navigation_avoids_overlay_and_stat_labels(self):
         flow = (IOS.parent / ".maestro/languages.yaml").read_text()
+        buying = flow.split("-03-styling", 1)[1].split("-04-buying", 1)[0]
+        profile = flow.split("-17-bye-bye", 1)[1].split("-18-profile", 1)[0]
+        self.assertIn('- assertVisible: "はじめる|Get Started"', buying)
+        self.assertIn("id: start-diagnosis", profile)
         replay = flow.split('- assertVisible: "Shirt JA"', 1)[1].split("-01-welcome", 1)[0]
         settings = flow.split("-23-season", 1)[1].split("-24-settings", 1)[0]
         for section in (replay, settings):
@@ -68,6 +72,9 @@ class Languages(unittest.TestCase):
         self.assertIn('- assertVisible: "理想を追加|Add Inspiration"', inspiration)
 
     def test_photos_and_languages(self):
+        picker = (APP / "Views/Components/PhotoPickerButton.swift").read_text()
+        dialog = picker.split(".confirmationDialog(", 1)[1].split(".photosPicker(", 1)[0]
+        self.assertIn(".tint(Theme.paperDeep)", dialog)
         for lang in ("ja", "en"):
             info = strings(lang, "InfoPlist")
             for key in ("NSCameraUsageDescription", "NSPhotoLibraryUsageDescription"):
