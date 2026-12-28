@@ -23,6 +23,16 @@ def strings(lang, name="Localizable"):
 
 
 class Languages(unittest.TestCase):
+    def test_language_flow_launches_after_driver_without_erasing_the_closet(self):
+        flow = (IOS.parent / ".maestro/languages.yaml").read_text().split("---", 1)[1].strip()
+        self.assertTrue(flow.startswith("- launchApp:"))
+        self.assertIn('AppleLanguages: "(${LANGUAGE})"', flow)
+        self.assertIn('AppleLocale: "${APP_LOCALE}"', flow)
+        self.assertNotIn("clearState: true", flow)
+        runner = (IOS.parent / ".github/workflows/maestro-e2e.yml").read_text()
+        self.assertIn('-e APP_LOCALE="$locale"', runner)
+        self.assertNotIn("simctl launch", runner)
+
     def test_photos_and_languages(self):
         for lang in ("ja", "en"):
             info = strings(lang, "InfoPlist")

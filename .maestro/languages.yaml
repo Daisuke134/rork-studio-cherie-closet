@@ -1,6 +1,9 @@
-# maestro-e2e.yml launches the app with -AppleLanguages before each pass.
 appId: app.rork.xhozd938ie79zdqd5plem
 ---
+- launchApp:
+    arguments:
+      AppleLanguages: "(${LANGUAGE})"
+      AppleLocale: "${APP_LOCALE}"
 - runFlow:
     when:
       true: ${LANGUAGE == 'en'}

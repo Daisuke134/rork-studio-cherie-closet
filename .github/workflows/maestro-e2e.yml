@@ -63,9 +63,7 @@ jobs:
             for language in ja en; do
               locale=ja_JP
               if [[ "$language" == en ]]; then locale=en_US; fi
-              xcrun simctl launch --terminate-running-process "$UDID" app.rork.xhozd938ie79zdqd5plem \
-                -AppleLanguages "($language)" -AppleLocale "$locale" &&
-                (cd out && maestro test --udid "$UDID" -e LANGUAGE="$language" "../.maestro/$FLOW") || RC=$?
+              (cd out && maestro test --udid "$UDID" -e LANGUAGE="$language" -e APP_LOCALE="$locale" "../.maestro/$FLOW") || RC=$?
               xcrun simctl io "$UDID" screenshot "out/$language-final.png"
             done
           else
