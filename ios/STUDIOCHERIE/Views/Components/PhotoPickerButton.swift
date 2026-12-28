@@ -37,7 +37,7 @@ struct PhotoPickerButton<Label: View>: View {
         .disabled(isLoading)
         .overlay {
             if isLoading {
-                ProgressView(removesBackground && !keepBackground ? "背景を白にしています…" : "写真を読み込んでいます…")
+                ProgressView(removesBackground && !keepBackground ? tr("背景を白にしています…") : tr("写真を読み込んでいます…"))
                     .padding()
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
             }
@@ -48,7 +48,7 @@ struct PhotoPickerButton<Label: View>: View {
                     Task {
                         let granted = await AVCaptureDevice.requestAccess(for: .video)
                         if granted { showsCamera = true }
-                        else { errorMessage = "設定アプリでカメラの使用を許可するか、写真から選んでください。" }
+                        else { errorMessage = tr("設定アプリでカメラの使用を許可するか、写真から選んでください。") }
                     }
                 }
             }
@@ -64,7 +64,7 @@ struct PhotoPickerButton<Label: View>: View {
         .fullScreenCover(isPresented: $showsCamera) {
             ClothingCamera { image in
                 guard let data = image.jpegData(compressionQuality: 1) else {
-                    errorMessage = "写真を読み込めませんでした。もう一度撮影してください。"
+                    errorMessage = tr("写真を読み込めませんでした。もう一度撮影してください。")
                     return
                 }
                 Task { await process(data) }
@@ -89,7 +89,7 @@ struct PhotoPickerButton<Label: View>: View {
                     }
                     await process(data)
                 } catch {
-                    errorMessage = "写真を読み込めませんでした。別の写真を選んでください。"
+                    errorMessage = tr("写真を読み込めませんでした。別の写真を選んでください。")
                 }
             }
         }
@@ -111,7 +111,7 @@ struct PhotoPickerButton<Label: View>: View {
             imageData = processed
         } catch {
             errorMessage = (error as? PhotoProcessor.ProcessingError)?.errorDescription
-                ?? "背景を白にできませんでした。服を1点ずつ、背景と色が異なる場所で撮り直してください。"
+                ?? tr("背景を白にできませんでした。服を1点ずつ、背景と色が異なる場所で撮り直してください。")
         }
     }
 }
@@ -197,7 +197,7 @@ struct GarmentPhotoField: View {
                     .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(Theme.hairline, lineWidth: 0.5) }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(imageData == nil ? "撮影・写真を選ぶ" : "写真を変更")
+            .accessibilityLabel(imageData == nil ? tr("撮影・写真を選ぶ") : tr("写真を変更"))
             if imageData != nil && !isProcessing {
                 Text("この状態で保存されます")
                     .font(.subheadline)

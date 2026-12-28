@@ -32,16 +32,16 @@ struct OutfitsView: View {
                 LazyVStack(spacing: 20) {
                     EditorialHeader(
                         kicker: "STYLING",
-                        title: "コーデ",
-                        subtitle: "手持ちの服で、理想に近づける。"
+                        title: tr("コーデ"),
+                        subtitle: tr("手持ちの服で、理想に近づける。")
                     )
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
 
                     if !autoSuggestions.isEmpty {
                         SectionHeader(
-                            title: "理想に近づく提案",
-                            subtitle: "手持ちの服から、自動で組んだコーデ。"
+                            title: tr("理想に近づく提案"),
+                            subtitle: tr("手持ちの服から、自動で組んだコーデ。")
                         )
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
@@ -58,7 +58,7 @@ struct OutfitsView: View {
                     }
 
                     SectionHeader(
-                        title: "保存したコーデ",
+                        title: tr("保存したコーデ"),
                         subtitle: nil
                     )
 
@@ -169,7 +169,7 @@ struct OutfitCard: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
-                    Text(outfit.title.isEmpty ? "無題のコーデ" : outfit.title)
+                    Text(outfit.title.isEmpty ? tr("無題のコーデ") : outfit.title)
                         .font(.mincho(15, weight: .bold))
                         .foregroundStyle(Theme.ink)
                         .lineLimit(2)
@@ -185,17 +185,17 @@ struct OutfitCard: View {
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(outfit.isFavorite ? "お気に入りから外す" : "お気に入りに保存")
+                    .accessibilityLabel(outfit.isFavorite ? tr("お気に入りから外す") : tr("お気に入りに保存"))
                 }
                 HStack(spacing: 8) {
-                    Text("\(resolved.count)アイテム")
+                    Text(tr("%@アイテム", String(resolved.count)))
                         .font(.gothic(10))
                     Text("·").foregroundStyle(Theme.hairline)
-                    Text(formatDate(outfit.createdAt))
+                    Text(outfit.createdAt, format: .dateTime.year().month(.defaultDigits).day())
                         .font(.gothic(10))
                     if !outfit.wornDates.isEmpty {
                         Text("·").foregroundStyle(Theme.hairline)
-                        Text("\(outfit.wornDates.count)回着用")
+                        Text(tr("%@回着用", String(outfit.wornDates.count)))
                             .font(.gothic(10))
                             .foregroundStyle(Theme.gold)
                     }
@@ -210,13 +210,6 @@ struct OutfitCard: View {
             RoundedRectangle(cornerRadius: 4)
                 .strokeBorder(Theme.hairline.opacity(0.5), lineWidth: 0.5)
         }
-    }
-
-    private func formatDate(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "ja_JP")
-        f.dateFormat = "yyyy/M/d"
-        return f.string(from: d)
     }
 }
 
@@ -301,7 +294,7 @@ struct SuggestedOutfitDetailView: View {
                                             ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                                         }
                                         .clipShape(.rect(cornerRadius: 3))
-                                    Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                                    Text(item.subLabel.isEmpty ? tr(item.category.rawValue) : item.subLabel)
                                         .font(.mincho(11, weight: .bold))
                                         .lineLimit(1)
                                 }
@@ -347,7 +340,7 @@ struct SuggestedOutfitDetailView: View {
 
     private func saveOutfit() {
         let outfit = Outfit(
-            title: title.isEmpty ? "提案コーデ" : title,
+            title: title.isEmpty ? tr("提案コーデ") : title,
             itemIDs: suggestion.items.map(\.id),
             inspirationID: nil,
             memo: suggestion.rationale

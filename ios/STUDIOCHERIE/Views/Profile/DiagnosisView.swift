@@ -25,8 +25,8 @@ struct DiagnosisView: View {
                     VStack(alignment: .leading, spacing: 20) {
                         EditorialHeader(
                             kicker: "CHERIE METHOD",
-                            title: "シェリーメソッド診断",
-                            subtitle: "骨格とベースカラーから、似合う服の目安をお伝えします。"
+                            title: tr("シェリーメソッド診断"),
+                            subtitle: tr("骨格とベースカラーから、似合う服の目安をお伝えします。")
                         )
 
                         if step < totalSteps {
@@ -51,7 +51,7 @@ struct DiagnosisView: View {
 
     private var progressBar: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("\(step + 1) / \(totalSteps)")
+            Text(tr("%@ / %@", String(step + 1), String(totalSteps)))
                 .font(.gothic(10))
                 .foregroundStyle(Theme.inkMute)
             GeometryReader { geo in
@@ -94,11 +94,11 @@ struct DiagnosisView: View {
     private func questionCard(kicker: String, text: String, options: [String],
                               onPick: @escaping (Int) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(kicker)
+            Text(tr(kicker))
                 .font(.serifEditorial(10, weight: .medium))
                 .tracking(3)
                 .foregroundStyle(Theme.gold)
-            Text(text)
+            Text(tr(text))
                 .font(.mincho(20, weight: .bold))
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -108,7 +108,7 @@ struct DiagnosisView: View {
                     onPick(idx)
                 } label: {
                     HStack {
-                        Text(option)
+                        Text(tr(option))
                             .font(.gothic(14))
                             .foregroundStyle(Theme.ink)
                             .multilineTextAlignment(.leading)
@@ -149,33 +149,36 @@ struct DiagnosisView: View {
             resultCard(
                 kicker: "骨格タイプ（目安）",
                 title: bone.rawValue,
-                headline: bone.headline,
+                headline: tr(bone.headline),
                 rows: [
-                    ("似合う素材", bone.fabrics),
-                    ("似合う形", bone.shapes),
-                    ("控えめがおすすめ", bone.avoid),
+                    ("似合う素材", tr(bone.fabrics)),
+                    ("似合う形", tr(bone.shapes)),
+                    ("控えめがおすすめ", tr(bone.avoid)),
                 ]
             )
             resultCard(
                 kicker: "似合うアイテム",
                 title: "スカート・パンツの形",
-                headline: bone.itemProposal(color: color),
+                headline: tr(
+                    "%@。パンツなら%@。色は%@がおすすめで、%@で仕上げると似合います。",
+                    tr(bone.skirtItems), tr(bone.pantsItems), tr(color.colors), tr(color.metals)
+                ),
                 rows: [
-                    ("スカート", bone.skirtItems),
-                    ("パンツ", bone.pantsItems),
-                    ("丈の目安", bone.lengthGuide),
-                    ("素材", bone.fabrics),
-                    ("色合わせ", "\(color.colors)／\(color.metals)"),
-                    ("控えめがおすすめ", bone.avoid),
+                    ("スカート", tr(bone.skirtItems)),
+                    ("パンツ", tr(bone.pantsItems)),
+                    ("丈の目安", tr(bone.lengthGuide)),
+                    ("素材", tr(bone.fabrics)),
+                    ("色合わせ", tr("%@／%@", tr(color.colors), tr(color.metals))),
+                    ("控えめがおすすめ", tr(bone.avoid)),
                 ]
             )
             resultCard(
                 kicker: "ベースカラー（目安）",
                 title: color.rawValue,
-                headline: color.headline,
+                headline: tr(color.headline),
                 rows: [
-                    ("似合う色", color.colors),
-                    ("アクセサリー", color.metals),
+                    ("似合う色", tr(color.colors)),
+                    ("アクセサリー", tr(color.metals)),
                 ]
             )
             Text("※この診断は一般的な目安です。好きな服を着る楽しさが一番大切です。")
@@ -194,11 +197,11 @@ struct DiagnosisView: View {
     private func resultCard(kicker: String, title: String, headline: String,
                             rows: [(String, String)]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(kicker)
+            Text(tr(kicker))
                 .font(.serifEditorial(10, weight: .medium))
                 .tracking(3)
                 .foregroundStyle(Theme.gold)
-            Text(title)
+            Text(tr(title))
                 .font(.mincho(30, weight: .bold))
                 .foregroundStyle(Theme.ink)
             Text(headline)
@@ -206,7 +209,7 @@ struct DiagnosisView: View {
                 .foregroundStyle(Theme.inkSoft)
             ForEach(rows, id: \.0) { label, value in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(label)
+                    Text(tr(label))
                         .font(.gothic(10, weight: .semibold))
                         .foregroundStyle(Theme.gold)
                     Text(value)

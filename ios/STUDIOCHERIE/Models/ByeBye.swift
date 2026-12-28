@@ -155,7 +155,7 @@ enum ByeByeEngine {
         guard let winner = best, winner.score >= alertThreshold else { return nil }
         return Match(
             itemID: winner.item.id,
-            name: winner.item.subLabel.isEmpty ? winner.item.category.rawValue : winner.item.subLabel,
+            name: winner.item.subLabel.isEmpty ? tr(winner.item.category.rawValue) : winner.item.subLabel,
             score: winner.score
         )
     }

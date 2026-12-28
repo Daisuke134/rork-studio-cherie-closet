@@ -1,0 +1,58 @@
+"""Read the same Japanese and English resources the app embeds. No network."""
+import json
+import re
+import unittest
+from collections import Counter
+from pathlib import Path
+
+IOS = Path(__file__).resolve().parents[1] / "ios"
+APP = IOS / "STUDIOCHERIE"
+
+
+def strings(lang, name="Localizable"):
+    path = APP / f"{lang}.lproj" / f"{name}.strings"
+    values = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("//"):
+            continue
+        key, value = map(json.loads, line.removesuffix(";").split(" = ", 1))
+        if key in values or not value.strip():
+            raise ValueError(f"Duplicate key or blank value in {path.name} {key}")
+        values[key] = value
+    return values
+
+
+class Languages(unittest.TestCase):
+    def test_photos_and_languages(self):
+        for lang in ("ja", "en"):
+            info = strings(lang, "InfoPlist")
+            for key in ("NSCameraUsageDescription", "NSPhotoLibraryUsageDescription"):
+                self.assertEqual(bool(re.search(r"[ぁ-んァ-ヶ一-龠]", info[key])), lang == "ja")
+        project = (IOS / "STUDIOCHERIE.xcodeproj/project.pbxproj").read_text()
+        regions = re.search(r"knownRegions = \(([^)]*)\)", project).group(1)
+        self.assertTrue({"ja", "en"} <= set(re.findall(r"\w+", regions)))
+
+    def test_catalog_and_placeholders(self):
+        ja, en = strings("ja"), strings("en")
+        self.assertTrue(ja)
+        self.assertEqual(ja.keys(), en.keys())
+        for key, value in en.items():
+            with self.subTest(key=key):
+                self.assertNotRegex(value, r"[ぁ-んァ-ヶ一-龠]")
+                fmt = r"%(?:\d+\$)?(@|lld|ld|d|i|\.\d+f|f)"
+                self.assertEqual(Counter(re.findall(fmt, ja[key])), Counter(re.findall(fmt, value)))
+
+    def test_mercari_japan(self):
+        for lang, fragment in (("ja", "日本国内"), ("en", "in Japan")):
+            copy = strings(lang)
+            self.assertTrue(any("メルカリ" in k and fragment in v for k, v in copy.items()))
+
+    def test_stored_categories(self):
+        source = (APP / "Models/ClosetItem.swift").read_text()
+        for key in ("トップス", "ボトムス", "ワンピース"):
+            self.assertIn('= "' + key + '"', source)
+            self.assertIn(key, strings("en"))
+
+
+if __name__ == "__main__":
+    unittest.main()

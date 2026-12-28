@@ -30,12 +30,12 @@ struct ItemDetailView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             HStack(spacing: 6) {
                                 Rectangle().fill(Theme.gold).frame(width: 14, height: 1)
-                                Text(item.category.rawValue.uppercased())
+                                Text(tr(item.category.rawValue).uppercased())
                                     .font(.serifEditorial(10, weight: .medium))
                                     .tracking(4)
                                     .foregroundStyle(Theme.gold)
                             }
-                            Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                            Text(item.subLabel.isEmpty ? tr(item.category.rawValue) : item.subLabel)
                                 .font(.mincho(26, weight: .bold))
                                 .foregroundStyle(Theme.ink)
 
@@ -47,7 +47,7 @@ struct ItemDetailView: View {
                                                 .fill(Color(hex: ClosetItem.paletteHex[name] ?? item.colorHex))
                                                 .frame(width: 12, height: 12)
                                                 .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 0.5))
-                                            Text(name).font(.footnote).foregroundStyle(Theme.inkSoft)
+                                            Text(tr(name)).font(.footnote).foregroundStyle(Theme.inkSoft)
                                         }
                                     }
                                 }
@@ -59,7 +59,7 @@ struct ItemDetailView: View {
                             if !item.seasons.isEmpty {
                                 HStack(spacing: 6) {
                                     ForEach(item.seasons) { s in
-                                        Text(s.rawValue)
+                                        Text(tr(s.rawValue))
                                             .font(.gothic(10))
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 4)
@@ -85,15 +85,15 @@ struct ItemDetailView: View {
                             wearCard
                             statCard(
                                 value: item.lastUsedAt.map(formatDate) ?? "—",
-                                label: "前回着用",
+                                label: tr("前回着用"),
                                 small: true
                             )
                         }
 
                         // Storage actions
                         VStack(spacing: 10) {
-                            statusButton(.active, label: "アクティブに戻す")
-                            statusButton(.stored, label: "保管庫に入れる", subtitle: "コーデの選択肢から外しますが、データは残ります")
+                            statusButton(.active, label: tr("アクティブに戻す"))
+                            statusButton(.stored, label: tr("保管庫に入れる"), subtitle: tr("コーデの選択肢から外しますが、データは残ります"))
                         }
                         .padding(.top, 6)
 
@@ -214,13 +214,13 @@ struct ItemDetailView: View {
                 Image(systemName: item.byeByeState.symbol)
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.gold)
-                Text("バイバイボックス: \(item.byeByeState.label)")
+                Text(tr("バイバイボックス: %@", tr(item.byeByeState.label)))
                     .font(.mincho(13, weight: .bold))
                     .foregroundStyle(Theme.ink)
                 Spacer()
             }
             if let at = item.byeByeAt {
-                Text("お別れした日: \(formatDate(at))")
+                Text(tr("お別れした日: %@", formatDate(at)))
                     .font(.gothic(10))
                     .foregroundStyle(Theme.inkMute)
             }
@@ -358,9 +358,6 @@ struct ItemDetailView: View {
     }
 
     private func formatDate(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "ja_JP")
-        f.dateFormat = "yyyy/M/d"
-        return f.string(from: d)
+        d.formatted(date: .numeric, time: .omitted)
     }
 }

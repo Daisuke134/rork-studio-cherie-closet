@@ -94,12 +94,12 @@ struct EditorialHeader: View {
                     .tracking(4)
                     .foregroundStyle(Theme.gold)
             }
-            Text(title)
+            Text(tr(title))
                 .font(.mincho(30, weight: .bold))
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let subtitle {
-                Text(subtitle)
+                Text(tr(subtitle))
                     .font(.gothic(12))
                     .foregroundStyle(Theme.inkMute)
                     .padding(.top, 2)

@@ -103,24 +103,24 @@ struct AddItemView: View {
 
     private var formSection: some View {
         VStack(alignment: .leading, spacing: 18) {
-            FormSectionHeader(title: "カテゴリー")
+            FormSectionHeader(title: tr("カテゴリー"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(ItemCategory.allCases) { c in
-                        Button(c.rawValue) { category = c }
+                        Button(tr(c.rawValue)) { category = c }
                             .buttonStyle(GoldChipStyle(selected: category == c))
                     }
                 }
             }
             .contentMargins(.horizontal, 0)
 
-            FormSectionHeader(title: "アイテム名")
-            inkField(text: $subLabel, placeholder: "例：白ブラウス")
+            FormSectionHeader(title: tr("アイテム名"))
+            inkField(text: $subLabel, placeholder: tr("例：白ブラウス"))
 
-            FormSectionHeader(title: "ブランド")
-            inkField(text: $brand, placeholder: "任意")
+            FormSectionHeader(title: tr("ブランド"))
+            inkField(text: $brand, placeholder: tr("任意"))
 
-            FormSectionHeader(title: "カラー(複数選べます)")
+            FormSectionHeader(title: tr("カラー(複数選べます)"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(palette, id: \.0) { name, hex in
@@ -137,7 +137,7 @@ struct AddItemView: View {
                                             lineWidth: colorNames.contains(name) ? 1.5 : 0.5
                                         )
                                     }
-                                Text(name)
+                                Text(tr(name))
                                     .font(.gothic(9))
                                     .foregroundStyle(colorNames.contains(name) ? Theme.ink : Theme.inkMute)
                             }
@@ -148,18 +148,18 @@ struct AddItemView: View {
             }
             .contentMargins(.horizontal, 0)
 
-            FormSectionHeader(title: "シーズン")
+            FormSectionHeader(title: tr("シーズン"))
             HStack(spacing: 8) {
                 ForEach(ItemSeason.allCases) { s in
-                    Button(s.rawValue) {
+                    Button(tr(s.rawValue)) {
                         if seasons.contains(s) { seasons.remove(s) } else { seasons.insert(s) }
                     }
                     .buttonStyle(GoldChipStyle(selected: seasons.contains(s)))
                 }
             }
 
-            FormSectionHeader(title: "メモ")
-            inkField(text: $memo, placeholder: "サイズ、購入日など")
+            FormSectionHeader(title: tr("メモ"))
+            inkField(text: $memo, placeholder: tr("サイズ、購入日など"))
         }
     }
 

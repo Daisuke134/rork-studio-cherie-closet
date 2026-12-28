@@ -43,12 +43,12 @@ enum NotificationService {
 
         // Roll up into one summary notification scheduled for tomorrow morning
         let content = UNMutableNotificationContent()
-        content.title = "断捨離のお知らせ"
+        content.title = tr("断捨離のお知らせ")
         if candidates.count == 1, let first = candidates.first {
-            let label = first.subLabel.isEmpty ? first.category.rawValue : first.subLabel
-            content.body = "「\(label)」は\(thresholdMonths)ヶ月以上着ていません。断捨離BOXに入れますか？"
+            let label = first.subLabel.isEmpty ? tr(first.category.rawValue) : first.subLabel
+            content.body = tr("「%@」は%@ヶ月以上着ていません。断捨離BOXに入れますか？", label, String(thresholdMonths))
         } else {
-            content.body = "\(candidates.count)点のアイテムが\(thresholdMonths)ヶ月以上使われていません。確認しましょう。"
+            content.body = tr("%@点のアイテムが%@ヶ月以上使われていません。確認しましょう。", String(candidates.count), String(thresholdMonths))
         }
         content.sound = .default
 

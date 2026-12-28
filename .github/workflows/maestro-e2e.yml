@@ -12,6 +12,8 @@ jobs:
   e2e:
     runs-on: macos-26
     timeout-minutes: 40
+    env:
+      FLOW: ${{ inputs.flow }}
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode 26
@@ -40,7 +42,10 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
-          xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
+          # Analytics is disabled in Release.
+          options=()
+          if [[ "$FLOW" == languages.yaml ]]; then options=(-configuration Release); fi
+          xcodebuild build "${options[@]}" -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
             -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-build.log | tail -40
           APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
           xcrun simctl install "$UDID" "$APP"
@@ -52,8 +57,21 @@ jobs:
           REC=$!
           sleep 3
           set +e
-          (cd out && maestro test --udid "$UDID" ../.maestro/${{ inputs.flow }})
-          RC=$?
+          if [[ "$FLOW" == languages.yaml ]]; then
+            RC=0
+            # Keep the same unsigned simulator store across launches.
+            for language in ja en; do
+              locale=ja_JP
+              if [[ "$language" == en ]]; then locale=en_US; fi
+              xcrun simctl launch --terminate-running-process "$UDID" app.rork.xhozd938ie79zdqd5plem \
+                -AppleLanguages "($language)" -AppleLocale "$locale" &&
+                (cd out && maestro test --udid "$UDID" -e LANGUAGE="$language" "../.maestro/$FLOW") || RC=$?
+              xcrun simctl io "$UDID" screenshot "out/$language-final.png"
+            done
+          else
+            (cd out && maestro test --udid "$UDID" "../.maestro/$FLOW")
+            RC=$?
+          fi
           mkdir -p out/maestro-tests && cp -R ~/.maestro/tests/. out/maestro-tests/ || true
           xcrun simctl io "$UDID" screenshot out/final.png
           kill -INT $REC; sleep 3

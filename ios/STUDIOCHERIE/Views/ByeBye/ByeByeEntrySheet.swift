@@ -49,7 +49,7 @@ struct ByeByeEntrySheet: View {
                                         .font(.system(size: 15))
                                         .foregroundStyle(Theme.ink)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(state.label)
+                                        Text(tr(state.label))
                                             .font(.mincho(14, weight: .bold))
                                             .foregroundStyle(Theme.ink)
                                         Text(hint(for: state))
@@ -72,7 +72,7 @@ struct ByeByeEntrySheet: View {
                             .buttonStyle(.plain)
                         }
 
-                        FormSectionHeader(title: "手放した理由（任意）")
+                        FormSectionHeader(title: tr("手放した理由（任意）"))
                         TextField("例：サイズが合わなくなった", text: $note, axis: .vertical)
                             .font(.mincho(14))
                             .foregroundStyle(Theme.ink)
@@ -110,9 +110,9 @@ struct ByeByeEntrySheet: View {
 
     private func hint(for state: ByeByeState) -> String {
         switch state {
-        case .wanting: return "まだ手放していない。考え中の品。"
-        case .done: return "手放した。写真として残しておく。"
-        case .missed: return "惜しい。次に似た品を買いそうなら、教えます。"
+        case .wanting: return tr("まだ手放していない。考え中の品。")
+        case .done: return tr("手放した。写真として残しておく。")
+        case .missed: return tr("惜しい。次に似た品を買いそうなら、教えます。")
         }
     }
 }
