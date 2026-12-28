@@ -23,6 +23,26 @@ import Testing
         #expect(DiagnosisEngine.boneResult(answers: [1, 1, 0, 1, 2, 1]) == .wave)
     }
 
+    // MARK: 似合うアイテム提案（2026-12-28 ChieさんLINE要望）
+    @Test func testItemProposalStraight() {
+        #expect(BoneType.straight.skirtItems.contains("タイト"))
+        #expect(BoneType.straight.pantsItems.contains("ストレート"))
+    }
+    @Test func testItemProposalWave() {
+        #expect(BoneType.wave.skirtItems.contains("フレアー"))
+        #expect(BoneType.wave.skirtItems.contains("ギャザー"))
+        #expect(BoneType.wave.pantsItems.contains("ハイウエスト"))
+    }
+    @Test func testItemProposalNatural() {
+        #expect(BoneType.natural.skirtItems.contains("ロング"))
+        #expect(BoneType.natural.pantsItems.contains("ワイド"))
+    }
+    @Test func testItemProposalCombinesColor() {
+        let s = BoneType.wave.itemProposal(color: .spring)
+        #expect(s.contains("フレアー"))
+        #expect(s.contains(ColorType.spring.colors))
+    }
+
     // MARK: ベースカラー診断
     @Test func testColorSpring() {
         #expect(DiagnosisEngine.colorResult(answers: [0, 0, 0, 0], bright: true) == .spring)

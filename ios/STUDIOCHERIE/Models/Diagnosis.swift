@@ -36,6 +36,34 @@ enum BoneType: String, CaseIterable, Identifiable {
         case .natural: return "ゆったり・ロング丈。重ね着や大きめシルエットでこなれ感を。"
         }
     }
+    /// 骨格タイプから提案するスカートの形（2026-12-28 ChieさんLINE要望）
+    var skirtItems: String {
+        switch self {
+        case .straight: return "タイトスカート、Iラインスカート（膝下〜ミモレ丈で縦のラインを）"
+        case .wave: return "フレアースカート、ギャザースカート（ウエスト位置は高めに）"
+        case .natural: return "ロングフレアースカート、ギャザースカート（たっぷりした丈とボリューム）"
+        }
+    }
+    /// 骨格タイプから提案するパンツの形
+    var pantsItems: String {
+        switch self {
+        case .straight: return "ストレートパンツ、センタープレスパンツ（ジャストサイズで）"
+        case .wave: return "ハイウエストパンツ、テーパードパンツ（足首が見える丈）"
+        case .natural: return "ワイドパンツ、バギーパンツ（ゆったりロング丈）"
+        }
+    }
+    /// 丈の目安
+    var lengthGuide: String {
+        switch self {
+        case .straight: return "膝下〜ミモレの長め丈で、縦のラインを強調"
+        case .wave: return "ウエストを高く見せ、下半身は軽やかな丈感に"
+        case .natural: return "ロング丈・大きめシルエットでこなれ感を"
+        }
+    }
+    /// 骨格×カラーを合わせた提案文
+    func itemProposal(color: ColorType) -> String {
+        "\(skirtItems)。パンツなら\(pantsItems)。色は\(color.colors)がおすすめで、\(color.metals)で仕上げると似合います。"
+    }
     var avoid: String {
         switch self {
         case .straight: return "装飾が多すぎるデザイン、だぼっとしたオーバーサイズ"
