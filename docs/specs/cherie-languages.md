@@ -12,6 +12,7 @@
 
 [日英の最初の試験](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52279332042) はアプリを先に開き、両言語でホーム画面を撮って失敗した。[Maestro の言語引数](https://github.com/mobile-dev-inc/Maestro/blob/cli-2.14.0/maestro-ios-driver/src/main/kotlin/util/IOSLaunchArguments.kt#L5-L20) を使い、試験の開始後にアプリを開く。日本語で作った服を消さず、英語で同じ服が見えることを確かめる。
 
+- [日英のプロフィール画面で止まった試験](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52307564950)を回帰条件とする。日英とも設定を上にスワイプして固定タブの上に再紹介の行を表示する。英語で再起動したら「Shirt JA」を確認してから再紹介を開き、「Continue」を確認する。「理想」は集計欄と区別してタブの識別子で押し、追加ボタンが表示されてから撮影する。
 - 日英とも写真の選択肢を撮影したら、ポップオーバーの外をタップする。「写真から選ぶ」または「Choose from Library」が消えてから服の名前を入力する。
 - 両言語のキーと引数、写真の権限の文、地域の注意、保存する値と表示する言葉の区別を検査する。既存の日本語データを読み、言語を変えたときも同じデータが残ることを確かめる。
 - シミュレータでは Release でも iCloud に接続せず、同じ端末内の永続ストアを使う。実行バイナリ内の文字列は権限の証明にならない。[日英両方で CloudKit 初期化時に停止した記録](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52284868888)を回帰条件とし、実機の同期経路は維持する。

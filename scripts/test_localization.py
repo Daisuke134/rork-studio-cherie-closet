@@ -42,6 +42,20 @@ class Languages(unittest.TestCase):
         self.assertIn('-e APP_LOCALE="$locale"', runner)
         self.assertNotIn("simctl launch", runner)
 
+    def test_profile_navigation_avoids_overlay_and_stat_labels(self):
+        flow = (IOS.parent / ".maestro/languages.yaml").read_text()
+        replay = flow.split('- assertVisible: "Shirt JA"', 1)[1].split("-01-welcome", 1)[0]
+        settings = flow.split("-23-season", 1)[1].split("-24-settings", 1)[0]
+        for section in (replay, settings):
+            self.assertRegex(section, r"(?s)- swipe:.*- waitForAnimationToEnd.*Replay introduction")
+        self.assertIn('text: "Replay introduction"', replay)
+        self.assertIn("'Continue'", replay)
+        tabs = (APP / "Views/RootTabView.swift").read_text()
+        self.assertIn(r'.accessibilityIdentifier("tab-\(tab)")', tabs)
+        inspiration = flow.split("-24-settings", 1)[1].split("-25-inspiration", 1)[0]
+        self.assertIn("id: tab-inspiration", inspiration)
+        self.assertIn('- assertVisible: "理想を追加|Add Inspiration"', inspiration)
+
     def test_photos_and_languages(self):
         for lang in ("ja", "en"):
             info = strings(lang, "InfoPlist")

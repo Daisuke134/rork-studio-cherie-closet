@@ -12,9 +12,16 @@ appId: app.rork.xhozd938ie79zdqd5plem
       - takeScreenshot: en-00-relaunch
       - assertVisible: "Shirt JA"
       - tapOn: "Profile"
+      - swipe:
+          start: "50%,75%"
+          end: "50%,20%"
+          duration: 550
+      - waitForAnimationToEnd
       - scrollUntilVisible:
           element: "Replay introduction"
-      - tapOn: "Replay introduction"
+      - tapOn:
+          text: "Replay introduction"
+          point: "20%,50%"
 - assertVisible: "${LANGUAGE == 'ja' ? 'つづける' : 'Continue'}"
 - waitForAnimationToEnd
 - takeScreenshot: ${LANGUAGE}-01-welcome
@@ -116,10 +123,17 @@ appId: app.rork.xhozd938ie79zdqd5plem
     element: "もう一度診断する|Retake quiz"
 - takeScreenshot: ${LANGUAGE}-23-season
 - tapOn: "閉じる|Close"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 550
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element: "オンボーディングをやり直す|Replay introduction"
 - takeScreenshot: ${LANGUAGE}-24-settings
-- tapOn: "理想|Inspiration"
+- tapOn:
+    id: tab-inspiration
+- assertVisible: "理想を追加|Add Inspiration"
 - takeScreenshot: ${LANGUAGE}-25-inspiration
 - tapOn: "理想を追加|Add Inspiration"
 - takeScreenshot: ${LANGUAGE}-26-add-inspiration

@@ -95,6 +95,7 @@ struct CustomTabBar: View {
                     .frame(maxWidth: .infinity)
                     .contentShape(.rect)
                 }
+                .accessibilityIdentifier("tab-\(tab)")
                 .buttonStyle(.plain)
             }
         }
