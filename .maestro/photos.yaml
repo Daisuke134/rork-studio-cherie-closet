@@ -30,15 +30,16 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - extendedWaitUntil:
     visible: "この状態で保存されます"
     timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "auto-tag-note"
+    timeout: 15000
 - takeScreenshot: preview
 - scrollUntilVisible:
     element: "ホワイト"
     direction: DOWN
-- tapOn: "ホワイト"
+# 写真から「ホワイト」が入るので、2色目だけ足す
 - tapOn: "ベージュ"
-- scrollUntilVisible:
-    element: "クローゼットに登録"
-    direction: DOWN
 - tapOn: "クローゼットに登録"
 - assertVisible: ".*ホワイト・ベージュ.*"
 - takeScreenshot: saved

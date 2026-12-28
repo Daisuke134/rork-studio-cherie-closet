@@ -13,9 +13,16 @@ struct AddItemView: View {
 
     @State private var imageData: Data?
     @State private var isProcessingPhoto = false
+    @State private var isAutoTagging = false
+    @State private var autoTagNote: String?
+    @State private var autoTagRequest = UUID()
     @State private var showSubscription = false
     @State private var showSaveError = false
-    @State private var category: ItemCategory = .tops
+    @State private var category: ItemCategory?
+    @State private var categoryEditCount = 0
+    @State private var colorEditCount = 0
+    @State private var categoryWasAutoFilled = false
+    @State private var colorsWereAutoFilled = false
     @State private var subLabel: String = ""
     @State private var brand: String = ""
     @State private var colorName: String = ""
@@ -47,6 +54,7 @@ struct AddItemView: View {
                 ScrollView {
                     VStack(spacing: 24) {
                         photoSection
+                        autoTagStatus
                         formSection
                         if registeredItems.isEmpty {
                             Text("下の「クローゼットに登録」を押すと、この服が保存されます。\n\niCloudで同期していない方は、機種変更やアプリの削除前に、プロフィールの「アイテムを保存する」で最新の服と写真をファイルに保存してください。")
@@ -58,18 +66,11 @@ struct AddItemView: View {
                                 .background(Theme.card, in: RoundedRectangle(cornerRadius: 8))
                                 .accessibilityIdentifier("first-save-note")
                         }
-                        Button {
-                            save()
-                        } label: {
-                            Text("クローゼットに登録")
-                        }
-                        .buttonStyle(InkButtonStyle())
-                        .disabled(isProcessingPhoto)
-                        .padding(.top, 8)
                     }
                     .padding(20)
                 }
             }
+            .safeAreaInset(edge: .bottom) { saveBar }
             .navigationTitle("新しいアイテム")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -95,6 +96,10 @@ struct AddItemView: View {
                 onCancel: { byeByeMatch = nil }
             )
         }
+        .onChange(of: imageData) { _, newValue in
+            guard let newValue else { return }
+            runAutoTag(on: newValue)
+        }
     }
 
     private var photoSection: some View {
@@ -107,7 +112,11 @@ struct AddItemView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(ItemCategory.allCases) { c in
-                        Button(tr(c.rawValue)) { category = c }
+                        Button(tr(c.rawValue)) {
+                            category = c
+                            categoryEditCount += 1
+                            categoryWasAutoFilled = false
+                        }
                             .buttonStyle(GoldChipStyle(selected: category == c))
                     }
                 }
@@ -179,17 +188,19 @@ struct AddItemView: View {
         if let i = colorNames.firstIndex(of: name) { colorNames.remove(at: i) } else { colorNames.append(name) }
         colorName = colorNames.first ?? ""
         colorHex = colorNames.first.flatMap { n in palette.first { $0.0 == n }?.1 } ?? "#1F1A17"
+        colorEditCount += 1
+        colorsWereAutoFilled = false
     }
 
     private func save() {
-        guard !isProcessingPhoto else { return }
+        guard !isProcessingPhoto, !isAutoTagging else { return }
         guard ClosetRegistrationPolicy.allowsRegistration(itemCount: registeredItems.count,
                                                          hasSubscription: subscription.hasSubscription) else {
             showSubscription = true
             return
         }
         if byeByeMatch == nil {
-            if let match = ByeByeEngine.bestMatch(candidateCategory: category,
+            if let match = ByeByeEngine.bestMatch(candidateCategory: category ?? .tops,
                                                   candidateColor: colorName,
                                                   candidateName: subLabel,
                                                   in: registeredItems) {
@@ -202,7 +213,7 @@ struct AddItemView: View {
 
     private func insertItem() {
         let item = ClosetItem(
-            category: category,
+            category: category ?? .tops,
             subLabel: subLabel,
             colorName: colorName,
             colorHex: colorHex,
@@ -223,6 +234,105 @@ struct AddItemView: View {
         let h = UINotificationFeedbackGenerator()
         h.notificationOccurred(.success)
         dismiss()
+    }
+
+    @ViewBuilder
+    private var autoTagStatus: some View {
+        if isAutoTagging {
+            HStack(spacing: 8) {
+                ProgressView()
+                    .tint(Theme.ink)
+                Text(tr("写真から、服の種類と色を調べています…"))
+                    .font(.gothic(12))
+                    .foregroundStyle(Theme.inkSoft)
+            }
+            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 8))
+            .accessibilityIdentifier("auto-tag-progress")
+        } else if let autoTagNote {
+            Text(autoTagNote)
+                .font(.gothic(12))
+                .foregroundStyle(Theme.inkSoft)
+                .multilineTextAlignment(.center)
+                .padding(.vertical, 8)
+                .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 8))
+                .accessibilityIdentifier("auto-tag-note")
+        }
+    }
+
+    private var saveBar: some View {
+        Button {
+            save()
+        } label: {
+            Text("クローゼットに登録")
+        }
+        .buttonStyle(InkButtonStyle())
+        .disabled(isProcessingPhoto || isAutoTagging)
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .padding(.bottom, 12)
+        .background(Theme.paper)
+    }
+
+    private func runAutoTag(on data: Data) {
+        let request = UUID()
+        autoTagRequest = request
+        autoTagNote = nil
+        if categoryWasAutoFilled {
+            category = nil
+            categoryWasAutoFilled = false
+        }
+        if colorsWereAutoFilled {
+            colorNames = []
+            colorName = ""
+            colorHex = "#1F1A17"
+            colorsWereAutoFilled = false
+        }
+        let was = GarmentAutoTagSelection(
+            category: category,
+            colorNames: colorNames,
+            categoryEditCount: categoryEditCount,
+            colorEditCount: colorEditCount
+        )
+        isAutoTagging = true
+        Task {
+            let tag = await Task.detached(priority: .userInitiated) {
+                GarmentAutoTagger.tag(imageData: data)
+            }.value
+            guard autoTagRequest == request else { return }
+            isAutoTagging = false
+            apply(tag, baseline: was)
+        }
+    }
+
+    private func apply(_ tag: GarmentTag?, baseline was: GarmentAutoTagSelection) {
+        let current = GarmentAutoTagSelection(
+            category: category,
+            colorNames: colorNames,
+            categoryEditCount: categoryEditCount,
+            colorEditCount: colorEditCount
+        )
+        let result = GarmentAutoTagger.apply(
+            tag,
+            to: current,
+            baseline: was,
+            availableColors: Set(palette.map(\.0))
+        )
+        if let appliedCategory = result.appliedCategory {
+            category = appliedCategory
+            categoryWasAutoFilled = true
+        }
+        if !result.appliedColorNames.isEmpty {
+            colorNames = result.appliedColorNames
+            colorName = result.appliedColorNames[0]
+            colorHex = palette.first { $0.0 == result.appliedColorNames[0] }?.1 ?? colorHex
+            colorsWereAutoFilled = true
+        }
+        autoTagNote = result.note
     }
 }
 

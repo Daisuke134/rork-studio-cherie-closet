@@ -30,18 +30,19 @@ appId: app.rork.xhozd938ie79zdqd5plem
     point: "20%,30%"
 - waitForAnimationToEnd:
     timeout: 8000
-- takeScreenshot: 12-photo-selected
 - runFlow:
     when:
       visible: "写真を登録できません"
     commands:
       - tapOn: "閉じる"
+- extendedWaitUntil:
+    visible:
+      id: "auto-tag-note"
+    timeout: 15000
+- takeScreenshot: 12-photo-selected
 - tapOn: "例：白ブラウス"
 - inputText: "白ブラウス"
 - tapOn: "ブランド"
-- scrollUntilVisible:
-    element: "クローゼットに登録"
-    direction: DOWN
 - tapOn: "クローゼットに登録"
 - assertVisible: "白ブラウス"
 - takeScreenshot: 13-item-registered
