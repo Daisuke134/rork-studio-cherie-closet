@@ -3,18 +3,29 @@ appId: app.rork.xhozd938ie79zdqd5plem
 ---
 - launchApp:
     clearState: true
-- repeat:
-    while:
-      visible: "つづける"
-    commands:
-      - tapOn: "つづける"
+    arguments:
+      AppleLanguages: "(ja)"
+      AppleLocale: "ja_JP"
+- assertVisible: "つづける"
+- waitForAnimationToEnd
+- tapOn: "つづける"
+- assertVisible: "CLOSET"
+- waitForAnimationToEnd
+- tapOn: "つづける"
+- assertVisible: "STYLING"
+- waitForAnimationToEnd
+- tapOn: "つづける"
+- assertVisible: "はじめる"
+- waitForAnimationToEnd
 - tapOn: "はじめる"
-- tapOn: "例：ちえ"
-- inputText: "テスト"
+- assertVisible: "クローゼットを開く"
+- waitForAnimationToEnd
 - tapOn: "クローゼットを開く"
-- assertVisible: "クローゼット"
 - tapOn:
-    point: "87%,81%"
+    text: "許可しない|Don.t Allow"
+    optional: true
+- assertVisible: "クローゼット"
+- tapOn: "服を追加"
 - assertVisible: "新しいアイテム"
 - tapOn: "撮影・写真を選ぶ"
 - tapOn: "写真から選ぶ"
