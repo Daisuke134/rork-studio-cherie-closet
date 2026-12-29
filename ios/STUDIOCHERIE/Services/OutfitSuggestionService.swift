@@ -26,7 +26,7 @@ enum OutfitSuggestionService {
         let active = items.filter { $0.status == .active }
         guard !active.isEmpty else { return [] }
 
-        let inspoKeywords = inspirationKeywords(inspirations)
+        let (inspoKeywords, _) = inspirationKeywords(inspirations)
 
         let dresses = active.filter { $0.category == .dress }
         let tops = active.filter { $0.category == .tops }
@@ -99,7 +99,7 @@ enum OutfitSuggestionService {
         let base = SuggestionEngine.suggest(for: items)
         guard !inspirations.isEmpty else { return base }
 
-        let keywords = inspirationKeywords(inspirations)
+        let (keywords, excluded) = inspirationKeywords(inspirations)
 
         // Promote suggestions whose category matches an inspiration vibe.
         // Then prepend tag-driven suggestions if obvious gaps exist.
@@ -116,7 +116,13 @@ enum OutfitSuggestionService {
             ))
         }
         if keywords.contains(where: { ["カジュアル", "シンプル", "デニム"].contains($0) }),
-           !items.contains(where: { $0.category == .bottoms && $0.subLabel.contains("デニム") }) {
+           !excluded.contains("デニム"),
+           !items.contains(where: { item in
+               item.category == .bottoms && [item.subLabel, item.memo].contains { text in
+                   text.contains("デニム") || text.contains("ジーンズ")
+                       || englishStyles(in: text).contains { $0.style == "デニム" && !$0.excluded }
+               }
+           }) {
             augmented.append(.init(
                 title: "上質なデニム",
                 reason: "理想のシンプルカジュアルに、ベースになるデニムが1本あると一気に近づきます。",
@@ -124,6 +130,7 @@ enum OutfitSuggestionService {
             ))
         }
         if keywords.contains(where: { ["華やか", "ワンピース", "おでかけ"].contains($0) }),
+           !excluded.contains("ワンピース"),
            !activeCategories.contains(.dress) {
             augmented.append(.init(
                 title: "華やかワンピース",
@@ -140,7 +147,7 @@ enum OutfitSuggestionService {
     private static func pickBest(
         _ pool: [ClosetItem],
         season: ItemSeason?,
-        keywords: Set<String>,
+        keywords: [String],
         against existing: [ClosetItem]
     ) -> ClosetItem? {
         guard !pool.isEmpty else { return nil }
@@ -157,14 +164,22 @@ enum OutfitSuggestionService {
     private static func scoreItem(
         _ item: ClosetItem,
         season: ItemSeason?,
-        keywords: Set<String>
+        keywords: [String]
     ) -> Double {
         var s: Double = 0
         if let season, item.seasons.contains(season) { s += 2 }
         let neutrals = ["白","黒","ベージュ","ブラウン","ネイビー","グレー","ホワイト","ブラック"]
         if neutrals.contains(where: { item.hasColor($0) }) { s += 1 }
+        let itemEnglishStyles = keywords.isEmpty
+            ? Set<String>()
+            : Set([item.subLabel, item.memo]
+                .flatMap { englishStyles(in: $0) }
+                .filter { !$0.excluded }
+                .map(\.style))
         for kw in keywords {
-            if item.subLabel.contains(kw) || item.memo.contains(kw) || item.hasColor(kw) {
+            if item.subLabel.contains(kw) || item.memo.contains(kw) || item.hasColor(kw)
+                || (kw == "デニム" && (item.subLabel.contains("ジーンズ") || item.memo.contains("ジーンズ")))
+                || itemEnglishStyles.contains(kw) {
                 s += 1.5
             }
         }
@@ -177,7 +192,7 @@ enum OutfitSuggestionService {
     private static func scoreOutfit(
         _ items: [ClosetItem],
         season: ItemSeason?,
-        keywords: Set<String>
+        keywords: [String]
     ) -> Double {
         let categories = Set(items.map(\.category))
         var coverage: Double = 0
@@ -190,29 +205,101 @@ enum OutfitSuggestionService {
         return coverage + itemScores / Double(max(1, items.count))
     }
 
-    private static func rationaleText(for items: [ClosetItem], keywords: Set<String>) -> String {
+    private static func rationaleText(for items: [ClosetItem], keywords: [String]) -> String {
         let cats = items.map { tr($0.category.rawValue) }.joined(separator: " × ")
         if !keywords.isEmpty {
-            let tags = keywords.prefix(2).joined(separator: tr("・"))
+            let tags = keywords.prefix(2).map { tr($0) }.joined(separator: tr("・"))
             return tr("理想の「%@」に近い印象。%@ の組み合わせ。", tags, cats)
         }
         return tr("%@ の落ち着いた組み合わせ。", cats)
     }
 
-    private static func inspirationKeywords(_ inspirations: [Inspiration]) -> Set<String> {
-        var set = Set<String>()
-        for i in inspirations {
-            for t in i.tagsRaw { set.insert(t) }
-            // Naive: extract simple keywords from title/note
-            let blob = i.title + " " + i.note
+    private static let englishStyleWords: [String: Set<String>] = [
+        "きれいめ": ["polished", "neat", "smart", "chic"],
+        "カジュアル": ["casual", "relaxed"],
+        "シンプル": ["simple", "minimal", "minimalist"],
+        "華やか": ["glamorous", "festive", "party"],
+        "上品": ["refined", "classy", "classic"],
+        "エレガント": ["elegant", "elegance"],
+        "オフィス": ["office", "work", "business"],
+        "おでかけ": ["outing", "date", "weekend"],
+        "デニム": ["denim", "jeans"],
+        "ワンピース": ["dress", "dresses"],
+        "モード": ["edgy", "modern"],
+        "ナチュラル": ["natural", "linen"],
+    ]
+
+    private static let englishWordToStyle: [String: String] = {
+        var map: [String: String] = [:]
+        for (style, words) in englishStyleWords {
+            for word in words {
+                map[word] = style
+            }
+        }
+        return map
+    }()
+
+    private static func englishStyles(in text: String) -> [(style: String, excluded: Bool)] {
+        // Split at Japanese text too ("青Jeans"), but leave digits attached ("office365").
+        let tokens = text.split { !$0.isASCII || (!$0.isLetter && !$0.isNumber) }
+        return tokens.indices.compactMap { index in
+            let word = tokens[index].lowercased()
+            guard let style = englishWordToStyle[word] else { return nil }
+            let next = index + 1 < tokens.count ? tokens[index + 1].lowercased() : ""
+            if (word == "dress" || word == "dresses") && ["shirt", "shirts", "pants", "shoes", "code"].contains(next) {
+                return nil
+            }
+            if word == "work" && next == "out" { return nil }
+            var prev = index - 1
+            if prev >= 0, ["a", "an", "any"].contains(tokens[prev].lowercased()) { prev -= 1 }
+            let excluded = prev >= 0 && ["no", "without", "not"].contains(tokens[prev].lowercased())
+            return (style, excluded)
+        }
+    }
+
+    private static func inspirationKeywords(_ inspirations: [Inspiration]) -> (keywords: [String], excluded: Set<String>) {
+        var ordered: [String] = []
+        var seen = Set<String>()
+        var excluded = Set<String>()
+
+        func add(_ kw: String) {
+            guard !kw.isEmpty, seen.insert(kw).inserted else { return }
+            ordered.append(kw)
+        }
+
+        func collect(_ text: String, isTag: Bool = false) {
+            var matchedCanonical = false
             for kw in [
                 "きれいめ","カジュアル","シンプル","華やか","上品","エレガント",
                 "オフィス","おでかけ","デニム","ワンピース","モード","ナチュラル"
-            ] where blob.contains(kw) {
-                set.insert(kw)
+            ] where text.contains(kw) {
+                add(kw)
+                matchedCanonical = true
+            }
+            if text.contains("ジーンズ") {
+                add("デニム")
+                matchedCanonical = true
+            }
+            let terms = englishStyles(in: text)
+            for term in terms {
+                matchedCanonical = true
+                if term.excluded {
+                    excluded.insert(term.style)
+                } else {
+                    add(term.style)
+                }
+            }
+            if isTag && !matchedCanonical {
+                add(text)
             }
         }
-        return set
+
+        for i in inspirations {
+            for t in i.tagsRaw { collect(t, isTag: true) }
+            collect(i.title)
+            collect(i.note)
+        }
+        return (ordered.filter { !excluded.contains($0) }, excluded)
     }
 
     private static func currentSeason() -> ItemSeason {
