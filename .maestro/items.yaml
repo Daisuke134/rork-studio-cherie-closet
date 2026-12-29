@@ -2,19 +2,30 @@ appId: app.rork.xhozd938ie79zdqd5plem
 ---
 - launchApp:
     clearState: true
-- repeat:
-    while:
-      visible: "つづける"
-    commands:
-      - tapOn: "つづける"
+    arguments:
+      AppleLanguages: "(ja)"
+      AppleLocale: "ja_JP"
+- assertVisible: "つづける"
+- waitForAnimationToEnd
+- tapOn: "つづける"
+- assertVisible: "CLOSET"
+- waitForAnimationToEnd
+- tapOn: "つづける"
+- assertVisible: "STYLING"
+- waitForAnimationToEnd
+- tapOn: "つづける"
+- assertVisible: "はじめる"
+- waitForAnimationToEnd
 - tapOn: "はじめる"
-- tapOn: "例：ちえ"
-- inputText: "テスト"
+- assertVisible: "クローゼットを開く"
+- waitForAnimationToEnd
 - tapOn: "クローゼットを開く"
+- tapOn:
+    text: "許可しない|Don.t Allow"
+    optional: true
 - assertVisible: "クローゼット"
 # add item with a photo
-- tapOn:
-    point: "87%,81%"
+- tapOn: "服を追加"
 - assertVisible: "新しいアイテム"
 - takeScreenshot: 10-add-item-form
 - tapOn: "撮影・写真を選ぶ"
@@ -30,18 +41,23 @@ appId: app.rork.xhozd938ie79zdqd5plem
     point: "20%,30%"
 - waitForAnimationToEnd:
     timeout: 8000
-- takeScreenshot: 12-photo-selected
 - runFlow:
     when:
       visible: "写真を登録できません"
     commands:
       - tapOn: "閉じる"
+- extendedWaitUntil:
+    visible:
+      id: "auto-tag-note"
+    timeout: 15000
+- takeScreenshot: 12-photo-selected
+- scrollUntilVisible:
+    element: "トップス"
+    direction: DOWN
+- tapOn: "トップス"
 - tapOn: "例：白ブラウス"
 - inputText: "白ブラウス"
 - tapOn: "ブランド"
-- scrollUntilVisible:
-    element: "クローゼットに登録"
-    direction: DOWN
 - tapOn: "クローゼットに登録"
 - assertVisible: "白ブラウス"
 - takeScreenshot: 13-item-registered

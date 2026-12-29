@@ -222,6 +222,13 @@
 "候補に追加" = "Add to shortlist";
 "候補に追加してみる" = "Add an item to consider";
 "入力内容はこの画面に残っています。もう一度お試しください。" = "Your details are still here. Please try again.";
+"写真から %@ を入れました。ちがう時は下のチップで直せます。" = "Filled in %@ from your photo. Tap the chips below to change.";
+"写真から %@ を入れました。種類は下のチップで選んでください。" = "Filled in %@ from your photo. Choose a category below.";
+"写真から %@ を入れました。色は下のチップで選んでください。" = "Filled in %@ from your photo. Choose a color below.";
+"写真から、服の種類と色を調べています…" = "Detecting category and color from your photo…";
+"写真から種類と色を読めませんでした。下のチップで選んでください。" = "Couldn’t detect the category or color from your photo. Choose them below.";
+"写真から種類を読めませんでした。下のチップで選んでください。" = "Couldn’t detect the category from your photo. Choose it below.";
+"写真から色を読めませんでした。下のチップで選んでください。" = "Couldn’t detect the color from your photo. Choose it below.";
 "写真から選ぶ" = "Choose from Library";
 "写真と出品文を共有する" = "Share Photo and Listing";
 "写真は消えません。あとから何度でも戻せます。" = "Your photos are safe. You can restore the item anytime.";
@@ -380,6 +387,7 @@
 "追加できるアイテムはありませんでした。" = "No new items to restore.";
 "通知でお知らせを受け取る" = "Get notifications";
 "選んだ期間を超えて使われていないアイテムを、プロフィールと通知でお知らせします。" = "After this time, we’ll flag unused items in your profile and send a notification.";
+"選んだ種類と色をそのまま残しました。" = "Kept the category and color you selected.";
 "選択中（%@）" = "Selected (%@)";
 "重く硬い素材、直線的すぎるデザイン" = "Heavy, stiff fabrics and sharp, straight lines";
 "鎖骨はどう見えますか？" = "How visible are your collarbones?";

@@ -1,16 +1,28 @@
 # 受入シナリオ1: 登録 -> 強制終了 -> 再起動 でデータが残る (単一ビルド)
 appId: app.rork.xhozd938ie79zdqd5plem
 ---
-- launchApp
-- repeat:
-    while:
-      visible: "つづける"
-    commands:
-      - tapOn: "つづける"
+- launchApp:
+    arguments:
+      AppleLanguages: "(ja)"
+      AppleLocale: "ja_JP"
+- assertVisible: "つづける"
+- waitForAnimationToEnd
+- tapOn: "つづける"
+- assertVisible: "CLOSET"
+- waitForAnimationToEnd
+- tapOn: "つづける"
+- assertVisible: "STYLING"
+- waitForAnimationToEnd
+- tapOn: "つづける"
+- assertVisible: "はじめる"
+- waitForAnimationToEnd
 - tapOn: "はじめる"
-- tapOn: "例：ちえ"
-- inputText: "テスト"
+- assertVisible: "クローゼットを開く"
+- waitForAnimationToEnd
 - tapOn: "クローゼットを開く"
+- tapOn:
+    text: "許可しない|Don.t Allow"
+    optional: true
 - assertVisible: "クローゼット"
 - tapOn: "服を追加"
 - assertVisible: "新しいアイテム"
@@ -30,23 +42,32 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - extendedWaitUntil:
     visible: "この状態で保存されます"
     timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "auto-tag-note"
+    timeout: 15000
 - takeScreenshot: preview
+- scrollUntilVisible:
+    element: "ボトムス"
+    direction: DOWN
+- tapOn: "ボトムス"
 - scrollUntilVisible:
     element: "ホワイト"
     direction: DOWN
-- tapOn: "ホワイト"
+# 写真から「ホワイト」が入るので、2色目だけ足す
 - tapOn: "ベージュ"
-- scrollUntilVisible:
-    element: "クローゼットに登録"
-    direction: DOWN
 - tapOn: "クローゼットに登録"
 - assertVisible: ".*ホワイト・ベージュ.*"
 - takeScreenshot: saved
 - stopApp
-- launchApp
+- launchApp:
+    arguments:
+      AppleLanguages: "(ja)"
+      AppleLocale: "ja_JP"
 - assertVisible: ".*ホワイト・ベージュ.*"
 - takeScreenshot: relaunched
 - tapOn: ".*ホワイト・ベージュ.*"
+- assertVisible: "ボトムス"
 - tapOn: "編集"
 - assertVisible: "この状態で保存されます"
 - takeScreenshot: edit
