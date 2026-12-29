@@ -113,6 +113,7 @@ struct AddItemView: View {
                 HStack(spacing: 8) {
                     ForEach(ItemCategory.allCases) { c in
                         Button(tr(c.rawValue)) {
+                            if category == nil { autoTagNote = nil }
                             category = c
                             categoryEditCount += 1
                             categoryWasAutoFilled = false
@@ -192,15 +193,20 @@ struct AddItemView: View {
         colorsWereAutoFilled = false
     }
 
+    private var registrationCategory: ItemCategory? {
+        guard !isProcessingPhoto, !isAutoTagging else { return nil }
+        return GarmentAutoTagger.registrationCategory(category, hasPhoto: imageData != nil)
+    }
+
     private func save() {
-        guard !isProcessingPhoto, !isAutoTagging else { return }
+        guard let category = registrationCategory else { return }
         guard ClosetRegistrationPolicy.allowsRegistration(itemCount: registeredItems.count,
                                                          hasSubscription: subscription.hasSubscription) else {
             showSubscription = true
             return
         }
         if byeByeMatch == nil {
-            if let match = ByeByeEngine.bestMatch(candidateCategory: category ?? .tops,
+            if let match = ByeByeEngine.bestMatch(candidateCategory: category,
                                                   candidateColor: colorName,
                                                   candidateName: subLabel,
                                                   in: registeredItems) {
@@ -212,8 +218,9 @@ struct AddItemView: View {
     }
 
     private func insertItem() {
+        guard let category = registrationCategory else { return }
         let item = ClosetItem(
-            category: category ?? .tops,
+            category: category,
             subLabel: subLabel,
             colorName: colorName,
             colorHex: colorHex,
@@ -271,7 +278,7 @@ struct AddItemView: View {
             Text("クローゼットに登録")
         }
         .buttonStyle(InkButtonStyle())
-        .disabled(isProcessingPhoto || isAutoTagging)
+        .disabled(registrationCategory == nil)
         .padding(.horizontal, 20)
         .padding(.top, 10)
         .padding(.bottom, 12)

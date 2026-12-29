@@ -40,6 +40,10 @@ appId: app.rork.xhozd938ie79zdqd5plem
       id: "auto-tag-note"
     timeout: 15000
 - takeScreenshot: 12-photo-selected
+- scrollUntilVisible:
+    element: "トップス"
+    direction: DOWN
+- tapOn: "トップス"
 - tapOn: "例：白ブラウス"
 - inputText: "白ブラウス"
 - tapOn: "ブランド"

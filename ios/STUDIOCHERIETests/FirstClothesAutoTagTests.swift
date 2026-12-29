@@ -60,6 +60,23 @@ import Vision
         #expect(applied.note == tr("写真から %@ を入れました。種類は下のチップで選んでください。", tr("ホワイト")))
     }
 
+    @Test func registrationUsesTopsAsDefaultOnlyWithoutAPhoto() {
+        #expect(GarmentAutoTagger.registrationCategory(nil, hasPhoto: true) == nil)
+        #expect(GarmentAutoTagger.registrationCategory(.bottoms, hasPhoto: true) == .bottoms)
+        #expect(GarmentAutoTagger.registrationCategory(.tops, hasPhoto: true) == .tops)
+        #expect(GarmentAutoTagger.registrationCategory(nil, hasPhoto: false) == .tops)
+        #expect(GarmentAutoTagger.registrationCategory(.outer, hasPhoto: false) == .outer)
+    }
+
+    @Test func categoryPickedBeforePhotoSurvivesAutoTagging() {
+        let picked = GarmentAutoTagSelection(category: .bottoms, colorNames: [], categoryEditCount: 1)
+        let tag = GarmentTag(category: .tops, colorNames: ["ホワイト"])
+        let result = GarmentAutoTagger.apply(tag, to: picked, baseline: picked)
+        #expect(result.category == .bottoms)
+        #expect(result.appliedCategory == nil)
+        #expect(result.appliedColorNames == ["ホワイト"])
+    }
+
     @Test func applyPreservesManualCategoryAndColorSelectionDuringAutoTag() {
         let baseline = GarmentAutoTagSelection(category: nil, colorNames: [], categoryEditCount: 0, colorEditCount: 0)
         let incoming = GarmentTag(category: .tops, colorNames: ["ホワイト"])

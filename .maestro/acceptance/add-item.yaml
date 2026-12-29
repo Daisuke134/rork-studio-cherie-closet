@@ -39,6 +39,10 @@ appId: app.rork.xhozd938ie79zdqd5plem
     timeout: 15000
 - assertVisible:
     id: "auto-tag-note"
+- scrollUntilVisible:
+    element: "トップス"
+    direction: DOWN
+- tapOn: "トップス"
 - tapOn: "例：白ブラウス"
 - inputText: "白ブラウス"
 - tapOn: "ブランド"

@@ -36,6 +36,10 @@ appId: app.rork.xhozd938ie79zdqd5plem
     timeout: 15000
 - takeScreenshot: preview
 - scrollUntilVisible:
+    element: "ボトムス"
+    direction: DOWN
+- tapOn: "ボトムス"
+- scrollUntilVisible:
     element: "ホワイト"
     direction: DOWN
 # 写真から「ホワイト」が入るので、2色目だけ足す
@@ -48,6 +52,7 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - assertVisible: ".*ホワイト・ベージュ.*"
 - takeScreenshot: relaunched
 - tapOn: ".*ホワイト・ベージュ.*"
+- assertVisible: "ボトムス"
 - tapOn: "編集"
 - assertVisible: "この状態で保存されます"
 - takeScreenshot: edit

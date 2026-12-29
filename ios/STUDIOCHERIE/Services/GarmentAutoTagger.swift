@@ -132,13 +132,17 @@ enum GarmentAutoTagger {
         return GarmentTag(category: category, colorNames: colors)
     }
 
+    nonisolated static func registrationCategory(_ category: ItemCategory?, hasPhoto: Bool) -> ItemCategory? {
+        hasPhoto ? category : (category ?? .tops)
+    }
+
     nonisolated static func apply(
         _ tag: GarmentTag?,
         to current: GarmentAutoTagSelection,
         baseline was: GarmentAutoTagSelection,
         availableColors: Set<String> = Set(palette.map(\.name))
     ) -> GarmentAutoTagApplication {
-        let canFillCategory = current.category == was.category
+        let canFillCategory = current.category == nil
             && current.categoryEditCount == was.categoryEditCount
         let canFillColors = current.colorNames == was.colorNames
             && current.colorEditCount == was.colorEditCount
@@ -161,7 +165,7 @@ enum GarmentAutoTagger {
             filled.append(appliedColors.map { tr($0) }.joined(separator: separator))
         }
 
-        let needsCategoryPick = canFillCategory && detectedCategory == nil
+        let needsCategoryPick = nextCategory == nil
         let needsColorPick = canFillColors && knownColors.isEmpty
 
         let note: String
