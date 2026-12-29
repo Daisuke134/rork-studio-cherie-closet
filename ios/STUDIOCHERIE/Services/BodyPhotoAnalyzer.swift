@@ -7,8 +7,10 @@
 import Foundation
 import CoreGraphics
 import CoreVideo
-import UIKit
 import Vision
+#if canImport(UIKit)
+import UIKit
+#endif
 
 nonisolated enum BodyPhotoAnalyzer {
     enum AnalysisError: Error, Equatable, Sendable {
@@ -17,10 +19,16 @@ nonisolated enum BodyPhotoAnalyzer {
         case notFullBody
     }
 
+    #if canImport(UIKit)
     static func analyze(_ data: Data) throws -> BodyPhotoEstimate {
         guard let image = UIImage(data: data) else { throw AnalysisError.invalidImage }
         let normalized = PhotoProcessor.normalizedImage(image)
         guard let cgImage = normalized.cgImage else { throw AnalysisError.invalidImage }
+        return try analyze(cgImage: cgImage)
+    }
+    #endif
+
+    static func analyze(cgImage: CGImage) throws -> BodyPhotoEstimate {
         let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
 
         let poseRequest = VNDetectHumanBodyPoseRequest()

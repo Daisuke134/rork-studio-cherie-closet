@@ -4,7 +4,11 @@
 //
 
 import Foundation
+import SwiftUI
 import Testing
+import UIKit
+import Vision
+import XCTest
 @testable import STUDIOCHERIE
 
 private final class BodyPhotoFixtureBundle {}
@@ -90,7 +94,14 @@ private final class BodyPhotoFixtureBundle {}
     }
 
     /// Public-domain NASA full-body standing fixture (Wikimedia Commons: Gordon Cooper posing in suit.jpg).
-    @Test func realFullBodyFixtureRunsOnDeviceVisionAndReturnsReasons() throws {
+    /// iOS Simulator omits cnn_human_pose.espresso.weights (Vision Code 9); the same production
+    /// BodyPhotoAnalyzer.analyze(cgImage:) is verified on Mac via scripts/verify-body-photo-vision.swift.
+    #if targetEnvironment(simulator)
+    @Test(.disabled("Vision body pose weights are absent in iOS Simulator (Code 9); run scripts/verify-body-photo-vision.swift on Mac."))
+    #else
+    @Test
+    #endif
+    func realFullBodyFixtureRunsOnDeviceVisionAndReturnsReasons() throws {
         let url = try #require(
             Bundle(for: BodyPhotoFixtureBundle.self).url(forResource: "full-body-sample", withExtension: "jpg")
         )
@@ -354,6 +365,112 @@ private final class BodyPhotoFixtureBundle {}
         #expect(flow.photoEstimate == expected)
         #expect(!flow.isAnalyzingPhoto)
         #expect(flow.photoError == nil)
+    }
+}
+
+@MainActor
+final class BodyPhotoScreenTests: XCTestCase {
+    func testDiagnosisIntroShowsConsentOffAndNoPhotoOption() async throws {
+        let image = try await renderDiagnosisScreen(flow: BodyPhotoFlowState(), scrollToBottom: false)
+        attach(image, named: "body-photo-intro")
+
+        let ocrText = try recognizeText(in: image, languages: ["ja-JP", "en-US"])
+        print("BODY_PHOTO_INTRO_OCR: \(ocrText)")
+        XCTAssertTrue(ocrText.contains("この端末だけで写真を使う"), "Missing consent label: \(ocrText)")
+        XCTAssertTrue(ocrText.contains("質問に答える"), "Missing no-photo button: \(ocrText)")
+        XCTAssertTrue(ocrText.contains("医療の判断ではありません"), "Missing non-medical note: \(ocrText)")
+        XCTAssertFalse(ocrText.contains("全身の写真を選ぶ"), "Photo picker button must stay hidden while consent is OFF: \(ocrText)")
+    }
+
+    func testDiagnosisPhotoResultShowsTypeReasonsAndNonMedicalNotice() async throws {
+        let estimate = BodyPhotoEstimator.estimate(
+            BodyPhotoSignals(shoulderToHip: 1.07, legToHeight: 0.46, waistIndent: 0.90, usedSilhouette: true)
+        )
+        let flow = BodyPhotoFlowState()
+        flow.setConsent(true)
+        flow.photoEstimate = estimate
+        flow.stage = .photoResult
+
+        let topImage = try await renderDiagnosisScreen(flow: flow, scrollToBottom: false)
+        attach(topImage, named: "body-photo-result-top")
+        let topOCR = try recognizeText(in: topImage, languages: ["ja-JP", "en-US"])
+        print("BODY_PHOTO_RESULT_TOP_OCR: \(topOCR)")
+        XCTAssertTrue(topOCR.contains("骨格タイプ"), "Missing result kicker: \(topOCR)")
+        XCTAssertTrue(topOCR.contains("ストレート"), "Missing bone type: \(topOCR)")
+        XCTAssertTrue(topOCR.contains("写真からの理由"), "Missing reason row: \(topOCR)")
+        XCTAssertTrue(topOCR.contains("肩幅"), "Missing shoulder ratio reason: \(topOCR)")
+
+        let bottomImage = try await renderDiagnosisScreen(flow: flow, scrollToBottom: true)
+        attach(bottomImage, named: "body-photo-result-bottom")
+        let bottomOCR = try recognizeText(in: bottomImage, languages: ["ja-JP", "en-US"])
+        print("BODY_PHOTO_RESULT_BOTTOM_OCR: \(bottomOCR)")
+        XCTAssertTrue(bottomOCR.contains("医療の判断ではありません"), "Missing non-medical disclaimer: \(bottomOCR)")
+        XCTAssertTrue(bottomOCR.contains("質問に答えて"), "Missing follow-up questions button: \(bottomOCR)")
+    }
+
+    private func renderDiagnosisScreen(flow: BodyPhotoFlowState, scrollToBottom: Bool) async throws -> UIImage {
+        let windows = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+        let window = try XCTUnwrap(windows.first(where: \.isKeyWindow) ?? windows.first)
+        let originalRoot = window.rootViewController
+        defer {
+            window.rootViewController = originalRoot
+            window.makeKeyAndVisible()
+        }
+        window.rootViewController = UIHostingController(
+            rootView: DiagnosisView(flow: flow)
+                .tint(Theme.ink)
+                .preferredColorScheme(.light)
+        )
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        window.layoutIfNeeded()
+
+        if scrollToBottom, let scrollView = findScrollView(in: window) {
+            let maxY = max(
+                -scrollView.adjustedContentInset.top,
+                scrollView.contentSize.height - scrollView.bounds.height + scrollView.adjustedContentInset.bottom
+            )
+            scrollView.setContentOffset(CGPoint(x: 0, y: maxY), animated: false)
+            scrollView.layoutIfNeeded()
+            try await Task.sleep(nanoseconds: 300_000_000)
+            window.layoutIfNeeded()
+        }
+        await Task.yield()
+
+        return UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            XCTAssertTrue(window.drawHierarchy(in: window.bounds, afterScreenUpdates: true))
+        }
+    }
+
+    private func findScrollView(in view: UIView) -> UIScrollView? {
+        if let scrollView = view as? UIScrollView {
+            return scrollView
+        }
+        for subview in view.subviews {
+            if let found = findScrollView(in: subview) {
+                return found
+            }
+        }
+        return nil
+    }
+
+    private func attach(_ image: UIImage, named name: String) {
+        let attachment = XCTAttachment(image: image)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func recognizeText(in image: UIImage, languages: [String]) throws -> String {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLanguages = languages
+        try VNImageRequestHandler(cgImage: try XCTUnwrap(image.cgImage)).perform([request])
+        return (request.results ?? [])
+            .compactMap { $0.topCandidates(1).first?.string }
+            .joined(separator: " | ")
     }
 }
 

@@ -14,7 +14,7 @@ import UIKit
 
 struct DiagnosisView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var flow = BodyPhotoFlowState()
+    @State private var flow: BodyPhotoFlowState
     @State private var step = 0
     @State private var boneAnswers: [Int] = []
     @State private var colorAnswers: [Int] = []
@@ -22,6 +22,10 @@ struct DiagnosisView: View {
 
     @State private var showPhotoPicker = false
     @State private var photoSelection: PhotosPickerItem?
+
+    init(flow: BodyPhotoFlowState = BodyPhotoFlowState()) {
+        _flow = State(initialValue: flow)
+    }
 
     private var boneCount: Int { DiagnosisEngine.boneQuestions.count }
     private var colorCount: Int { DiagnosisEngine.colorQuestions.count }

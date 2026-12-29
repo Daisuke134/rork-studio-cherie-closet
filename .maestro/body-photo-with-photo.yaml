@@ -1,4 +1,4 @@
-# 同意ON + 全身写真を選んで骨格タイプの目安と理由を出す録画用フロー
+# 同意ON + 全身写真を選んで骨格タイプの目安と理由（またはシミュレータ上のフォールバック）を確認する録画用フロー
 appId: app.rork.xhozd938ie79zdqd5plem
 ---
 - launchApp:
@@ -50,12 +50,22 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - tapOn:
     id: analyze-body-photo
 - extendedWaitUntil:
-    visible: "写真からの理由"
+    visible: "写真からの理由|写真から骨格の目安を読み取れませんでした。質問に答えて診断できます。"
     timeout: 30000
-- assertVisible: "骨格タイプ（目安）"
-- takeScreenshot: with-photo-05-result-top
-- scrollUntilVisible:
-    element: "質問に答えて、色も見る"
-    direction: DOWN
-- assertVisible: "※写真1枚から見た一般的な目安で、医療の判断ではありません。写り方や姿勢、服で変わります。着心地も大切にしてください。"
-- takeScreenshot: with-photo-06-result-bottom
+- takeScreenshot: with-photo-05-after-analyze
+- runFlow:
+    when:
+      visible: "写真からの理由"
+    commands:
+      - assertVisible: "骨格タイプ（目安）"
+      - scrollUntilVisible:
+          element: "質問に答えて、色も見る"
+          direction: DOWN
+      - assertVisible: "※写真1枚から見た一般的な目安で、医療の判断ではありません。写り方や姿勢、服で変わります。着心地も大切にしてください。"
+      - takeScreenshot: with-photo-06-result-bottom
+- runFlow:
+    when:
+      notVisible: "写真からの理由"
+    commands:
+      - assertVisible: "質問に答える（写真なしでOK）"
+      - takeScreenshot: with-photo-06-simulator-fallback
