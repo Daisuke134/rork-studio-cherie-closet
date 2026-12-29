@@ -431,7 +431,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_MIXPANEL_TOKEN = 96835bddc4fd0f2613e805d98c5915cd;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "クローゼットのアイテム写真を登録するために使用します。";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "クローゼットのアイテム写真の登録と、全身写真から骨格の型の目安を見るために使用します。";
 				INFOPLIST_KEY_NSCameraUsageDescription = "アイテムを撮影してクローゼットに登録するために使用します。";
 				INFOPLIST_KEY_CFBundleDisplayName = "STUDIO CHERIE";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -469,7 +469,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_MIXPANEL_TOKEN = 96835bddc4fd0f2613e805d98c5915cd;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "クローゼットのアイテム写真を登録するために使用します。";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "クローゼットのアイテム写真の登録と、全身写真から骨格の型の目安を見るために使用します。";
 				INFOPLIST_KEY_NSCameraUsageDescription = "アイテムを撮影してクローゼットに登録するために使用します。";
 				INFOPLIST_KEY_CFBundleDisplayName = "STUDIO CHERIE";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

@@ -1,0 +1,61 @@
+# 同意ON + 全身写真を選んで骨格タイプの目安と理由を出す録画用フロー
+appId: app.rork.xhozd938ie79zdqd5plem
+---
+- launchApp:
+    arguments:
+      AppleLanguages: "(ja)"
+      AppleLocale: "ja_JP"
+- assertVisible: "クローゼット"
+- tapOn: "プロフィール"
+- scrollUntilVisible:
+    element:
+      id: start-diagnosis
+- waitForAnimationToEnd
+- tapOn:
+    id: start-diagnosis
+- assertVisible: "シェリーメソッド診断"
+- assertVisible: "この端末だけで写真を使う"
+- assertNotVisible: "全身の写真を選ぶ"
+- takeScreenshot: with-photo-01-consent-off
+- tapOn:
+    id: photo-consent
+    point: "92%,50%"
+- extendedWaitUntil:
+    visible: "全身の写真を選ぶ"
+    timeout: 10000
+- takeScreenshot: with-photo-02-consent-on
+- tapOn:
+    id: pick-body-photo
+- waitForAnimationToEnd
+- tapOn:
+    text: "続ける|Continue"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "PXGGridLayout-Info"
+      index: 0
+    timeout: 30000
+- takeScreenshot: with-photo-03-picker
+- tapOn:
+    id: "PXGGridLayout-Info"
+    index: 0
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: analyze-body-photo
+    timeout: 20000
+- assertVisible:
+    id: body-photo-preview
+- takeScreenshot: with-photo-04-preview
+- tapOn:
+    id: analyze-body-photo
+- extendedWaitUntil:
+    visible: "写真からの理由"
+    timeout: 30000
+- assertVisible: "骨格タイプ（目安）"
+- takeScreenshot: with-photo-05-result-top
+- scrollUntilVisible:
+    element: "質問に答えて、色も見る"
+    direction: DOWN
+- assertVisible: "※写真1枚から見た一般的な目安で、医療の判断ではありません。写り方や姿勢、服で変わります。着心地も大切にしてください。"
+- takeScreenshot: with-photo-06-result-bottom
