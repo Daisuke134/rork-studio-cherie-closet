@@ -45,36 +45,81 @@ jobs:
             -destination "id=$UDID" \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-build.log | tail -40
+      - name: Prepare localized xctestrun files (en-US and ja-JP)
+        working-directory: ios
+        run: |
+          python3 - <<'PY'
+          import copy, pathlib, plistlib
+
+          products = pathlib.Path("build/Build/Products")
+          candidates = [
+              p for p in sorted(products.glob("*.xctestrun"))
+              if not p.name.startswith("EnglishNotes-")
+          ]
+          assert candidates, f"No .xctestrun found under {products}"
+          base_path = candidates[0]
+          with base_path.open("rb") as f:
+              base = plistlib.load(f)
+
+          def patch_target(target, lang, locale):
+              args = list(target.get("CommandLineArguments", []))
+              cleaned = []
+              skip = False
+              for a in args:
+                  if skip:
+                      skip = False
+                      continue
+                  if a in ("-AppleLanguages", "-AppleLocale"):
+                      skip = True
+                      continue
+                  cleaned.append(a)
+              cleaned.extend(["-AppleLanguages", f"({lang})", "-AppleLocale", locale])
+              target["CommandLineArguments"] = cleaned
+
+          for code, locale in (("en", "en_US"), ("ja", "ja_JP")):
+              doc = copy.deepcopy(base)
+              patched = 0
+              if "TestConfigurations" in doc:
+                  for cfg in doc["TestConfigurations"]:
+                      for target in cfg.get("TestTargets", []):
+                          if isinstance(target, dict):
+                              patch_target(target, code, locale)
+                              patched += 1
+              else:
+                  for key, val in doc.items():
+                      if isinstance(val, dict) and "TestBundlePath" in val:
+                          patch_target(val, code, locale)
+                          patched += 1
+              assert patched > 0, f"No test targets patched in {base_path}"
+              out = products / f"EnglishNotes-{code}.xctestrun"
+              with out.open("wb") as f:
+                  plistlib.dump(doc, f)
+              print(f"Wrote {out} (format={doc.get('__xctestrun_metadata__', {}).get('FormatVersion', 1)}, targets={patched})")
+          PY
       - name: Run English unit & screenshot tests
         working-directory: ios
         run: |
           set -o pipefail
           xcodebuild test-without-building \
-            -project STUDIOCHERIE.xcodeproj \
-            -scheme STUDIOCHERIE \
+            -xctestrun build/Build/Products/EnglishNotes-en.xctestrun \
             -destination "id=$UDID" \
-            -derivedDataPath build \
             -parallel-testing-enabled NO \
-            -testLanguage en -testRegion US \
             -resultBundlePath ../EnglishNotes-en.xcresult \
             -only-testing:STUDIOCHERIETests/OutfitEnglishNotesTests/testEnglishUnitSuite \
             -only-testing:STUDIOCHERIETests/OutfitEnglishNotesTests/testEnglishElegantNoteScreenShowsElegant \
             -only-testing:STUDIOCHERIETests/STUDIOCHERIETests \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-test-en.log | tail -80
+            2>&1 | tee ../out-test-en.log | tail -80
       - name: Run Japanese regression screenshot test
         working-directory: ios
         run: |
           set -o pipefail
           xcodebuild test-without-building \
-            -project STUDIOCHERIE.xcodeproj \
-            -scheme STUDIOCHERIE \
+            -xctestrun build/Build/Products/EnglishNotes-ja.xctestrun \
             -destination "id=$UDID" \
-            -derivedDataPath build \
             -parallel-testing-enabled NO \
-            -testLanguage ja -testRegion JP \
             -resultBundlePath ../EnglishNotes-ja.xcresult \
             -only-testing:STUDIOCHERIETests/OutfitEnglishNotesTests/testJapaneseOutfitScreenMatchesBefore \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-test-ja.log | tail -80
+            2>&1 | tee ../out-test-ja.log | tail -80
       - name: Export EN and JA screenshots from xcresult
         if: always()
         run: |

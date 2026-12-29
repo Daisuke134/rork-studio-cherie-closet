@@ -299,7 +299,7 @@ enum OutfitSuggestionService {
             collect(i.title)
             collect(i.note)
         }
-        return (ordered, excluded)
+        return (ordered.filter { !excluded.contains($0) }, excluded)
     }
 
     private static func currentSeason() -> ItemSeason {

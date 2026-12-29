@@ -99,6 +99,19 @@ final class OutfitEnglishNotesTests: XCTestCase {
             from: [top, chinos], inspiredBy: [Inspiration(tags: ["elegant"])], season: nil
         ).first)
         XCTAssertEqual(elegantFromNote.rationale, elegantFromTag.rationale)
+
+        // 8. Negation in note overrides positive style tag in both buy advice and outfit scoring/rationale.
+        let negatedTagInspo = Inspiration(tags: ["デニム"], note: "no jeans")
+        XCTAssertFalse(buyTitles(negatedTagInspo).contains("上質なデニム"))
+        let baselineNoInspo = try XCTUnwrap(OutfitSuggestionService.suggest(
+            from: wardrobe, inspiredBy: [], season: nil
+        ).first)
+        let negatedDenimOutfit = try XCTUnwrap(OutfitSuggestionService.suggest(
+            from: wardrobe, inspiredBy: [negatedTagInspo], season: nil
+        ).first)
+        XCTAssertEqual(negatedDenimOutfit.score, baselineNoInspo.score, accuracy: 0.001)
+        XCTAssertFalse(negatedDenimOutfit.rationale.contains("Denim"), "Got: \(negatedDenimOutfit.rationale)")
+        XCTAssertFalse(negatedDenimOutfit.rationale.contains("デニム"), "Got: \(negatedDenimOutfit.rationale)")
     }
 
     func testEnglishElegantNoteScreenShowsElegant() async throws {
