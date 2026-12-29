@@ -14,6 +14,8 @@ final class Outfit {
     var memo: String = ""
     var createdAt: Date = Date()
     var wornDates: [Date] = []
+    /// お気に入りコーデ（2026-12-25 LINE要望）。Additive + defaulted for the CloudKit store.
+    var isFavorite: Bool = false
 
     init(title: String = "", itemIDs: [UUID] = [], inspirationID: UUID? = nil, memo: String = "") {
         self.id = UUID()

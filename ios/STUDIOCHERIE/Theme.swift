@@ -94,11 +94,12 @@ struct EditorialHeader: View {
                     .tracking(4)
                     .foregroundStyle(Theme.gold)
             }
-            Text(title)
+            Text(tr(title))
                 .font(.mincho(30, weight: .bold))
                 .foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
             if let subtitle {
-                Text(subtitle)
+                Text(tr(subtitle))
                     .font(.gothic(12))
                     .foregroundStyle(Theme.inkMute)
                     .padding(.top, 2)
@@ -148,6 +149,8 @@ struct GoldChipStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.gothic(12, weight: .medium))
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
             .foregroundStyle(selected ? Theme.paperDeep : Theme.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)

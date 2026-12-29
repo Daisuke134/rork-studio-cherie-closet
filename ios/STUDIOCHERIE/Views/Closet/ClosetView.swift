@@ -78,6 +78,7 @@ struct ClosetView: View {
                             .background(Circle().fill(Theme.ink))
                             .shadow(color: .black.opacity(0.18), radius: 14, x: 0, y: 6)
                     }
+                    .accessibilityLabel("服を追加")
                     .padding(.trailing, 22)
                     .padding(.bottom, 100)
                 }
@@ -100,22 +101,22 @@ struct ClosetView: View {
         VStack(alignment: .leading, spacing: 4) {
             EditorialHeader(
                 kicker: "MY CLOSET",
-                title: "クローゼット",
-                subtitle: ownerName.isEmpty ? "持ち物を、すべて。" : "\(ownerName)さんの、すべて。"
+                title: tr("クローゼット"),
+                subtitle: ownerName.isEmpty ? tr("持ち物を、すべて。") : tr("%@さんの、すべて。", ownerName)
             )
             HStack(spacing: 14) {
-                StatBlock(value: items.filter { $0.status == .active }.count, label: "アクティブ")
+                StatBlock(value: items.filter { $0.status == .active }.count, label: tr("アクティブ"))
                 Rectangle().fill(Theme.hairline).frame(width: 0.5, height: 22)
-                StatBlock(value: items.filter { $0.status == .stored }.count, label: "保管庫")
+                StatBlock(value: items.filter { $0.status == .stored }.count, label: tr("保管庫"))
                 Rectangle().fill(Theme.hairline).frame(width: 0.5, height: 22)
-                StatBlock(value: items.filter { $0.status == .decluttered }.count, label: "断捨離")
+                StatBlock(value: items.filter { $0.status == .decluttered }.count, label: tr("断捨離"))
             }
             .padding(.top, 14)
             Text(ClosetRegistrationPolicy.everythingFree
-                 ? "登録 \(items.count)点 · いまはすべて無料です"
+                 ? tr("登録 %@点", String(items.count))
                  : (subscription.hasSubscription
-                    ? "登録 \(items.count)点 · 月額プラン利用中"
-                    : "登録 \(items.count)点 · 30点まで無料、31点目から月額プラン"))
+                    ? tr("登録 %@点 · 月額プラン利用中", String(items.count))
+                    : tr("登録 %@点 · 30点まで無料、31点目から月額プラン", String(items.count))))
                 .font(.gothic(11))
                 .foregroundStyle(Theme.inkMute)
                 .padding(.top, 8)
@@ -131,7 +132,7 @@ struct ClosetView: View {
                     }
                 } label: {
                     VStack(spacing: 6) {
-                        Text(status.rawValue)
+                        Text(tr(status.rawValue))
                             .font(.gothic(12, weight: statusFilter == status ? .semibold : .regular))
                             .foregroundStyle(statusFilter == status ? Theme.ink : Theme.inkMute)
                         Rectangle()
@@ -158,7 +159,7 @@ struct ClosetView: View {
                 .buttonStyle(GoldChipStyle(selected: selectedCategory == nil))
 
                 ForEach(ItemCategory.allCases) { cat in
-                    Button(cat.rawValue) {
+                    Button(tr(cat.rawValue)) {
                         withAnimation { selectedCategory = cat }
                     }
                     .buttonStyle(GoldChipStyle(selected: selectedCategory == cat))
@@ -187,10 +188,10 @@ struct ClosetView: View {
             Image(systemName: "tray")
                 .font(.system(size: 48, weight: .ultraLight))
                 .foregroundStyle(Theme.inkMute)
-            Text(statusFilter == .active ? "まずは1着、登録してみましょう。" : "ここには何もありません。")
+            Text(statusFilter == .active ? tr("まずは1着、登録してみましょう。") : tr("ここには何もありません。"))
                 .font(.mincho(16))
                 .foregroundStyle(Theme.inkSoft)
-            Text(statusFilter == .active ? "右下の＋ボタンから、お気に入りの一着を。" : "アイテム詳細から、ここへ移動できます。")
+            Text(statusFilter == .active ? tr("右下の＋ボタンから、お気に入りの一着を。") : tr("アイテム詳細から、ここへ移動できます。"))
                 .font(.gothic(11))
                 .foregroundStyle(Theme.inkMute)
         }
@@ -220,14 +221,14 @@ struct ClosetItemCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Theme.card
-                .frame(height: 200)
+            (item.imageData == nil ? Theme.card : Color.white)
+                .aspectRatio(3.0 / 4.0, contentMode: .fit)
                 .overlay {
-                    ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                    ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                 }
                 .overlay(alignment: .topTrailing) {
                     if item.wearCount > 0 {
-                        Text("\(item.wearCount)回")
+                        Text(tr("%@回", String(item.wearCount)))
                             .font(.serifEditorial(10, weight: .medium))
                             .foregroundStyle(Theme.ink)
                             .padding(.horizontal, 8)
@@ -240,22 +241,14 @@ struct ClosetItemCard: View {
                 .clipShape(.rect(cornerRadius: 4))
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                Text(item.subLabel.isEmpty ? tr(item.category.rawValue) : item.subLabel)
                     .font(.mincho(13, weight: .bold))
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
-                HStack(spacing: 6) {
-                    if !item.colorName.isEmpty {
-                        Circle()
-                            .fill(Color(hex: item.colorHex))
-                            .frame(width: 8, height: 8)
-                            .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 0.5))
-                    }
-                    Text([item.brand, item.colorName].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.gothic(10))
-                        .foregroundStyle(Theme.inkMute)
-                        .lineLimit(1)
-                }
+                Text([item.brand, item.colorNames.map { tr($0) }.joined(separator: tr("・"))].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 4)
             .padding(.bottom, 4)

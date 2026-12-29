@@ -15,6 +15,11 @@ struct OutfitsView: View {
     @State private var showCreate = false
     @State private var detail: Outfit?
     @State private var suggestedDetail: SuggestedOutfit?
+    @State private var favoritesOnly = false
+
+    private var visibleOutfits: [Outfit] {
+        favoritesOnly ? outfits.filter(\.isFavorite) : outfits
+    }
 
     private var autoSuggestions: [SuggestedOutfit] {
         OutfitSuggestionService.suggest(from: items, inspiredBy: inspirations, limit: 4)
@@ -27,16 +32,16 @@ struct OutfitsView: View {
                 LazyVStack(spacing: 20) {
                     EditorialHeader(
                         kicker: "STYLING",
-                        title: "コーデ",
-                        subtitle: "手持ちの服で、理想に近づける。"
+                        title: tr("コーデ"),
+                        subtitle: tr("手持ちの服で、理想に近づける。")
                     )
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
 
                     if !autoSuggestions.isEmpty {
                         SectionHeader(
-                            title: "理想に近づく提案",
-                            subtitle: "手持ちの服から、自動で組んだコーデ。"
+                            title: tr("理想に近づく提案"),
+                            subtitle: tr("手持ちの服から、自動で組んだコーデ。")
                         )
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
@@ -53,15 +58,24 @@ struct OutfitsView: View {
                     }
 
                     SectionHeader(
-                        title: "保存したコーデ",
+                        title: tr("保存したコーデ"),
                         subtitle: nil
                     )
 
-                    if outfits.isEmpty {
+                    HStack(spacing: 8) {
+                        Button("すべて") { favoritesOnly = false }
+                            .buttonStyle(GoldChipStyle(selected: !favoritesOnly))
+                        Button("お気に入り") { favoritesOnly = true }
+                            .buttonStyle(GoldChipStyle(selected: favoritesOnly))
+                        Spacer()
+                    }
+                    .padding(.horizontal, 20)
+
+                    if visibleOutfits.isEmpty {
                         emptyState.padding(.top, 20)
                     } else {
                         VStack(spacing: 16) {
-                            ForEach(outfits) { outfit in
+                            ForEach(visibleOutfits) { outfit in
                                 OutfitCard(outfit: outfit, items: items)
                                     .onTapGesture { detail = outfit }
                                     .padding(.horizontal, 16)
@@ -137,7 +151,7 @@ struct OutfitCard: View {
                     Theme.card
                         .frame(height: 130)
                         .overlay {
-                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                         }
                         .clipShape(.rect(cornerRadius: 3))
                 }
@@ -154,18 +168,34 @@ struct OutfitCard: View {
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(outfit.title.isEmpty ? "無題のコーデ" : outfit.title)
-                    .font(.mincho(15, weight: .bold))
-                    .foregroundStyle(Theme.ink)
                 HStack(spacing: 8) {
-                    Text("\(resolved.count)アイテム")
+                    Text(outfit.title.isEmpty ? tr("無題のコーデ") : outfit.title)
+                        .font(.mincho(15, weight: .bold))
+                        .foregroundStyle(Theme.ink)
+                        .lineLimit(2)
+                    Spacer()
+                    Button {
+                        outfit.isFavorite.toggle()
+                        let h = UISelectionFeedbackGenerator(); h.selectionChanged()
+                    } label: {
+                        Image(systemName: outfit.isFavorite ? "heart.fill" : "heart")
+                            .font(.system(size: 18))
+                            .foregroundStyle(outfit.isFavorite ? Theme.rose : Theme.inkMute)
+                            .frame(width: 36, height: 36)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(outfit.isFavorite ? tr("お気に入りから外す") : tr("お気に入りに保存"))
+                }
+                HStack(spacing: 8) {
+                    Text(tr("%@アイテム", String(resolved.count)))
                         .font(.gothic(10))
                     Text("·").foregroundStyle(Theme.hairline)
-                    Text(formatDate(outfit.createdAt))
+                    Text(outfit.createdAt, format: .dateTime.year().month(.defaultDigits).day())
                         .font(.gothic(10))
                     if !outfit.wornDates.isEmpty {
                         Text("·").foregroundStyle(Theme.hairline)
-                        Text("\(outfit.wornDates.count)回着用")
+                        Text(tr("%@回着用", String(outfit.wornDates.count)))
                             .font(.gothic(10))
                             .foregroundStyle(Theme.gold)
                     }
@@ -181,13 +211,6 @@ struct OutfitCard: View {
                 .strokeBorder(Theme.hairline.opacity(0.5), lineWidth: 0.5)
         }
     }
-
-    private func formatDate(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "ja_JP")
-        f.dateFormat = "yyyy/M/d"
-        return f.string(from: d)
-    }
 }
 
 struct SuggestedOutfitCard: View {
@@ -201,7 +224,7 @@ struct SuggestedOutfitCard: View {
                         Theme.card
                             .frame(width: 70, height: 96)
                             .overlay {
-                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                             }
                             .clipShape(.rect(cornerRadius: 2))
                     }
@@ -236,6 +259,7 @@ struct SuggestedOutfitDetailView: View {
     @Environment(\.dismiss) private var dismiss
     let suggestion: SuggestedOutfit
     @State private var title: String = ""
+    @State private var saveAsFavorite = true
 
     var body: some View {
         NavigationStack {
@@ -267,10 +291,10 @@ struct SuggestedOutfitDetailView: View {
                                     Theme.card
                                         .frame(height: 180)
                                         .overlay {
-                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                                         }
                                         .clipShape(.rect(cornerRadius: 3))
-                                    Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                                    Text(item.subLabel.isEmpty ? tr(item.category.rawValue) : item.subLabel)
                                         .font(.mincho(11, weight: .bold))
                                         .lineLimit(1)
                                 }
@@ -288,6 +312,13 @@ struct SuggestedOutfitDetailView: View {
                             Rectangle().fill(Theme.hairline).frame(height: 0.5)
                         }
                         .padding(.top, 6)
+
+                        Toggle(isOn: $saveAsFavorite) {
+                            Text("お気に入りとして保存")
+                                .font(.gothic(13))
+                                .foregroundStyle(Theme.ink)
+                        }
+                        .tint(Theme.rose)
 
                         Button {
                             saveOutfit()
@@ -309,11 +340,12 @@ struct SuggestedOutfitDetailView: View {
 
     private func saveOutfit() {
         let outfit = Outfit(
-            title: title.isEmpty ? "提案コーデ" : title,
+            title: title.isEmpty ? tr("提案コーデ") : title,
             itemIDs: suggestion.items.map(\.id),
             inspirationID: nil,
             memo: suggestion.rationale
         )
+        outfit.isFavorite = saveAsFavorite
         modelContext.insert(outfit)
         let h = UINotificationFeedbackGenerator(); h.notificationOccurred(.success)
         dismiss()

@@ -30,6 +30,7 @@ enum ClosetBackup {
         let subLabel: String
         let colorName: String
         let colorHex: String
+        let colorNamesRaw: [String]
         let brand: String
         let memo: String
         let seasonsRaw: [String]
@@ -43,7 +44,7 @@ enum ClosetBackup {
         let byeByeMemoryPhotoData: Data?
 
         private enum CodingKeys: String, CodingKey {
-            case id, imageData, categoryRaw, subLabel, colorName, colorHex, brand, memo
+            case id, imageData, categoryRaw, subLabel, colorName, colorHex, colorNamesRaw, brand, memo
             case seasonsRaw, statusRaw, addedAt, lastUsedAt, wearCount
             case byeByeStateRaw, byeByeAt, byeByeNote, byeByeMemoryPhotoData
         }
@@ -55,6 +56,7 @@ enum ClosetBackup {
             subLabel = item.subLabel
             colorName = item.colorName
             colorHex = item.colorHex
+            colorNamesRaw = item.colorNamesRaw
             brand = item.brand
             memo = item.memo
             seasonsRaw = item.seasonsRaw
@@ -76,6 +78,7 @@ enum ClosetBackup {
             subLabel = try c.decode(String.self, forKey: .subLabel)
             colorName = try c.decode(String.self, forKey: .colorName)
             colorHex = try c.decode(String.self, forKey: .colorHex)
+            colorNamesRaw = try c.decodeIfPresent([String].self, forKey: .colorNamesRaw) ?? []
             brand = try c.decode(String.self, forKey: .brand)
             memo = try c.decode(String.self, forKey: .memo)
             seasonsRaw = try c.decode([String].self, forKey: .seasonsRaw)
@@ -94,6 +97,7 @@ enum ClosetBackup {
                                   colorHex: colorHex, brand: brand, memo: memo, imageData: imageData)
             item.id = id
             item.categoryRaw = categoryRaw
+            item.colorNamesRaw = colorNamesRaw
             item.seasonsRaw = seasonsRaw
             item.statusRaw = statusRaw
             item.addedAt = addedAt

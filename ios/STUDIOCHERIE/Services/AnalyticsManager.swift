@@ -25,6 +25,8 @@ final class AnalyticsManager {
     // MARK: - Configuration
 
     func configure(token: String) {
+        // Store builds declare no data collection, even if a token is bundled.
+        #if DEBUG
         guard !isConfigured, !token.isEmpty else { return }
         Mixpanel.initialize(token: token, trackAutomaticEvents: false)
         let instance = Mixpanel.mainInstance()
@@ -41,6 +43,7 @@ final class AnalyticsManager {
         ])
         isConfigured = true
         logger.info("Mixpanel initialized")
+        #endif
     }
 
     /// Mixpanel distinct ID, used to link client events with RevenueCat's

@@ -13,7 +13,7 @@ struct ClosetSubscriptionView: View {
                     VStack(alignment: .leading, spacing: 24) {
                         EditorialHeader(kicker: "MY CLOSET", title: "もっと服を、\nクローゼットに。",
                                         subtitle: ClosetRegistrationPolicy.everythingFree
-                                        ? "いまはすべて無料でご利用いただけます。"
+                                        ? nil
                                         : "30点まで無料でお試しいただけます。")
                         if ClosetRegistrationPolicy.everythingFree {
                             Text("登録数の上限はありません。コーデの記録も、背景の白化も、そのままお使いください。")
@@ -26,7 +26,7 @@ struct ClosetSubscriptionView: View {
                         }
 
                         if ClosetRegistrationPolicy.everythingFree {
-                            Label("いまはすべて無料です", systemImage: "checkmark.circle.fill")
+                            EmptyView()
                         } else if subscription.hasSubscription {
                             Label("月額プランを利用中です", systemImage: "checkmark.circle.fill")
                             Link("購読を管理する", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
@@ -34,12 +34,12 @@ struct ClosetSubscriptionView: View {
                                     AnalyticsManager.shared.trackSubscriptionManagementOpened()
                                 })
                         } else if let product = subscription.product {
-                            Text("\(product.displayPrice) / 月")
+                            Text(tr("%@ / 月", product.displayPrice))
                                 .font(.mincho(28, weight: .bold))
                             Button {
                                 Task { await subscription.purchase() }
                             } label: {
-                                Text(subscription.isPurchasing ? "確認中…" : "月額\(product.displayPrice)で登録を続ける")
+                                Text(subscription.isPurchasing ? tr("確認中…") : tr("月額%@で登録を続ける", product.displayPrice))
                             }
                             .buttonStyle(InkButtonStyle())
                             .disabled(subscription.isPurchasing)
@@ -54,7 +54,7 @@ struct ClosetSubscriptionView: View {
                         }
 
                         if !ClosetRegistrationPolicy.everythingFree, let message = subscription.message {
-                            Text(message).font(.gothic(13)).foregroundStyle(Theme.inkSoft)
+                            Text(tr(message)).font(.gothic(13)).foregroundStyle(Theme.inkSoft)
                         }
                         if !ClosetRegistrationPolicy.everythingFree {
                         Button("購入を復元") { Task { await subscription.restore() } }
@@ -68,7 +68,7 @@ struct ClosetSubscriptionView: View {
                     .foregroundStyle(Theme.ink)
                 }
             }
-            .navigationTitle(ClosetRegistrationPolicy.everythingFree ? "ご利用プラン" : "月額プラン")
+            .navigationTitle(tr(ClosetRegistrationPolicy.everythingFree ? "ご利用プラン" : "月額プラン"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("閉じる") { dismiss() } }

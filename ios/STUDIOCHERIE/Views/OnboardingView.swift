@@ -13,7 +13,7 @@ struct OnboardingView: View {
         .init(
             kicker: "STUDIO CHERIE",
             title: "あなたの\n専属スタイリスト",
-            subtitle: "クローゼットの服すべてを覚え、\n毎日のコーデをそっと提案します。",
+            subtitle: "まずはお気に入りの服を1着、写真で登録。\n無料で始められます。",
             symbol: "sparkles"
         ),
         .init(
@@ -58,7 +58,7 @@ struct OnboardingView: View {
                     .padding(.bottom, 16)
 
                 Button(action: advance) {
-                    Text(buttonLabel)
+                    Text(tr(buttonLabel))
                 }
                 .buttonStyle(InkButtonStyle())
                 .padding(.horizontal, 32)
@@ -153,11 +153,11 @@ struct OnboardingPageView: View {
                         .tracking(5)
                         .foregroundStyle(Theme.gold)
                 }
-                Text(page.title)
+                Text(tr(page.title))
                     .font(.mincho(34, weight: .bold))
                     .foregroundStyle(Theme.ink)
                     .lineSpacing(8)
-                Text(page.subtitle)
+                Text(tr(page.subtitle))
                     .font(.gothic(14))
                     .foregroundStyle(Theme.inkSoft)
                     .lineSpacing(6)

@@ -2,6 +2,15 @@ import Testing
 @testable import STUDIOCHERIE
 
 struct ClosetRegistrationTests {
+    @MainActor @Test func suggestionsUseSecondaryColors() {
+        let top = ClosetItem(category: .tops, colorName: "グリーン")
+        top.colorNames = ["グリーン", "ホワイト"]
+        let first = SuggestionEngine.suggest(for: [top]).map(\.title)
+        top.colorName = "ホワイト"
+        top.colorNames = ["ホワイト", "グリーン"]
+        #expect(first == SuggestionEngine.suggest(for: [top]).map(\.title))
+    }
+
     @Test func everythingIsFreeForNow() {
         #expect(ClosetRegistrationPolicy.everythingFree)
         #expect(ClosetRegistrationPolicy.allowsRegistration(itemCount: 0, hasSubscription: false))

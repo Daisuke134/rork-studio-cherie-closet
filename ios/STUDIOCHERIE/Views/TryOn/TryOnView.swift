@@ -38,6 +38,7 @@ struct TryOnView: View {
                         if !coordinator.isAvailable { unavailableCard }
                         stage
                         bodyPhotoPicker
+                        if (settings?.tryOnConsentVersion ?? 0) > 0 { revokeConsentButton }
                         if coordinator.isAvailable { generateButton }
                         if coordinator.isGenerating { progressRow }
                         if let message = coordinator.lastError?.errorDescription {
@@ -105,7 +106,7 @@ struct TryOnView: View {
             Text("全身が写った写真を1枚。端末にだけ保存され、試着のときだけ送信されます。")
                 .font(.gothic(11)).foregroundStyle(Theme.inkMute)
             PhotoPickerButton(imageData: $bodyPhoto, removesBackground: false, isProcessing: $isPickingBody) {
-                Label(bodyPhoto == nil ? "全身写真を選ぶ" : "全身写真を変更", systemImage: "photo")
+                Label(bodyPhoto == nil ? tr("全身写真を選ぶ") : tr("全身写真を変更"), systemImage: "photo")
                     .font(.gothic(12))
                     .padding(.vertical, 10)
                     .frame(maxWidth: .infinity)
@@ -126,7 +127,7 @@ struct TryOnView: View {
                 }
             }
         } label: {
-            Text(coordinator.isGenerating ? "生成中…" : "試着画像をつくる")
+            Text(coordinator.isGenerating ? tr("生成中…") : tr("試着画像をつくる"))
         }
         .buttonStyle(InkButtonStyle())
         .disabled(coordinator.isGenerating || bodyPhoto == nil || garmentPhoto == nil)
@@ -150,6 +151,19 @@ struct TryOnView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.card)
         .clipShape(.rect(cornerRadius: 4))
+    }
+
+    private var revokeConsentButton: some View {
+        Button(role: .destructive) {
+            settings?.tryOnConsentVersion = 0
+            settings?.tryOnBodyPhoto = nil
+            bodyPhoto = nil
+            coordinator.result = nil
+        } label: {
+            Text("同意を取り消して全身写真を消す")
+                .font(.gothic(12))
+                .foregroundStyle(Theme.rose)
+        }
     }
 
     private func grantConsent() {

@@ -22,7 +22,7 @@ struct ByeByeAlarmSheet: View {
                     .foregroundStyle(Theme.rose)
             }
 
-            Text("これ、以前お別れした\n「\(match.name)」に似ていませんか？")
+            Text(tr("これ、以前お別れした\n「%@」に似ていませんか？", match.name))
                 .font(.mincho(21, weight: .bold))
                 .foregroundStyle(Theme.ink)
                 .lineSpacing(4)

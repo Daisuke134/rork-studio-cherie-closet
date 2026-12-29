@@ -7,6 +7,10 @@ mode, version, bundle = sys.argv[1:4]
 key = os.environ["ASC_PRIVATE_KEY"]
 kid, iss = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"]
 BASE = "https://api.appstoreconnect.apple.com"
+WHATS_NEW = {
+    "ja": "英語でも使えるようになりました。登録済みの服はそのまま残ります。骨格診断から似合うスカート・パンツの形も提案します。",
+    "en": "STUDIO CHERIE is now available in English. Your saved clothes stay as they are. Your skeletal diagnosis also suggests skirt and pants shapes that suit you.",
+}
 
 def tok():
     return jwt.encode({"iss": iss, "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"},
@@ -35,6 +39,43 @@ for b in builds:
 subs = call("GET", f"/v1/apps/{app_id}/reviewSubmissions", params={"limit": 5})["data"]
 for s in subs:
     print("reviewSubmission", s["id"], s["attributes"]["state"])
+
+if mode == "whatsnew":
+    ver = next((v for v in vers if v["attributes"]["versionString"] == version), None)
+    if ver is None:
+        print("version not found", version); sys.exit(3)
+    notes = WHATS_NEW
+    locs = call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]
+    for l in locs:
+        txt = notes["ja"] if l["attributes"]["locale"].startswith("ja") else notes["en"]
+        print("locale", l["attributes"]["locale"], "current whatsNew:", (l["attributes"].get("whatsNew") or "")[:60])
+        if l["attributes"].get("whatsNew") != txt:
+            call("PATCH", f"/v1/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations",
+                "id": l["id"], "attributes": {"whatsNew": txt}}})
+            print("updated whatsNew", l["attributes"]["locale"])
+    sys.exit(0)
+
+if mode == "testflight":
+    # Add newest VALID build of this version to every internal beta group.
+    good = None
+    for b in builds:
+        if b["attributes"]["processingState"] != "VALID" or b["attributes"].get("expired"):
+            continue
+        pre = call("GET", f"/v1/builds/{b['id']}/preReleaseVersion")["data"]["attributes"]["version"]
+        if pre == version:
+            good = b; break
+    if not good:
+        print("no VALID build for", version); sys.exit(3)
+    print("build", good["id"], good["attributes"]["version"])
+    groups = call("GET", f"/v1/apps/{app_id}/betaGroups", params={"limit": 50})["data"]
+    for g in groups:
+        a = g["attributes"]
+        print("betaGroup", g["id"], a.get("name"), "internal:", a.get("isInternalGroup"))
+        if a.get("isInternalGroup"):
+            r = call("POST", f"/v1/betaGroups/{g['id']}/relationships/builds",
+                     {"data": [{"type": "builds", "id": good["id"]}]})
+            print("added build to internal group", a.get("name"), "ok" if r is not None else "FAILED")
+    sys.exit(0)
 
 if mode != "submit":
     sys.exit(0)
@@ -70,8 +111,7 @@ if good["attributes"].get("usesNonExemptEncryption") is None:
 
 # make sure each locale has What's New
 locs = call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]
-notes = {"ja": "データが消えないように、バックアップと復元を追加しました。アイテムの編集画面と、着用回数の手動修正ができるようになりました。",
-         "en": "Added closet backup and restore so your items stay safe. You can now edit items and adjust wear counts by hand."}
+notes = WHATS_NEW
 for l in locs:
     if not l["attributes"].get("whatsNew"):
         txt = notes["ja"] if l["attributes"]["locale"].startswith("ja") else notes["en"]

@@ -122,7 +122,7 @@ struct SuggestView: View {
     }
 
     private func emptyAdvice(_ text: String) -> some View {
-        Text(text)
+        Text(tr(text))
             .font(.gothic(12))
             .foregroundStyle(Theme.inkMute)
             .padding(20)
@@ -149,11 +149,11 @@ struct SectionHeader: View {
                     .tracking(4)
                     .foregroundStyle(Theme.gold)
             }
-            Text(title)
+            Text(tr(title))
                 .font(.mincho(20, weight: .bold))
                 .foregroundStyle(Theme.ink)
             if let subtitle {
-                Text(subtitle)
+                Text(tr(subtitle))
                     .font(.gothic(11))
                     .foregroundStyle(Theme.inkMute)
             }
@@ -187,22 +187,22 @@ enum SuggestionEngine {
 
         let hasWhiteTop = items.contains {
             $0.category == .tops && (
-                $0.colorName.contains("ホワイト") || $0.colorName.contains("白")
+                $0.hasColor("ホワイト") || $0.hasColor("白")
             )
         }
         let hasBlackBottom = items.contains {
             $0.category == .bottoms && (
-                $0.colorName.contains("ブラック") || $0.colorName.contains("黒")
+                $0.hasColor("ブラック") || $0.hasColor("黒")
             )
         }
         let hasBeigeOuter = items.contains {
             $0.category == .outer && (
-                $0.colorName.contains("ベージュ") || $0.colorName.contains("ブラウン")
+                $0.hasColor("ベージュ") || $0.hasColor("ブラウン")
             )
         }
         let hasBlackShoes = items.contains {
             $0.category == .shoes && (
-                $0.colorName.contains("ブラック") || $0.colorName.contains("黒")
+                $0.hasColor("ブラック") || $0.hasColor("黒")
             )
         }
 
@@ -267,10 +267,10 @@ struct SuggestionCard: View {
                     .foregroundStyle(Theme.ink)
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text(suggestion.title)
+                Text(tr(suggestion.title))
                     .font(.mincho(15, weight: .bold))
                     .foregroundStyle(Theme.ink)
-                Text(suggestion.reason)
+                Text(tr(suggestion.reason))
                     .font(.gothic(11))
                     .foregroundStyle(Theme.inkSoft)
                     .lineSpacing(3)
@@ -316,9 +316,9 @@ struct MaybeBuyCard: View {
     var body: some View {
         HStack(spacing: 12) {
             Theme.card
-                .frame(width: 80, height: 100)
+                .frame(width: 81, height: 108)
                 .overlay {
-                    ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                    ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                 }
                 .clipShape(.rect(cornerRadius: 3))
 
@@ -334,11 +334,11 @@ struct MaybeBuyCard: View {
                 }
                 HStack(spacing: 6) {
                     Circle().fill(verdictColor).frame(width: 6, height: 6)
-                    Text("\(matchCount)コーデ作れそう")
+                    Text(tr("%@コーデ作れそう", String(matchCount)))
                         .font(.gothic(10, weight: .semibold))
                         .foregroundStyle(verdictColor)
                 }
-                Text(verdict)
+                Text(tr(verdict))
                     .font(.serifEditorial(11, weight: .medium))
                     .tracking(2)
                     .foregroundStyle(verdictColor)
@@ -410,45 +410,28 @@ struct AddMaybeBuyView: View {
                 PaperBackground()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
-                        PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessingPhoto) {
-                            Theme.card
-                                .frame(height: 280)
-                                .overlay {
-                                    if imageData == nil {
-                                        VStack(spacing: 8) {
-                                            Image(systemName: "camera.viewfinder")
-                                                .font(.system(size: 28, weight: .ultraLight))
-                                            Text("候補を撮影・写真を選ぶ")
-                                                .font(.gothic(12))
-                                        }
-                                        .foregroundStyle(Theme.inkMute)
-                                    } else {
-                                        ItemImage(data: imageData)
-                                    }
-                                }
-                                .clipShape(.rect(cornerRadius: 4))
-                        }
+                        GarmentPhotoField(imageData: $imageData, isProcessing: $isProcessingPhoto)
 
-                        FormSectionHeader(title: "アイテム名")
+                        FormSectionHeader(title: tr("アイテム名"))
                         textfield($name, "例：黒のロングコート")
 
-                        FormSectionHeader(title: "カテゴリー")
+                        FormSectionHeader(title: tr("カテゴリー"))
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
                                 ForEach(ItemCategory.allCases) { c in
-                                    Button(c.rawValue) { category = c }
+                                    Button(tr(c.rawValue)) { category = c }
                                         .buttonStyle(GoldChipStyle(selected: category == c))
                                 }
                             }
                         }
 
-                        FormSectionHeader(title: "カラー")
+                        FormSectionHeader(title: tr("カラー"))
                         textfield($colorName, "例：ブラック")
 
-                        FormSectionHeader(title: "価格（任意）")
+                        FormSectionHeader(title: tr("価格（任意）"))
                         textfield($price, "例：18000", keyboard: .numberPad)
 
-                        FormSectionHeader(title: "メモ")
+                        FormSectionHeader(title: tr("メモ"))
                         textfield($note, "気になっているお店、サイズなど")
 
                         Button { save() } label: { Text("候補に追加") }
@@ -483,7 +466,7 @@ struct AddMaybeBuyView: View {
 
     private func textfield(_ b: Binding<String>, _ p: String, keyboard: UIKeyboardType = .default) -> some View {
         VStack {
-            TextField(p, text: b)
+            TextField(tr(p), text: b)
                 .keyboardType(keyboard)
                 .font(.mincho(15))
                 .padding(.vertical, 8)
@@ -553,8 +536,9 @@ struct MaybeBuyDetailView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Theme.card
-                            .frame(height: 360)
-                            .overlay { ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol) }
+                            .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                            .frame(maxWidth: 345)
+                            .overlay { ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit) }
                             .clipShape(.rect(cornerRadius: 4))
 
                         Text(item.name)
@@ -583,12 +567,12 @@ struct MaybeBuyDetailView: View {
                                     Text("コーデ作れそう")
                                         .font(.gothic(11))
                                         .foregroundStyle(Theme.inkMute)
-                                    Text(verdictTitle)
+                                    Text(tr(verdictTitle))
                                         .font(.mincho(15, weight: .bold))
                                         .foregroundStyle(Theme.ink)
                                 }
                             }
-                            Text(verdictBody)
+                            Text(tr(verdictBody))
                                 .font(.mincho(13))
                                 .foregroundStyle(Theme.inkSoft)
                                 .lineSpacing(4)
@@ -610,7 +594,7 @@ struct MaybeBuyDetailView: View {
 
                         // Issue #1399 — 写真で全身に試着（まずは無料）。
                         Button { showTryOn = true } label: {
-                            Text(item.tryOnImageData == nil ? "全身写真で試着して見る" : "試着イメージを見る")
+                            Text(item.tryOnImageData == nil ? tr("全身写真で試着して見る") : tr("試着イメージを見る"))
                         }
                         .buttonStyle(InkButtonStyle(filled: false))
 

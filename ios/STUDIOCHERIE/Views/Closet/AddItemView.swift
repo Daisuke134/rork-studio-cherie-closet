@@ -20,6 +20,7 @@ struct AddItemView: View {
     @State private var brand: String = ""
     @State private var colorName: String = ""
     @State private var colorHex: String = "#1F1A17"
+    @State private var colorNames: [String] = []
     @State private var memo: String = ""
     @State private var seasons: Set<ItemSeason> = []
     @State private var byeByeMatch: ByeByeEngine.Match?
@@ -47,6 +48,16 @@ struct AddItemView: View {
                     VStack(spacing: 24) {
                         photoSection
                         formSection
+                        if registeredItems.isEmpty {
+                            Text("下の「クローゼットに登録」を押すと、この服が保存されます。\n\niCloudで同期していない方は、機種変更やアプリの削除前に、プロフィールの「アイテムを保存する」で最新の服と写真をファイルに保存してください。")
+                                .font(.gothic(13))
+                                .foregroundStyle(Theme.ink)
+                                .multilineTextAlignment(.center)
+                                .padding(12)
+                                .frame(maxWidth: .infinity)
+                                .background(Theme.card, in: RoundedRectangle(cornerRadius: 8))
+                                .accessibilityIdentifier("first-save-note")
+                        }
                         Button {
                             save()
                         } label: {
@@ -87,69 +98,34 @@ struct AddItemView: View {
     }
 
     private var photoSection: some View {
-        PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessingPhoto) {
-            Theme.card
-                .frame(height: 280)
-                .overlay {
-                    if imageData == nil {
-                        VStack(spacing: 8) {
-                            Image(systemName: "camera")
-                                .font(.system(size: 28, weight: .ultraLight))
-                            Text("撮影・写真を選ぶ")
-                                .font(.gothic(12))
-                            Text("服を1点ずつ撮影すると背景が白になります")
-                                .font(.gothic(10))
-                                .multilineTextAlignment(.center)
-                        }
-                        .foregroundStyle(Theme.inkMute)
-                        .padding(.horizontal, 16)
-                    } else {
-                        ItemImage(data: imageData, contentMode: .fit)
-                            .overlay(alignment: .bottom) {
-                                Text("この状態で保存されます")
-                                    .font(.gothic(10))
-                                    .foregroundStyle(Theme.ink)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(.regularMaterial, in: Capsule())
-                                    .padding(.bottom, 8)
-                            }
-                    }
-                }
-                .clipShape(.rect(cornerRadius: 4))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 4)
-                        .strokeBorder(Theme.hairline, lineWidth: 0.5)
-                }
-        }
+        GarmentPhotoField(imageData: $imageData, isProcessing: $isProcessingPhoto)
     }
 
     private var formSection: some View {
         VStack(alignment: .leading, spacing: 18) {
-            FormSectionHeader(title: "カテゴリー")
+            FormSectionHeader(title: tr("カテゴリー"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(ItemCategory.allCases) { c in
-                        Button(c.rawValue) { category = c }
+                        Button(tr(c.rawValue)) { category = c }
                             .buttonStyle(GoldChipStyle(selected: category == c))
                     }
                 }
             }
             .contentMargins(.horizontal, 0)
 
-            FormSectionHeader(title: "アイテム名")
-            inkField(text: $subLabel, placeholder: "例：白ブラウス")
+            FormSectionHeader(title: tr("アイテム名"))
+            inkField(text: $subLabel, placeholder: tr("例：白ブラウス"))
 
-            FormSectionHeader(title: "ブランド")
-            inkField(text: $brand, placeholder: "任意")
+            FormSectionHeader(title: tr("ブランド"))
+            inkField(text: $brand, placeholder: tr("任意"))
 
-            FormSectionHeader(title: "カラー")
+            FormSectionHeader(title: tr("カラー(複数選べます)"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(palette, id: \.0) { name, hex in
                         Button {
-                            colorName = name
-                            colorHex = hex
+                            toggleColor(name)
                         } label: {
                             VStack(spacing: 6) {
                                 Circle()
@@ -157,13 +133,13 @@ struct AddItemView: View {
                                     .frame(width: 30, height: 30)
                                     .overlay {
                                         Circle().strokeBorder(
-                                            colorName == name ? Theme.ink : Theme.hairline,
-                                            lineWidth: colorName == name ? 1.5 : 0.5
+                                            colorNames.contains(name) ? Theme.ink : Theme.hairline,
+                                            lineWidth: colorNames.contains(name) ? 1.5 : 0.5
                                         )
                                     }
-                                Text(name)
+                                Text(tr(name))
                                     .font(.gothic(9))
-                                    .foregroundStyle(colorName == name ? Theme.ink : Theme.inkMute)
+                                    .foregroundStyle(colorNames.contains(name) ? Theme.ink : Theme.inkMute)
                             }
                         }
                         .buttonStyle(.plain)
@@ -172,18 +148,18 @@ struct AddItemView: View {
             }
             .contentMargins(.horizontal, 0)
 
-            FormSectionHeader(title: "シーズン")
+            FormSectionHeader(title: tr("シーズン"))
             HStack(spacing: 8) {
                 ForEach(ItemSeason.allCases) { s in
-                    Button(s.rawValue) {
+                    Button(tr(s.rawValue)) {
                         if seasons.contains(s) { seasons.remove(s) } else { seasons.insert(s) }
                     }
                     .buttonStyle(GoldChipStyle(selected: seasons.contains(s)))
                 }
             }
 
-            FormSectionHeader(title: "メモ")
-            inkField(text: $memo, placeholder: "サイズ、購入日など")
+            FormSectionHeader(title: tr("メモ"))
+            inkField(text: $memo, placeholder: tr("サイズ、購入日など"))
         }
     }
 
@@ -195,6 +171,14 @@ struct AddItemView: View {
                 .padding(.vertical, 8)
             Rectangle().fill(Theme.hairline).frame(height: 0.5)
         }
+    }
+
+    /// Multi-select colours (#1786). The first pick stays the primary colour
+    /// (`colorName`/`colorHex`) so Bye-Bye matching and backups keep working.
+    private func toggleColor(_ name: String) {
+        if let i = colorNames.firstIndex(of: name) { colorNames.remove(at: i) } else { colorNames.append(name) }
+        colorName = colorNames.first ?? ""
+        colorHex = colorNames.first.flatMap { n in palette.first { $0.0 == n }?.1 } ?? "#1F1A17"
     }
 
     private func save() {
@@ -227,6 +211,7 @@ struct AddItemView: View {
             seasons: Array(seasons),
             imageData: imageData
         )
+        item.colorNames = colorNames
         modelContext.insert(item)
         do {
             try modelContext.save()

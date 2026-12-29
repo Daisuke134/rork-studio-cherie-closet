@@ -16,6 +16,9 @@ private enum Fixture {
     static let jpegBase64 = "data:image/jpeg;base64," + Data([1, 2, 3, 4]).base64EncodedString()
 }
 
+@Suite
+struct TryOnTests {
+
 @Test func bodyMatchesDocumentedProviderShape() throws {
     let data = try TryOnRequestBuilder.body(
         personImage: Fixture.person, garmentImage: Fixture.garment, category: .tops
@@ -77,8 +80,7 @@ private enum Fixture {
     #expect(!TryOnConfiguration.disabled.isUsable)
 }
 
-@unchecked Sendable
-private final class StubService: TryOnServicing {
+private final class StubService: TryOnServicing, @unchecked Sendable {
     var calls = 0
     var result: Result<TryOnResult, TryOnError>
     init(result: Result<TryOnResult, TryOnError>) { self.result = result }
@@ -151,4 +153,5 @@ private final class StubService: TryOnServicing {
     #expect(coordinator.result == Data([7, 7]))
     #expect(resets == 1)
     #expect(coordinator.lastError == nil)
+}
 }

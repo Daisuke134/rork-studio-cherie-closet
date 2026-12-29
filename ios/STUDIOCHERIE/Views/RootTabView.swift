@@ -86,13 +86,16 @@ struct CustomTabBar: View {
                                     .offset(x: 6, y: -2)
                             }
                         }
-                        Text(label)
+                        Text(tr(label))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
                             .font(.gothic(9, weight: selection == tab ? .semibold : .regular))
                             .foregroundStyle(selection == tab ? Theme.ink : Theme.inkMute)
                     }
                     .frame(maxWidth: .infinity)
                     .contentShape(.rect)
                 }
+                .accessibilityIdentifier("tab-\(tab)")
                 .buttonStyle(.plain)
             }
         }

@@ -11,12 +11,13 @@ on:
       - "ios/STUDIOCHERIE/Models/ClosetItem.swift"
       - "ios/STUDIOCHERIE/Services/ClosetBackup.swift"
       - "ios/STUDIOCHERIETests/ByeByeTests.swift"
+      - "ios/STUDIOCHERIETests/ClosetPersistenceTests.swift"
   workflow_dispatch:
 
 jobs:
   unit:
     # Bye-Bye box contract tests + the #1396 persistence suite that must keep passing.
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +41,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
-            -destination "id=$UDID" -derivedDataPath build \
+            -destination "id=$UDID" -derivedDataPath build -parallel-testing-enabled NO -resultBundlePath ../Acceptance.xcresult \
+            -only-testing:STUDIOCHERIETests/STUDIOCHERIETests \
             -only-testing:STUDIOCHERIETests/ByeByeTests \
             -only-testing:STUDIOCHERIETests/ClosetPersistenceTests \
             -only-testing:STUDIOCHERIETests/ClosetRegistrationTests \
@@ -49,4 +51,6 @@ jobs:
         if: always()
         with:
           name: acceptance-1400-unit
-          path: out-test.log
+          path: |
+            out-test.log
+            Acceptance.xcresult

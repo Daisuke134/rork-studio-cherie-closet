@@ -57,23 +57,23 @@ enum TryOnError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .missingBodyPhoto:
-            "全身写真を登録してください。"
+            tr("全身写真を登録してください。")
         case .missingGarment:
-            "試着する服の写真がありません。"
+            tr("試着する服の写真がありません。")
         case .unsupportedCategory:
-            "この種類のアイテムは試着に対応していません（トップス・ボトムス・ワンピースのみ）。"
+            tr("この種類のアイテムは試着に対応していません（トップス・ボトムス・ワンピースのみ）。")
         case .consentRequired:
-            "試着の前に写真の取り扱いへの同意が必要です。"
+            tr("試着の前に写真の取り扱いへの同意が必要です。")
         case .dailyLimitReached:
-            "今日の試着回数の上限に達しました。また明日お試しください。"
+            tr("今日の試着回数の上限に達しました。また明日お試しください。")
         case .invalidResponse:
-            "試着結果を取得できませんでした。"
+            tr("試着結果を取得できませんでした。")
         case .quotaExceeded:
-            "ただいま混み合っています。少し時間をおいてお試しください。"
+            tr("ただいま混み合っています。少し時間をおいてお試しください。")
         case .server:
-            "試着の生成に失敗しました。写真を変えてもう一度お試しください。"
+            tr("試着の生成に失敗しました。写真を変えてもう一度お試しください。")
         case .undecodableOutput:
-            "試着画像を読み込めませんでした。"
+            tr("試着画像を読み込めませんでした。")
         }
     }
 }

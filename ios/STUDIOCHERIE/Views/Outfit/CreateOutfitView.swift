@@ -36,14 +36,14 @@ struct CreateOutfitView: View {
                             HStack(spacing: 12) {
                                 Theme.card
                                     .frame(width: 60, height: 80)
-                                    .overlay { ItemImage(data: target.imageData) }
+                                    .overlay { ItemImage(data: target.imageData, contentMode: .fit) }
                                     .clipShape(.rect(cornerRadius: 3))
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text("理想に近づける")
                                         .font(.serifEditorial(10, weight: .medium))
                                         .tracking(3)
                                         .foregroundStyle(Theme.gold)
-                                    Text(target.title.isEmpty ? "理想のコーデ" : target.title)
+                                    Text(target.title.isEmpty ? tr("理想のコーデ") : target.title)
                                         .font(.mincho(14, weight: .bold))
                                         .foregroundStyle(Theme.ink)
                                 }
@@ -54,7 +54,7 @@ struct CreateOutfitView: View {
                             .clipShape(.rect(cornerRadius: 4))
                         }
 
-                        FormSectionHeader(title: "コーデ名")
+                        FormSectionHeader(title: tr("コーデ名"))
                         TextField("例：休日のきれいめカジュアル", text: $title)
                             .font(.mincho(15))
                             .padding(.vertical, 8)
@@ -62,14 +62,14 @@ struct CreateOutfitView: View {
 
                         // Selected preview
                         if !selectedItems.isEmpty {
-                            FormSectionHeader(title: "選択中（\(selectedItems.count)）")
+                            FormSectionHeader(title: tr("選択中（%@）", String(selectedItems.count)))
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 8) {
                                     ForEach(selectedItems) { item in
                                         Theme.card
                                             .frame(width: 80, height: 100)
                                             .overlay {
-                                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                                             }
                                             .overlay(alignment: .topTrailing) {
                                                 Image(systemName: "xmark.circle.fill")
@@ -86,14 +86,14 @@ struct CreateOutfitView: View {
                             .contentMargins(.horizontal, 0)
                         }
 
-                        FormSectionHeader(title: "クローゼットから選ぶ")
+                        FormSectionHeader(title: tr("クローゼットから選ぶ"))
 
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
                                 Button("すべて") { categoryFilter = nil }
                                     .buttonStyle(GoldChipStyle(selected: categoryFilter == nil))
                                 ForEach(ItemCategory.allCases) { c in
-                                    Button(c.rawValue) { categoryFilter = c }
+                                    Button(tr(c.rawValue)) { categoryFilter = c }
                                         .buttonStyle(GoldChipStyle(selected: categoryFilter == c))
                                 }
                             }
@@ -117,7 +117,7 @@ struct CreateOutfitView: View {
                                     Theme.card
                                         .frame(height: 110)
                                         .overlay {
-                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                                         }
                                         .overlay {
                                             if chosen {
@@ -137,7 +137,7 @@ struct CreateOutfitView: View {
                             }
                         }
 
-                        FormSectionHeader(title: "メモ")
+                        FormSectionHeader(title: tr("メモ"))
                         TextField("シーン、感想など", text: $memo, axis: .vertical)
                             .font(.mincho(14))
                             .lineLimit(3...6)
@@ -201,14 +201,14 @@ struct OutfitDetailView: View {
                             HStack(spacing: 12) {
                                 Theme.card
                                     .frame(width: 60, height: 80)
-                                    .overlay { ItemImage(data: inspo.imageData) }
+                                    .overlay { ItemImage(data: inspo.imageData, contentMode: .fit) }
                                     .clipShape(.rect(cornerRadius: 3))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("INSPIRED BY")
                                         .font(.serifEditorial(10, weight: .medium))
                                         .tracking(3)
                                         .foregroundStyle(Theme.gold)
-                                    Text(inspo.title.isEmpty ? "理想" : inspo.title)
+                                    Text(inspo.title.isEmpty ? tr("理想") : inspo.title)
                                         .font(.mincho(13, weight: .bold))
                                 }
                                 Spacer()
@@ -218,7 +218,7 @@ struct OutfitDetailView: View {
                             .clipShape(.rect(cornerRadius: 4))
                         }
 
-                        Text(outfit.title.isEmpty ? "無題のコーデ" : outfit.title)
+                        Text(outfit.title.isEmpty ? tr("無題のコーデ") : outfit.title)
                             .font(.mincho(26, weight: .bold))
 
                         LazyVGrid(columns: [
@@ -230,10 +230,10 @@ struct OutfitDetailView: View {
                                     Theme.card
                                         .frame(height: 180)
                                         .overlay {
-                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                            ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                                         }
                                         .clipShape(.rect(cornerRadius: 3))
-                                    Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                                    Text(item.subLabel.isEmpty ? tr(item.category.rawValue) : item.subLabel)
                                         .font(.mincho(11, weight: .bold))
                                         .lineLimit(1)
                                 }
@@ -259,7 +259,7 @@ struct OutfitDetailView: View {
                         .buttonStyle(InkButtonStyle())
 
                         if !outfit.wornDates.isEmpty {
-                            Text("着用回数：\(outfit.wornDates.count)")
+                            Text(tr("着用回数：%@", String(outfit.wornDates.count)))
                                 .font(.gothic(11))
                                 .foregroundStyle(Theme.gold)
                                 .frame(maxWidth: .infinity, alignment: .center)

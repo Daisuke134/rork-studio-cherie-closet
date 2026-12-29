@@ -16,6 +16,7 @@ struct EditItemView: View {
     @State private var brand: String = ""
     @State private var colorName: String = ""
     @State private var colorHex: String = "#1F1A17"
+    @State private var colorNames: [String] = []
     @State private var memo: String = ""
     @State private var seasons: Set<ItemSeason> = []
 
@@ -42,6 +43,7 @@ struct EditItemView: View {
         _brand = State(initialValue: item.brand)
         _colorName = State(initialValue: item.colorName)
         _colorHex = State(initialValue: item.colorHex)
+        _colorNames = State(initialValue: item.colorNames)
         _memo = State(initialValue: item.memo)
         _seasons = State(initialValue: Set(item.seasons))
     }
@@ -78,60 +80,34 @@ struct EditItemView: View {
     }
 
     private var photoSection: some View {
-        PhotoPickerButton(imageData: $imageData, removesBackground: true, isProcessing: $isProcessingPhoto) {
-            Color(.secondarySystemBackground)
-                .frame(height: 280)
-                .overlay {
-                    if imageData == nil {
-                        VStack(spacing: 8) {
-                            Image(systemName: "camera")
-                                .font(.system(size: 28, weight: .ultraLight))
-                            Text("撮影・写真を選ぶ")
-                                .font(.gothic(12))
-                            Text("服を1点ずつ撮影すると背景が白になります")
-                                .font(.gothic(10))
-                                .multilineTextAlignment(.center)
-                        }
-                        .foregroundStyle(Theme.inkMute)
-                        .padding(.horizontal, 16)
-                    } else {
-                        ItemImage(data: imageData, contentMode: .fit)
-                    }
-                }
-                .clipShape(.rect(cornerRadius: 4))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 4)
-                        .strokeBorder(Theme.hairline, lineWidth: 0.5)
-                }
-        }
+        GarmentPhotoField(imageData: $imageData, isProcessing: $isProcessingPhoto)
     }
 
     private var formSection: some View {
         VStack(alignment: .leading, spacing: 18) {
-            FormSectionHeader(title: "カテゴリー")
+            FormSectionHeader(title: tr("カテゴリー"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(ItemCategory.allCases) { c in
-                        Button(c.rawValue) { category = c }
+                        Button(tr(c.rawValue)) { category = c }
                             .buttonStyle(GoldChipStyle(selected: category == c))
                     }
                 }
             }
             .contentMargins(.horizontal, 0)
 
-            FormSectionHeader(title: "アイテム名")
-            inkField(text: $subLabel, placeholder: "例：白ブラウス")
+            FormSectionHeader(title: tr("アイテム名"))
+            inkField(text: $subLabel, placeholder: tr("例：白ブラウス"))
 
-            FormSectionHeader(title: "ブランド")
-            inkField(text: $brand, placeholder: "任意")
+            FormSectionHeader(title: tr("ブランド"))
+            inkField(text: $brand, placeholder: tr("任意"))
 
-            FormSectionHeader(title: "カラー")
+            FormSectionHeader(title: tr("カラー(複数選べます)"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(palette, id: \.0) { name, hex in
                         Button {
-                            colorName = name
-                            colorHex = hex
+                            toggleColor(name)
                         } label: {
                             VStack(spacing: 6) {
                                 Circle()
@@ -139,13 +115,13 @@ struct EditItemView: View {
                                     .frame(width: 30, height: 30)
                                     .overlay {
                                         Circle().strokeBorder(
-                                            colorName == name ? Theme.ink : Theme.hairline,
-                                            lineWidth: colorName == name ? 1.5 : 0.5
+                                            colorNames.contains(name) ? Theme.ink : Theme.hairline,
+                                            lineWidth: colorNames.contains(name) ? 1.5 : 0.5
                                         )
                                     }
-                                Text(name)
+                                Text(tr(name))
                                     .font(.gothic(9))
-                                    .foregroundStyle(colorName == name ? Theme.ink : Theme.inkMute)
+                                    .foregroundStyle(colorNames.contains(name) ? Theme.ink : Theme.inkMute)
                             }
                         }
                         .buttonStyle(.plain)
@@ -154,18 +130,18 @@ struct EditItemView: View {
             }
             .contentMargins(.horizontal, 0)
 
-            FormSectionHeader(title: "シーズン")
+            FormSectionHeader(title: tr("シーズン"))
             HStack(spacing: 8) {
                 ForEach(ItemSeason.allCases) { s in
-                    Button(s.rawValue) {
+                    Button(tr(s.rawValue)) {
                         if seasons.contains(s) { seasons.remove(s) } else { seasons.insert(s) }
                     }
                     .buttonStyle(GoldChipStyle(selected: seasons.contains(s)))
                 }
             }
 
-            FormSectionHeader(title: "メモ")
-            inkField(text: $memo, placeholder: "サイズ、購入日など")
+            FormSectionHeader(title: tr("メモ"))
+            inkField(text: $memo, placeholder: tr("サイズ、購入日など"))
         }
     }
 
@@ -179,6 +155,14 @@ struct EditItemView: View {
         }
     }
 
+    /// Multi-select colours (#1786). The first pick stays the primary colour
+    /// (`colorName`/`colorHex`) so Bye-Bye matching and backups keep working.
+    private func toggleColor(_ name: String) {
+        if let i = colorNames.firstIndex(of: name) { colorNames.remove(at: i) } else { colorNames.append(name) }
+        colorName = colorNames.first ?? ""
+        colorHex = colorNames.first.flatMap { n in palette.first { $0.0 == n }?.1 } ?? "#1F1A17"
+    }
+
     private func save() {
         guard !isProcessingPhoto else { return }
         item.category = category
@@ -186,6 +170,7 @@ struct EditItemView: View {
         item.brand = brand
         item.colorName = colorName
         item.colorHex = colorHex
+        item.colorNames = colorNames
         item.memo = memo
         item.seasons = Array(seasons)
         item.imageData = imageData

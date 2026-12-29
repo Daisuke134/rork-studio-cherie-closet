@@ -14,14 +14,17 @@ struct ClosetBackupControls: View {
         VStack(alignment: .leading, spacing: 12) {
             Button("アイテムを保存する", action: export)
             Button("保存したアイテムを戻す") { importing = true }
-            Text("アイテムと写真が入ったファイルです。大切に保管してください。")
+            Text("保存した時点の服と写真がファイルに入ります。服を追加したら、機種変更やアプリを削除する前にもう一度保存してください。新しい端末では「保存したアイテムを戻す」でそのファイルを選びます。")
                 .font(.footnote)
                 .foregroundStyle(Theme.inkMute)
         }
         .fileExporter(isPresented: $exporting, document: document,
                       contentType: .json, defaultFilename: "Studio-Cherie-Closet") { result in
             document = nil
-            if case .failure = result { show("アイテムを保存できませんでした。") }
+            switch result {
+            case .success: show(tr("服と写真をファイルに保存しました。"))
+            case .failure: show(tr("アイテムを保存できませんでした。"))
+            }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json], allowsMultipleSelection: false) { result in
             do {
@@ -29,9 +32,9 @@ struct ClosetBackupControls: View {
                 let accessing = url.startAccessingSecurityScopedResource()
                 defer { if accessing { url.stopAccessingSecurityScopedResource() } }
                 let count = try ClosetBackup.restore(Data(contentsOf: url), into: modelContext)
-                show(count == 0 ? "追加できるアイテムはありませんでした。" : "\(count)点のアイテムを戻しました。")
+                show(count == 0 ? tr("追加できるアイテムはありませんでした。") : tr("%@点のアイテムを戻しました。", String(count)))
             } catch {
-                show("アイテムを戻せませんでした。保存したファイルを確認してください。")
+                show(tr("アイテムを戻せませんでした。保存したファイルを確認してください。"))
             }
         }
         .alert("アイテムの保存", isPresented: $showingResult) {
@@ -46,7 +49,7 @@ struct ClosetBackupControls: View {
             document = BackupDocument(data: try ClosetBackup.export(from: modelContext))
             exporting = true
         } catch {
-            show("保存するファイルを作成できませんでした。")
+            show(tr("保存するファイルを作成できませんでした。"))
         }
     }
 

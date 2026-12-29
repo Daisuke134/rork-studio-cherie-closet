@@ -11,6 +11,7 @@ struct ItemDetailView: View {
     @Bindable var item: ClosetItem
     @State private var showEdit = false
     @State private var showByeByeEntry = false
+    @State private var showMercari = false
 
     var body: some View {
         NavigationStack {
@@ -18,51 +19,47 @@ struct ItemDetailView: View {
                 PaperBackground()
                 ScrollView {
                     VStack(spacing: 20) {
-                        Theme.card
-                            .frame(height: 380)
+                        (item.imageData == nil ? Theme.card : Color.white)
+                            .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                            .frame(maxWidth: 345)
                             .overlay {
-                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol)
+                                ItemImage(data: item.imageData, fallbackSymbol: item.category.symbol, contentMode: .fit)
                             }
                             .clipShape(.rect(cornerRadius: 4))
 
                         VStack(alignment: .leading, spacing: 12) {
                             HStack(spacing: 6) {
                                 Rectangle().fill(Theme.gold).frame(width: 14, height: 1)
-                                Text(item.category.rawValue.uppercased())
+                                Text(tr(item.category.rawValue).uppercased())
                                     .font(.serifEditorial(10, weight: .medium))
                                     .tracking(4)
                                     .foregroundStyle(Theme.gold)
                             }
-                            Text(item.subLabel.isEmpty ? item.category.rawValue : item.subLabel)
+                            Text(item.subLabel.isEmpty ? tr(item.category.rawValue) : item.subLabel)
                                 .font(.mincho(26, weight: .bold))
                                 .foregroundStyle(Theme.ink)
 
-                            if !item.brand.isEmpty || !item.colorName.isEmpty {
-                                HStack(spacing: 10) {
-                                    if !item.colorName.isEmpty {
+                            if !item.colorNames.isEmpty {
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), alignment: .leading)], alignment: .leading) {
+                                    ForEach(item.colorNames, id: \.self) { name in
                                         HStack(spacing: 6) {
                                             Circle()
-                                                .fill(Color(hex: item.colorHex))
+                                                .fill(Color(hex: ClosetItem.paletteHex[name] ?? item.colorHex))
                                                 .frame(width: 12, height: 12)
                                                 .overlay(Circle().strokeBorder(Theme.hairline, lineWidth: 0.5))
-                                            Text(item.colorName)
-                                                .font(.gothic(12))
-                                                .foregroundStyle(Theme.inkSoft)
+                                            Text(tr(name)).font(.footnote).foregroundStyle(Theme.inkSoft)
                                         }
                                     }
-                                    if !item.brand.isEmpty {
-                                        Text("·").foregroundStyle(Theme.hairline)
-                                        Text(item.brand)
-                                            .font(.gothic(12))
-                                            .foregroundStyle(Theme.inkSoft)
-                                    }
                                 }
+                            }
+                            if !item.brand.isEmpty {
+                                Text(item.brand).font(.footnote).foregroundStyle(Theme.inkSoft)
                             }
 
                             if !item.seasons.isEmpty {
                                 HStack(spacing: 6) {
                                     ForEach(item.seasons) { s in
-                                        Text(s.rawValue)
+                                        Text(tr(s.rawValue))
                                             .font(.gothic(10))
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 4)
@@ -88,15 +85,15 @@ struct ItemDetailView: View {
                             wearCard
                             statCard(
                                 value: item.lastUsedAt.map(formatDate) ?? "—",
-                                label: "前回着用",
+                                label: tr("前回着用"),
                                 small: true
                             )
                         }
 
                         // Storage actions
                         VStack(spacing: 10) {
-                            statusButton(.active, label: "アクティブに戻す")
-                            statusButton(.stored, label: "保管庫に入れる", subtitle: "コーデの選択肢から外しますが、データは残ります")
+                            statusButton(.active, label: tr("アクティブに戻す"))
+                            statusButton(.stored, label: tr("保管庫に入れる"), subtitle: tr("コーデの選択肢から外しますが、データは残ります"))
                         }
                         .padding(.top, 6)
 
@@ -131,6 +128,33 @@ struct ItemDetailView: View {
                             }
                             .buttonStyle(.plain)
                         }
+
+                        Button {
+                            showMercari = true
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("メルカリに出す")
+                                        .font(.mincho(14, weight: .bold))
+                                        .foregroundStyle(Theme.ink)
+                                    Text("出品文と価格の目安を自動で作ります")
+                                        .font(.gothic(10))
+                                        .foregroundStyle(Theme.inkMute)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(Theme.inkMute)
+                            }
+                            .padding(14)
+                            .background(Theme.card)
+                            .clipShape(.rect(cornerRadius: 4))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 4)
+                                    .strokeBorder(Theme.gold.opacity(0.6), lineWidth: 0.5)
+                            }
+                        }
+                        .buttonStyle(.plain)
 
                         Button(role: .destructive) {
                             modelContext.delete(item)
@@ -177,6 +201,9 @@ struct ItemDetailView: View {
             .sheet(isPresented: $showByeByeEntry) {
                 ByeByeEntrySheet(item: item)
             }
+            .sheet(isPresented: $showMercari) {
+                MercariListingView(item: item)
+            }
         }
     }
 
@@ -187,13 +214,13 @@ struct ItemDetailView: View {
                 Image(systemName: item.byeByeState.symbol)
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.gold)
-                Text("バイバイボックス: \(item.byeByeState.label)")
+                Text(tr("バイバイボックス: %@", tr(item.byeByeState.label)))
                     .font(.mincho(13, weight: .bold))
                     .foregroundStyle(Theme.ink)
                 Spacer()
             }
             if let at = item.byeByeAt {
-                Text("お別れした日: \(formatDate(at))")
+                Text(tr("お別れした日: %@", formatDate(at)))
                     .font(.gothic(10))
                     .foregroundStyle(Theme.inkMute)
             }
@@ -331,9 +358,6 @@ struct ItemDetailView: View {
     }
 
     private func formatDate(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "ja_JP")
-        f.dateFormat = "yyyy/M/d"
-        return f.string(from: d)
+        d.formatted(date: .numeric, time: .omitted)
     }
 }
