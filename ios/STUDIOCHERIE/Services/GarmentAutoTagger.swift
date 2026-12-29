@@ -144,8 +144,9 @@ enum GarmentAutoTagger {
     ) -> GarmentAutoTagApplication {
         let canFillCategory = current.category == nil
             && current.categoryEditCount == was.categoryEditCount
-        let canFillColors = current.colorNames == was.colorNames
-            && current.colorEditCount == was.colorEditCount
+        // A manual edit also includes clearing every selected color before choosing a photo.
+        let canFillColors = current.colorEditCount == 0
+            && current.colorNames == was.colorNames
 
         let detectedCategory = tag?.category
         let knownColors = (tag?.colorNames ?? []).filter { availableColors.contains($0) }

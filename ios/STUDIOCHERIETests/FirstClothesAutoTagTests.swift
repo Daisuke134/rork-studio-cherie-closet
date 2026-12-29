@@ -77,6 +77,18 @@ import Vision
         #expect(result.appliedColorNames == ["ホワイト"])
     }
 
+    @Test func colorsPickedOrClearedBeforePhotoSurviveAutoTagging() {
+        let tag = GarmentTag(category: .outer, colorNames: ["ホワイト"])
+        let picked = GarmentAutoTagSelection(category: nil, colorNames: ["ブラック"], colorEditCount: 1)
+        let cleared = GarmentAutoTagSelection(category: nil, colorNames: [], colorEditCount: 2)
+        for selection in [picked, cleared] {
+            let result = GarmentAutoTagger.apply(tag, to: selection, baseline: selection)
+            #expect(result.colorNames == selection.colorNames)
+            #expect(result.appliedColorNames.isEmpty)
+            #expect(result.appliedCategory == .outer)
+        }
+    }
+
     @Test func applyPreservesManualCategoryAndColorSelectionDuringAutoTag() {
         let baseline = GarmentAutoTagSelection(category: nil, colorNames: [], categoryEditCount: 0, colorEditCount: 0)
         let incoming = GarmentTag(category: .tops, colorNames: ["ホワイト"])
