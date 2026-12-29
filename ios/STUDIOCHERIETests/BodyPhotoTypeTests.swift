@@ -375,11 +375,12 @@ final class BodyPhotoScreenTests: XCTestCase {
         attach(image, named: "body-photo-intro")
 
         let ocrText = try recognizeText(in: image, languages: ["ja-JP", "en-US"])
+        let compactIntro = compactOCR(ocrText)
         print("BODY_PHOTO_INTRO_OCR: \(ocrText)")
-        XCTAssertTrue(ocrText.contains("この端末だけで写真を使う"), "Missing consent label: \(ocrText)")
-        XCTAssertTrue(ocrText.contains("質問に答える"), "Missing no-photo button: \(ocrText)")
-        XCTAssertTrue(ocrText.contains("医療の判断ではありません"), "Missing non-medical note: \(ocrText)")
-        XCTAssertFalse(ocrText.contains("全身の写真を選ぶ"), "Photo picker button must stay hidden while consent is OFF: \(ocrText)")
+        XCTAssertTrue(compactIntro.contains("この端末だけで写真を使う"), "Missing consent label: \(ocrText)")
+        XCTAssertTrue(compactIntro.contains("質問に答える"), "Missing no-photo button: \(ocrText)")
+        XCTAssertTrue(compactIntro.contains("医療の判断ではありません"), "Missing non-medical note: \(ocrText)")
+        XCTAssertFalse(compactIntro.contains("全身の写真を選ぶ"), "Photo picker button must stay hidden while consent is OFF: \(ocrText)")
     }
 
     func testDiagnosisPhotoResultShowsTypeReasonsAndNonMedicalNotice() async throws {
@@ -394,18 +395,20 @@ final class BodyPhotoScreenTests: XCTestCase {
         let topImage = try await renderDiagnosisScreen(flow: flow, scrollToBottom: false)
         attach(topImage, named: "body-photo-result-top")
         let topOCR = try recognizeText(in: topImage, languages: ["ja-JP", "en-US"])
+        let compactTop = compactOCR(topOCR)
         print("BODY_PHOTO_RESULT_TOP_OCR: \(topOCR)")
-        XCTAssertTrue(topOCR.contains("骨格タイプ"), "Missing result kicker: \(topOCR)")
-        XCTAssertTrue(topOCR.contains("ストレート"), "Missing bone type: \(topOCR)")
-        XCTAssertTrue(topOCR.contains("写真からの理由"), "Missing reason row: \(topOCR)")
-        XCTAssertTrue(topOCR.contains("肩幅"), "Missing shoulder ratio reason: \(topOCR)")
+        XCTAssertTrue(compactTop.contains("骨格タイプ"), "Missing result kicker: \(topOCR)")
+        XCTAssertTrue(compactTop.contains("ストレート"), "Missing bone type: \(topOCR)")
+        XCTAssertTrue(compactTop.contains("写真からの理由"), "Missing reason row: \(topOCR)")
+        XCTAssertTrue(compactTop.contains("肩幅"), "Missing shoulder ratio reason: \(topOCR)")
 
         let bottomImage = try await renderDiagnosisScreen(flow: flow, scrollToBottom: true)
         attach(bottomImage, named: "body-photo-result-bottom")
         let bottomOCR = try recognizeText(in: bottomImage, languages: ["ja-JP", "en-US"])
+        let compactBottom = compactOCR(bottomOCR)
         print("BODY_PHOTO_RESULT_BOTTOM_OCR: \(bottomOCR)")
-        XCTAssertTrue(bottomOCR.contains("医療の判断ではありません"), "Missing non-medical disclaimer: \(bottomOCR)")
-        XCTAssertTrue(bottomOCR.contains("質問に答えて"), "Missing follow-up questions button: \(bottomOCR)")
+        XCTAssertTrue(compactBottom.contains("医療の判断ではありません"), "Missing non-medical disclaimer: \(bottomOCR)")
+        XCTAssertTrue(compactBottom.contains("質問に答えて"), "Missing follow-up questions button: \(bottomOCR)")
     }
 
     private func renderDiagnosisScreen(flow: BodyPhotoFlowState, scrollToBottom: Bool) async throws -> UIImage {
@@ -471,6 +474,13 @@ final class BodyPhotoScreenTests: XCTestCase {
         return (request.results ?? [])
             .compactMap { $0.topCandidates(1).first?.string }
             .joined(separator: " | ")
+    }
+
+    private func compactOCR(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: " | ", with: "")
+            .replacingOccurrences(of: " ", with: "")
+            .replacingOccurrences(of: "\u{3000}", with: "")
     }
 }
 

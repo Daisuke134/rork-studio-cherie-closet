@@ -23,7 +23,11 @@ struct DiagnosisView: View {
     @State private var showPhotoPicker = false
     @State private var photoSelection: PhotosPickerItem?
 
-    init(flow: BodyPhotoFlowState = BodyPhotoFlowState()) {
+    init() {
+        _flow = State(initialValue: BodyPhotoFlowState())
+    }
+
+    init(flow: BodyPhotoFlowState) {
         _flow = State(initialValue: flow)
     }
 

@@ -10,6 +10,8 @@ import CoreVideo
 import Vision
 #if canImport(UIKit)
 import UIKit
+#elseif canImport(CoreImage)
+import CoreImage
 #endif
 
 nonisolated enum BodyPhotoAnalyzer {
@@ -19,14 +21,24 @@ nonisolated enum BodyPhotoAnalyzer {
         case notFullBody
     }
 
-    #if canImport(UIKit)
     static func analyze(_ data: Data) throws -> BodyPhotoEstimate {
+        #if canImport(UIKit)
         guard let image = UIImage(data: data) else { throw AnalysisError.invalidImage }
         let normalized = PhotoProcessor.normalizedImage(image)
         guard let cgImage = normalized.cgImage else { throw AnalysisError.invalidImage }
+        #elseif canImport(CoreImage)
+        guard let ciImage = CIImage(data: data, options: [.applyOrientationProperty: true]) else {
+            throw AnalysisError.invalidImage
+        }
+        let context = CIContext()
+        guard let cgImage = context.createCGImage(ciImage, from: ciImage.extent) else {
+            throw AnalysisError.invalidImage
+        }
+        #else
+        throw AnalysisError.invalidImage
+        #endif
         return try analyze(cgImage: cgImage)
     }
-    #endif
 
     static func analyze(cgImage: CGImage) throws -> BodyPhotoEstimate {
         let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])

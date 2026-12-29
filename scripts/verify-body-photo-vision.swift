@@ -1,6 +1,5 @@
 import Foundation
 import CoreGraphics
-import CoreImage
 import Darwin
 
 // Compile with the app's Localization.swift, Diagnosis.swift, and BodyPhotoAnalyzer.swift
@@ -13,21 +12,21 @@ struct VerifyBodyPhotoVision {
             exit(2)
         }
         let inputURL = URL(fileURLWithPath: CommandLine.arguments[1])
-        guard let ciImage = CIImage(contentsOf: inputURL, options: [.applyOrientationProperty: true]) else {
-            fputs("FAIL: could not decode image at \(inputURL.path)\n", stderr)
-            exit(1)
-        }
-        let context = CIContext()
-        guard let cgImage = context.createCGImage(ciImage, from: ciImage.extent) else {
-            fputs("FAIL: could not render CGImage for \(inputURL.path)\n", stderr)
-            exit(1)
-        }
-
-        let estimate = try BodyPhotoAnalyzer.analyze(cgImage: cgImage)
+        let data = try Data(contentsOf: inputURL)
+        let estimate = try BodyPhotoAnalyzer.analyze(data)
         precondition(BoneType.allCases.contains(estimate.boneType), "Invalid bone type")
         precondition(!estimate.findings.isEmpty, "Expected at least one photo finding")
         let messages = estimate.findings.map(\.message)
         precondition(messages.allSatisfy { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }, "Empty finding message")
+
+        // Corrupt bytes must fail with .invalidImage rather than silently guessing.
+        var rejectedInvalid = false
+        do {
+            _ = try BodyPhotoAnalyzer.analyze(Data([0x01, 0x02, 0x03]))
+        } catch BodyPhotoAnalyzer.AnalysisError.invalidImage {
+            rejectedInvalid = true
+        }
+        precondition(rejectedInvalid, "Corrupt image bytes must throw AnalysisError.invalidImage")
 
         // Blank white image must fail with .noPerson rather than inventing a body type.
         let colorSpace = CGColorSpaceCreateDeviceRGB()
