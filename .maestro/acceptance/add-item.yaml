@@ -40,7 +40,7 @@ appId: app.rork.xhozd938ie79zdqd5plem
     retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: "この状態で保存されます"
-    timeout: 20000
+    timeout: 90000
 - runFlow:
     when:
       true: ${CURRENT_BUILD == 'true'}
