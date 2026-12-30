@@ -8,8 +8,8 @@ key = os.environ["ASC_PRIVATE_KEY"]
 kid, iss = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"]
 BASE = "https://api.appstoreconnect.apple.com"
 WHATS_NEW = {
-    "ja": "英語でも使えるようになりました。登録済みの服はそのまま残ります。骨格診断から似合うスカート・パンツの形も提案します。",
-    "en": "STUDIO CHERIE is now available in English. Your saved clothes stay as they are. Your skeletal diagnosis also suggests skirt and pants shapes that suit you.",
+    "ja": "服の写真から種類や色の候補が出るようになりました。「コーデ」から最初の服を登録できます。ワンピース1着か、トップスとボトムスを登録すると、その場でコーデの提案が表示されます。",
+    "en": "When you add a photo, STUDIO CHERIE can suggest the clothing type and color. You can now add your first item from the Outfits tab. Add a dress or a top and a bottom to see outfit ideas right there.",
 }
 
 def tok():

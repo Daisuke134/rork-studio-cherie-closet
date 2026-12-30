@@ -1,4 +1,5 @@
 """Read the same Japanese and English resources the app embeds. No network."""
+import ast
 import json
 import re
 import unittest
@@ -23,6 +24,30 @@ def strings(lang, name="Localizable"):
 
 
 class Languages(unittest.TestCase):
+    def test_release_version_and_bilingual_notes(self):
+        for workflow in ["appstore-build", "asc-submit"]:
+            text = (IOS.parent / f".github/workflows/{workflow}.yml").read_text()
+            with self.subTest(workflow=workflow):
+                self.assertRegex(text, r'marketing_version:\n(?: +[^\n]+\n)*? +default: "1\.0\.17"')
+        tree = ast.parse((IOS.parent / "scripts/asc_submit.py").read_text())
+        notes = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                     and isinstance(n.targets[0], ast.Name) and n.targets[0].id == "WHATS_NEW")
+        for language, words in {"ja": ["写真", "色", "コーデ"], "en": ["photo", "color", "Outfits"]}.items():
+            with self.subTest(language=language):
+                for word in words:
+                    self.assertIn(word, notes[language])
+
+    def test_try_on_button_and_sheet_share_the_bundle_availability_check(self):
+        view = (APP / "Views/Suggest/SuggestView.swift").read_text().split("struct MaybeBuyDetailView:", 1)[1]
+        self.assertIn("let tryOnConfiguration = TryOnConfiguration.fromBundle()", view)
+        gate = re.search(r"(?m)^( +)if tryOnConfiguration\.isUsable \{\n([\s\S]*?)^\1\}", view)
+        self.assertIsNotNone(gate)
+        for marker in ("Button { showTryOn = true }", ".sheet(isPresented: $showTryOn)",
+                       "TryOnView(item: item, configuration: tryOnConfiguration)"):
+            self.assertIn(marker, gate.group(2))
+        self.assertEqual(view.count("showTryOn = true"), 1)
+        self.assertEqual(view.count("TryOnView("), 1)
+
     def test_simulator_release_does_not_probe_itself_for_icloud(self):
         app = (APP / "STUDIOCHERIEApp.swift").read_text()
         check = app.split("private static var hasICloudEntitlement: Bool {", 1)[1].split("\n    }", 1)[0]
