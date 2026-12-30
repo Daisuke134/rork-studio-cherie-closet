@@ -13,9 +13,14 @@ struct OutfitsView: View {
     @Query private var inspirations: [Inspiration]
 
     @State private var showCreate = false
+    @State private var showAddItem = false
     @State private var detail: Outfit?
     @State private var suggestedDetail: SuggestedOutfit?
     @State private var favoritesOnly = false
+
+    private var hasActiveItems: Bool {
+        items.contains { $0.status == .active }
+    }
 
     private var visibleOutfits: [Outfit] {
         favoritesOnly ? outfits.filter(\.isFavorite) : outfits
@@ -38,14 +43,25 @@ struct OutfitsView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
 
-                    if !autoSuggestions.isEmpty {
+                    let suggestions = autoSuggestions
+                    if suggestions.isEmpty {
+                        VStack(spacing: 12) {
+                            Text("ワンピース1着、またはトップスとボトムスを登録すると、コーデを提案します。")
+                                .font(.gothic(14))
+                                .multilineTextAlignment(.center)
+                                .foregroundStyle(Theme.ink)
+                            Button("服を追加") { showAddItem = true }
+                                .buttonStyle(InkButtonStyle())
+                        }
+                        .padding(.horizontal, 20)
+                    } else {
                         SectionHeader(
                             title: tr("理想に近づく提案"),
                             subtitle: tr("手持ちの服から、自動で組んだコーデ。")
                         )
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
-                                ForEach(autoSuggestions) { sug in
+                                ForEach(suggestions) { sug in
                                     SuggestedOutfitCard(suggestion: sug)
                                         .onTapGesture {
                                             let h = UISelectionFeedbackGenerator(); h.selectionChanged()
@@ -72,7 +88,7 @@ struct OutfitsView: View {
                     .padding(.horizontal, 20)
 
                     if visibleOutfits.isEmpty {
-                        emptyState.padding(.top, 20)
+                        if hasActiveItems { emptyState.padding(.top, 20) }
                     } else {
                         VStack(spacing: 16) {
                             ForEach(visibleOutfits) { outfit in
@@ -93,7 +109,11 @@ struct OutfitsView: View {
                     Spacer()
                     Button {
                         let h = UIImpactFeedbackGenerator(style: .medium); h.impactOccurred()
-                        showCreate = true
+                        if hasActiveItems {
+                            showCreate = true
+                        } else {
+                            showAddItem = true
+                        }
                     } label: {
                         Image(systemName: "plus")
                             .font(.system(size: 22, weight: .light))
@@ -102,10 +122,14 @@ struct OutfitsView: View {
                             .background(Circle().fill(Theme.ink))
                             .shadow(color: .black.opacity(0.18), radius: 14, x: 0, y: 6)
                     }
+                    .accessibilityLabel(Text(hasActiveItems ? tr("コーデを組む") : tr("服を追加")))
                     .padding(.trailing, 22)
                     .padding(.bottom, 100)
                 }
             }
+        }
+        .sheet(isPresented: $showAddItem) {
+            AddItemView()
         }
         .sheet(isPresented: $showCreate) {
             CreateOutfitView()

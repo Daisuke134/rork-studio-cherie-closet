@@ -103,6 +103,18 @@ class Languages(unittest.TestCase):
             copy = strings(lang)
             self.assertTrue(any("メルカリ" in k and fragment in v for k, v in copy.items()))
 
+    def test_first_outfit_has_a_localized_path_to_add_clothes(self):
+        view = (APP / "Views/Outfit/OutfitsView.swift").read_text()
+        hint = "ワンピース1着、またはトップスとボトムスを登録すると、コーデを提案します。"
+        self.assertIn(hint, strings("ja"))
+        self.assertIn("dress", strings("en")[hint])
+        self.assertIn("top with pants or a skirt", strings("en")[hint])
+        self.assertIn(f'Text("{hint}")', view)
+        self.assertIn('Button("服を追加") { showAddItem = true }', view)
+        self.assertIn('items.contains { $0.status == .active }', view)
+        self.assertRegex(view, r"if hasActiveItems\s*\{\s*showCreate = true\s*\} else \{\s*showAddItem = true")
+        self.assertRegex(view, r"\.sheet\(isPresented: \$showAddItem\) \{\s*AddItemView\(\)")
+
     def test_stored_categories(self):
         source = (APP / "Models/ClosetItem.swift").read_text()
         for key in ("トップス", "ボトムス", "ワンピース"):
