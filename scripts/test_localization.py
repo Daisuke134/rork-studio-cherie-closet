@@ -123,6 +123,17 @@ class Languages(unittest.TestCase):
                 fmt = r"%(?:\d+\$)?(@|lld|ld|d|i|\.\d+f|f)"
                 self.assertEqual(Counter(re.findall(fmt, ja[key])), Counter(re.findall(fmt, value)))
 
+    def test_body_photo_leg_proportions(self):
+        model = (APP / "Models/Diagnosis.swift").read_text()
+        for lang, hip, neck in [("ja", "腰から足首", "首から足首"), ("en", "hips to ankles", "neck to ankles")]:
+            catalog = strings(lang)
+            for finding in ("legsLong", "legsShort"):
+                with self.subTest(lang=lang, finding=finding):
+                    key = model.split(f"case .{finding}(let percent):")[1].split('tr("')[1].split('"')[0]
+                    self.assertIn(hip, catalog[key])
+                    self.assertIn(neck, catalog[key])
+                    self.assertIn("%@", catalog[key])
+
     def test_mercari_japan(self):
         for lang, fragment in (("ja", "日本国内"), ("en", "in Japan")):
             copy = strings(lang)

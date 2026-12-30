@@ -222,9 +222,9 @@ nonisolated enum BodyPhotoFinding: Equatable, Sendable {
         case .waistStraight:
             return tr("ウエストのくびれは控えめで、上半身が直線的に見えます。")
         case .legsLong(let percent):
-            return tr("脚の長さが全体の約%@と、長めに写っています。", "\(percent)%")
+            return tr("写真では腰から足首までの長さが首から足首までの約%@で、脚が長めに見えます。", "\(percent)%")
         case .legsShort(let percent):
-            return tr("脚の長さが全体の約%@と、コンパクトに写っています。", "\(percent)%")
+            return tr("写真では腰から足首までの長さが首から足首までの約%@で、脚がコンパクトに見えます。", "\(percent)%")
         }
     }
 }

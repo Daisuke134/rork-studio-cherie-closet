@@ -427,8 +427,8 @@
 "肩幅と腰幅はほぼ同じくらいに写っています。" = "Your shoulders and hips look about the same width.";
 "ウエストのくびれがややはっきり見えます。" = "Your waist has a fairly visible curve.";
 "ウエストのくびれは控えめで、上半身が直線的に見えます。" = "Your waist has little curve, and your upper body looks straight.";
-"脚の長さが全体の約%@と、長めに写っています。" = "Your legs look long, about %@ of your height.";
-"脚の長さが全体の約%@と、コンパクトに写っています。" = "Your legs look compact, about %@ of your height.";
+"写真では腰から足首までの長さが首から足首までの約%@で、脚が長めに見えます。" = "Your legs look relatively long in this photo. The distance from hips to ankles is about %@ of the distance from neck to ankles.";
+"写真では腰から足首までの長さが首から足首までの約%@で、脚がコンパクトに見えます。" = "Your legs look relatively short in this photo. The distance from hips to ankles is about %@ of the distance from neck to ankles.";
 "質問か写真から・約1分" = "Questions or a photo · About 1 minute";
 "%@。パンツなら%@。" = "Try %@ or %@.";
 "骨格診断" = "Body type";
