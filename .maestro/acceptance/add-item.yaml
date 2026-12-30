@@ -64,3 +64,8 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - tapOn: "クローゼットに登録"
 - assertVisible: "Shirt 1396"
 - takeScreenshot: a01-item-registered
+- tapOn: "Shirt 1396"
+- assertVisible: "トップス"
+- tapOn: "編集"
+- assertVisible: "この状態で保存されます"
+- takeScreenshot: a01-photo-before
