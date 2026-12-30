@@ -118,7 +118,7 @@ UIの表示依頼で、登録画面の写真欄に主ラベルと説明文の重
 
 ### #1396 服と写真の上書き更新試験
 
-[再起動試験の録画](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52683717495/job/163043719104)では写真の読み込みに約1分かかる。両試験の登録時はプレビューの「この状態で保存されます」を最大90秒待ち、表示されなければ不合格とする。
+[再起動試験の端末ログ](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52688869198/artifacts/18216002865)では、写真の要求から iOS の PhotosFileProvider が画像を渡すまで約148秒かかる。両試験とも[同じ写真でプレビューまで約4秒の既存試験](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52423856108)と同じ `macos-26` を使う。1200×1500 の `shirt.jpg` をそのまま1回選び、「この状態で保存されます」が180秒以内に表示されなければ不合格とする。
 
 - [ ] 使い捨てのシミュレータで[1.0.10（202612171141）](https://github.com/Daisuke134/rork-studio-cherie-closet/pull/44/files)に試験用の服と写真を登録し、終了後に[1.0.11（202612262141）](https://github.com/Daisuke134/rork-studio-cherie-closet/issues/45#issuecomment-8093497963)を上書きする。両版は各ビルド元のコミットに固定し、計測を無効にする。旧版にない自動分類の表示を待たない。
 - [ ] 更新前後の編集画面に加え、試験用の服 `Shirt 1396` の保存画像を両版で読み出してデコードする。登録時は再圧縮されるため、試験用の元写真と縮小した画素を照合し、更新前後は服のIDと保存画像のバイト列の一致を要求する。説明文だけで合格にしない。初期案内が再表示されないことも確かめる。登録や写真の読み込みに失敗したら不合格。現行版の単純な再起動試験とは分ける。
