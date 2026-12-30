@@ -107,7 +107,12 @@ nonisolated enum BodyPhotoAnalyzer {
         _ name: VNHumanBodyPoseObservation.JointName
     ) -> CGPoint? {
         guard let joint = try? observation.recognizedPoint(name), joint.confidence >= 0.3 else { return nil }
-        return joint.location
+        return validatedPoint(joint.location)
+    }
+
+    static func validatedPoint(_ location: CGPoint) -> CGPoint? {
+        guard (0...1).contains(location.x), (0...1).contains(location.y) else { return nil }
+        return location
     }
 
     /// 人物マスクの1行の左右幅を、画像幅に対する割合で返す。

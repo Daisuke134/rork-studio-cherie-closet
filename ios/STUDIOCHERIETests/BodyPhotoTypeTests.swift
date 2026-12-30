@@ -14,6 +14,16 @@ import XCTest
 private final class BodyPhotoFixtureBundle {}
 
 @Suite struct BodyPhotoTypeTests {
+    @Test func visionPointsMustBeInsideTheImage() {
+        for invalid in [CGFloat.nan, .infinity, -.infinity, -0.01, 1.01] {
+            #expect(BodyPhotoAnalyzer.validatedPoint(CGPoint(x: invalid, y: 0.5)) == nil)
+            #expect(BodyPhotoAnalyzer.validatedPoint(CGPoint(x: 0.5, y: invalid)) == nil)
+        }
+        for point in [CGPoint.zero, CGPoint(x: 0.5, y: 0.75), CGPoint(x: 1, y: 1)] {
+            #expect(BodyPhotoAnalyzer.validatedPoint(point) == point)
+        }
+    }
+
     @Test func straightSignalsGiveStraight() {
         let estimate = BodyPhotoEstimator.estimate(
             BodyPhotoSignals(shoulderToHip: 1.07, legToHeight: 0.46, waistIndent: 0.90, usedSilhouette: true)
