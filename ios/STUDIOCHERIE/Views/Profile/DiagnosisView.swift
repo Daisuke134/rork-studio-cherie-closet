@@ -380,7 +380,7 @@ struct DiagnosisView: View {
                 ]
             )
             if !estimate.usedSilhouette {
-                Text(tr("輪郭の測りが取れなかったため、肩と腰の位置だけで見た目安です。"))
+                Text(tr("輪郭を読み取れなかったため、肩幅と腰幅の比と、首から足首までの長さに占める脚の割合から見た目安です。"))
                     .font(.gothic(11))
                     .foregroundStyle(Theme.inkMute)
             }
