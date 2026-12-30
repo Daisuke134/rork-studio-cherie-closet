@@ -17,12 +17,14 @@ jobs:
           XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
           sudo xcode-select -s "$XCODE_APP"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Install Maestro
         run: |
-          brew install openjdk@17 || true
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          echo "/opt/homebrew/opt/openjdk@17/bin" >> "$GITHUB_PATH"
       - name: Boot simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c '
@@ -38,7 +40,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
-            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-build.log | tail -40
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO INFOPLIST_KEY_MIXPANEL_TOKEN= 2>&1 | tee ../out-build.log | tail -40
           APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
           xcrun simctl install "$UDID" "$APP"
       - name: Run persist-relaunch flow with video
@@ -49,7 +51,7 @@ jobs:
           REC=$!
           sleep 3
           set +e
-          (cd out && maestro test --udid "$UDID" ../.maestro/acceptance/persist-relaunch.yaml)
+          (cd out && maestro test --udid "$UDID" -e CURRENT_BUILD=true ../.maestro/acceptance/persist-relaunch.yaml)
           RC=$?
           mkdir -p out/maestro-tests && cp -R ~/.maestro/tests/. out/maestro-tests/ || true
           xcrun simctl io "$UDID" screenshot out/final.png
@@ -67,30 +69,37 @@ jobs:
             out-build.log
 
   update-migration:
-    # シナリオ2: 旧 main で登録 -> 修正版を上書きインストール -> データが残る
+    # シナリオ2: 1.0.10 で登録 → 1.0.11 を上書き → 服と写真を確認（ローカル保存のみ）
     runs-on: macos-26
     timeout-minutes: 60
     steps:
-      - name: Checkout fix branch
+      - name: Checkout the test flows
         uses: actions/checkout@v4
         with:
+          sparse-checkout: .maestro
+      - name: Checkout 1.0.11
+        uses: actions/checkout@v4
+        with:
+          ref: 170e340d50cb5e6d26d0e97ff6a00f976fb8dd53
           path: fix
-      - name: Checkout old main
+      - name: Checkout 1.0.10
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: 9d4f896fa7f8b3cd6a42f14d6146f86d4eb89c1b
           path: old
       - name: Select Xcode 26
         run: |
           XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
           sudo xcode-select -s "$XCODE_APP"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Install Maestro
         run: |
-          brew install openjdk@17 || true
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          echo "/opt/homebrew/opt/openjdk@17/bin" >> "$GITHUB_PATH"
       - name: Boot simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c '
@@ -101,32 +110,87 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
-      - name: Build and install OLD main
+      - name: Build and install 1.0.10
         working-directory: old/ios
         run: |
           set -o pipefail
           xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
-            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../../out-build-old.log | tail -40
+            MARKETING_VERSION=1.0.10 CURRENT_PROJECT_VERSION=202612171141 \
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO INFOPLIST_KEY_MIXPANEL_TOKEN= 2>&1 | tee ../../out-build-old.log | tail -40
           APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
           xcrun simctl install "$UDID" "$APP"
       - name: Register item on OLD build
         run: |
           mkdir -p out
-          xcrun simctl addmedia "$UDID" fix/.maestro/fixtures/shirt.jpg
+          xcrun simctl addmedia "$UDID" .maestro/fixtures/shirt.jpg
           xcrun simctl io "$UDID" recordVideo --codec h264 out/old-add-item.mp4 &
           REC=$!
           sleep 3
           set +e
-          (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/add-item.yaml)
+          (cd out && maestro test --udid "$UDID" -e CURRENT_BUILD=false ../.maestro/acceptance/add-item.yaml)
           RC=$?
           kill -INT $REC; sleep 3
-          exit $RC
-      - name: Build FIX branch and install OVER old (update)
+          if [[ $RC != 0 ]]; then exit "$RC"; fi
+          xcrun simctl terminate "$UDID" app.rork.xhozd938ie79zdqd5plem
+      - name: Decode the saved shirt and compare it with the fixture
+        run: |
+          cat > "$RUNNER_TEMP/1396.py" <<'PYTHON'
+          import hashlib, os, re, sqlite3, subprocess, sys
+          from pathlib import Path
+
+          store = Path(sys.argv[1]) / "Library/Application Support/synced.store"
+          with sqlite3.connect(store.as_uri() + "?mode=ro", uri=True) as db:
+              (item_id, photo), = db.execute(
+                  "SELECT ZID, ZIMAGEDATA FROM ZCLOSETITEM WHERE ZSUBLABEL = ?", ("Shirt 1396",)
+              )
+          if not item_id or not photo:
+              sys.exit("Missing garment ID or image")
+
+          # Core Data can store the JPEG inline (with a marker byte) or as a UUID reference.
+          key = re.fullmatch(rb".?([0-9A-Fa-f-]{36})\x00?", photo)
+          if key:
+              photo = (store.parent / ".synced_SUPPORT/_EXTERNAL_DATA" / key[1].decode()).read_bytes()
+          if photo[1:4] == b"\xff\xd8\xff":
+              photo = photo[1:]
+          if not photo.startswith(b"\xff\xd8\xff") or not photo.endswith(b"\xff\xd9"):
+              sys.exit("Expected a complete JPEG")
+
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          saved = tmp / "1396.jpg"
+          saved.write_bytes(photo)
+
+          def pixels(path):
+              bmp = tmp / (Path(path).stem + "-" + sys.argv[2] + ".bmp")
+              subprocess.run(["sips", "-z", "40", "32", "-s", "format", "bmp", str(path),
+                              "--out", str(bmp)], check=True, stdout=subprocess.DEVNULL)
+              raw = bmp.read_bytes()
+              rgb = raw[int.from_bytes(raw[10:14], "little"):]
+              if len(rgb) != 32 * 40 * 3:
+                  sys.exit("Unexpected decoded pixel count")
+              return rgb
+
+          # PhotoProcessor downsizes and re-encodes the chosen shirt. Only that step is lossy.
+          original, decoded = pixels(".maestro/fixtures/shirt.jpg"), pixels(saved)
+          error = sum(abs(a - b) for a, b in zip(original, decoded)) / len(original)
+          if error > 5:
+              sys.exit(f"Not the test shirt (mean channel difference {error:.2f})")
+          proof = f"{item_id!r} {hashlib.sha256(photo).hexdigest()}"
+          before = tmp / "1396-before.txt"
+          if sys.argv[2] == "before":
+              before.write_text(proof)
+          elif before.read_text() != proof:
+              sys.exit("Garment ID or photo changed after update")
+          print(sys.argv[2], proof, f"mean channel difference {error:.2f}")
+          PYTHON
+          DATA=$(xcrun simctl get_app_container "$UDID" app.rork.xhozd938ie79zdqd5plem data)
+          python3 "$RUNNER_TEMP/1396.py" "$DATA" before
+      - name: Install 1.0.11 over 1.0.10
         working-directory: fix/ios
         run: |
           set -o pipefail
           xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
-            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../../out-build-fix.log | tail -40
+            MARKETING_VERSION=1.0.11 CURRENT_PROJECT_VERSION=202612262141 \
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO INFOPLIST_KEY_MIXPANEL_TOKEN= 2>&1 | tee ../../out-build-fix.log | tail -40
           APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
           xcrun simctl install "$UDID" "$APP"
       - name: Assert data survived the update
@@ -135,13 +199,17 @@ jobs:
           REC=$!
           sleep 3
           set +e
-          (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/assert-persist.yaml)
+          (cd out && maestro test --udid "$UDID" ../.maestro/acceptance/assert-persist.yaml)
           RC=$?
-          (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/onboarding-persist.yaml) || RC=$?
+          (cd out && maestro test --udid "$UDID" ../.maestro/acceptance/onboarding-persist.yaml) || RC=$?
           mkdir -p out/maestro-tests && cp -R ~/.maestro/tests/. out/maestro-tests/ || true
           xcrun simctl io "$UDID" screenshot out/final.png
           kill -INT $REC; sleep 3
           exit $RC
+      - name: Verify the same garment ID and decoded photo after updating
+        run: |
+          DATA=$(xcrun simctl get_app_container "$UDID" app.rork.xhozd938ie79zdqd5plem data)
+          python3 "$RUNNER_TEMP/1396.py" "$DATA" after
       - uses: actions/upload-artifact@v4
         if: always()
         with:
