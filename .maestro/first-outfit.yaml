@@ -1,0 +1,57 @@
+appId: app.rork.xhozd938ie79zdqd5plem
+---
+# Only the disposable GitHub runner may start this flow with a fresh app store.
+- assertTrue: ${DISPOSABLE_SIMULATOR == 'true'}
+- launchApp:
+    clearState: true
+    arguments:
+      AppleLanguages: "(${LANGUAGE})"
+      AppleLocale: "${APP_LOCALE}"
+- assertVisible: "${LANGUAGE == 'ja' ? 'つづける' : 'Continue'}"
+- waitForAnimationToEnd
+- tapOn: "つづける|Continue"
+- assertVisible: "CLOSET"
+- waitForAnimationToEnd
+- tapOn: "つづける|Continue"
+- assertVisible: "STYLING"
+- waitForAnimationToEnd
+- tapOn: "つづける|Continue"
+- assertVisible: "はじめる|Get Started"
+- waitForAnimationToEnd
+- tapOn: "はじめる|Get Started"
+- assertVisible: "クローゼットを開く|Open Closet"
+- waitForAnimationToEnd
+- tapOn: "クローゼットを開く|Open Closet"
+- tapOn:
+    text: "許可しない|Don.t Allow"
+    optional: true
+- assertVisible: "${LANGUAGE == 'ja' ? 'クローゼット' : 'Closet'}"
+- tapOn:
+    id: tab-outfit
+- assertVisible: "${LANGUAGE == 'ja' ? 'ワンピース1着、またはトップスとボトムスを登録すると、コーデを提案します。' : 'Add a dress or pair a top with pants or a skirt to see outfit ideas.'}"
+- assertNotVisible: "理想に近づく提案|Outfit ideas for you"
+- takeScreenshot: ${LANGUAGE}-01-empty-outfit
+- tapOn:
+    id: outfit-plus
+- assertVisible: "${LANGUAGE == 'ja' ? '新しいアイテム' : 'New Item'}"
+- takeScreenshot: ${LANGUAGE}-02-add
+- tapOn: "閉じる|Close"
+- assertVisible: "${LANGUAGE == 'ja' ? 'ワンピース1着、またはトップスとボトムスを登録すると、コーデを提案します。' : 'Add a dress or pair a top with pants or a skirt to see outfit ideas.'}"
+- takeScreenshot: ${LANGUAGE}-03-cancel
+- tapOn:
+    id: outfit-plus
+- assertVisible: "新しいアイテム|New Item"
+- scrollUntilVisible:
+    element: "ワンピース|Dresses"
+    direction: DOWN
+- tapOn: "ワンピース|Dresses"
+- takeScreenshot: ${LANGUAGE}-04-dress
+- tapOn: "クローゼットに登録|Add to Closet"
+- assertVisible: "${LANGUAGE == 'ja' ? '理想に近づく提案' : 'Outfit ideas for you'}"
+- assertNotVisible: "ワンピース1着、またはトップスとボトムスを登録すると、コーデを提案します。|Add a dress or pair a top with pants or a skirt to see outfit ideas."
+- waitForAnimationToEnd
+- takeScreenshot: ${LANGUAGE}-05-suggestion
+- tapOn:
+    id: outfit-plus
+- assertVisible: "${LANGUAGE == 'ja' ? 'コーデ名' : 'Outfit name'}"
+- takeScreenshot: ${LANGUAGE}-06-create

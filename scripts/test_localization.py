@@ -1,4 +1,5 @@
 """Read the same Japanese and English resources the app embeds. No network."""
+import ast
 import json
 import re
 import unittest
@@ -23,6 +24,30 @@ def strings(lang, name="Localizable"):
 
 
 class Languages(unittest.TestCase):
+    def test_release_version_and_bilingual_notes(self):
+        for workflow in ["appstore-build", "asc-submit"]:
+            text = (IOS.parent / f".github/workflows/{workflow}.yml").read_text()
+            with self.subTest(workflow=workflow):
+                self.assertRegex(text, r'marketing_version:\n(?: +[^\n]+\n)*? +default: "1\.0\.17"')
+        tree = ast.parse((IOS.parent / "scripts/asc_submit.py").read_text())
+        notes = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                     and isinstance(n.targets[0], ast.Name) and n.targets[0].id == "WHATS_NEW")
+        for language, words in {"ja": ["写真", "色", "コーデ"], "en": ["photo", "color", "Outfits"]}.items():
+            with self.subTest(language=language):
+                for word in words:
+                    self.assertIn(word, notes[language])
+
+    def test_try_on_button_and_sheet_share_the_bundle_availability_check(self):
+        view = (APP / "Views/Suggest/SuggestView.swift").read_text().split("struct MaybeBuyDetailView:", 1)[1]
+        self.assertIn("let tryOnConfiguration = TryOnConfiguration.fromBundle()", view)
+        gate = re.search(r"(?m)^( +)if tryOnConfiguration\.isUsable \{\n([\s\S]*?)^\1\}", view)
+        self.assertIsNotNone(gate)
+        for marker in ("Button { showTryOn = true }", ".sheet(isPresented: $showTryOn)",
+                       "TryOnView(item: item, configuration: tryOnConfiguration)"):
+            self.assertIn(marker, gate.group(2))
+        self.assertEqual(view.count("showTryOn = true"), 1)
+        self.assertEqual(view.count("TryOnView("), 1)
+
     def test_simulator_release_does_not_probe_itself_for_icloud(self):
         app = (APP / "STUDIOCHERIEApp.swift").read_text()
         check = app.split("private static var hasICloudEntitlement: Bool {", 1)[1].split("\n    }", 1)[0]
@@ -98,10 +123,33 @@ class Languages(unittest.TestCase):
                 fmt = r"%(?:\d+\$)?(@|lld|ld|d|i|\.\d+f|f)"
                 self.assertEqual(Counter(re.findall(fmt, ja[key])), Counter(re.findall(fmt, value)))
 
+    def test_body_photo_leg_proportions(self):
+        model = (APP / "Models/Diagnosis.swift").read_text()
+        for lang, hip, neck in [("ja", "腰から足首", "首から足首"), ("en", "hips to ankles", "neck to ankles")]:
+            catalog = strings(lang)
+            for finding in ("legsLong", "legsShort"):
+                with self.subTest(lang=lang, finding=finding):
+                    key = model.split(f"case .{finding}(let percent):")[1].split('tr("')[1].split('"')[0]
+                    self.assertIn(hip, catalog[key])
+                    self.assertIn(neck, catalog[key])
+                    self.assertIn("%@", catalog[key])
+
     def test_mercari_japan(self):
         for lang, fragment in (("ja", "日本国内"), ("en", "in Japan")):
             copy = strings(lang)
             self.assertTrue(any("メルカリ" in k and fragment in v for k, v in copy.items()))
+
+    def test_first_outfit_has_a_localized_path_to_add_clothes(self):
+        view = (APP / "Views/Outfit/OutfitsView.swift").read_text()
+        hint = "ワンピース1着、またはトップスとボトムスを登録すると、コーデを提案します。"
+        self.assertIn(hint, strings("ja"))
+        self.assertIn("dress", strings("en")[hint])
+        self.assertIn("top with pants or a skirt", strings("en")[hint])
+        self.assertIn(f'Text("{hint}")', view)
+        self.assertIn('Button("服を追加") { showAddItem = true }', view)
+        self.assertIn('items.contains { $0.status == .active }', view)
+        self.assertRegex(view, r"if hasActiveItems\s*\{\s*showCreate = true\s*\} else \{\s*showAddItem = true")
+        self.assertRegex(view, r"\.sheet\(isPresented: \$showAddItem\) \{\s*AddItemView\(\)")
 
     def test_stored_categories(self):
         source = (APP / "Models/ClosetItem.swift").read_text()

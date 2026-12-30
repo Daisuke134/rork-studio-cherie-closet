@@ -1,6 +1,7 @@
 import Foundation
 import CoreGraphics
 import Darwin
+import ImageIO
 
 // Compile with the app's Localization.swift, Diagnosis.swift, and BodyPhotoAnalyzer.swift
 // so this probes the production on-device Vision body-pose + segmentation path on Mac.
@@ -56,6 +57,23 @@ struct VerifyBodyPhotoVision {
         }
         precondition(rejectedBlank, "Blank image must throw AnalysisError.noPerson")
 
-        print("PASS: production Vision body-photo analyzer bone=\(estimate.boneType.rawValue) usedSilhouette=\(estimate.usedSilhouette) findings=\(messages) blankRejected=true")
+        // Place the same fixture side by side to exercise multiple poses in one mask.
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let person = CGImageSourceCreateImageAtIndex(source, 0, nil),
+              let pair = CGContext(data: nil, width: person.width * 2, height: person.height,
+                                   bitsPerComponent: 8, bytesPerRow: 0, space: colorSpace,
+                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+            fatalError("Could not prepare two-person fixture")
+        }
+        for x in [0, person.width] {
+            pair.draw(person, in: CGRect(x: x, y: 0, width: person.width, height: person.height))
+        }
+        guard let twoPeople = pair.makeImage() else { fatalError("Missing two-person image") }
+        do {
+            _ = try BodyPhotoAnalyzer.analyze(cgImage: twoPeople)
+            fatalError("Expected two people to be rejected")
+        } catch BodyPhotoAnalyzer.AnalysisError.notFullBody {}
+
+        print("PASS: production Vision body-photo analyzer bone=\(estimate.boneType.rawValue) usedSilhouette=\(estimate.usedSilhouette) findings=\(messages) blankRejected=true pairRejected=true")
     }
 }

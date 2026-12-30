@@ -506,6 +506,8 @@ struct MaybeBuyDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var item: MaybeBuyItem
     @Query private var allItems: [ClosetItem]
+    @State private var showTryOn = false
+    private let tryOnConfiguration = TryOnConfiguration.fromBundle()
 
     private var closet: [ClosetItem] { allItems.filter { $0.status == .active } }
     private var combos: Int { ComboEngine.estimateCombos(for: item, with: closet) }
@@ -589,6 +591,16 @@ struct MaybeBuyDetailView: View {
                             Text(item.note)
                                 .font(.mincho(13))
                                 .foregroundStyle(Theme.inkSoft)
+                        }
+
+                        if tryOnConfiguration.isUsable {
+                            Button { showTryOn = true } label: {
+                                Text(item.tryOnImageData == nil ? tr("全身写真で試着して見る") : tr("試着イメージを見る"))
+                            }
+                            .buttonStyle(InkButtonStyle(filled: false))
+                            .sheet(isPresented: $showTryOn) {
+                                TryOnView(item: item, configuration: tryOnConfiguration)
+                            }
                         }
 
                         VStack(spacing: 10) {

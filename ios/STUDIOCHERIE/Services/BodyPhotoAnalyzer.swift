@@ -45,7 +45,9 @@ nonisolated enum BodyPhotoAnalyzer {
 
         let poseRequest = VNDetectHumanBodyPoseRequest()
         try handler.perform([poseRequest])
-        guard let observation = poseRequest.results?.first else { throw AnalysisError.noPerson }
+        guard let poses = poseRequest.results, let observation = poses.first else { throw AnalysisError.noPerson }
+        // The segmentation mask includes everyone in the frame.
+        guard poses.count == 1 else { throw AnalysisError.notFullBody }
         guard let neck = point(observation, .neck),
               let leftShoulder = point(observation, .leftShoulder),
               let rightShoulder = point(observation, .rightShoulder),

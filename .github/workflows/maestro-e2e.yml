@@ -10,10 +10,11 @@ on:
 
 jobs:
   e2e:
-    runs-on: ${{ inputs.flow == 'languages.yaml' && 'macos-15-intel' || 'macos-26' }}
+    runs-on: ${{ inputs.flow == 'first-outfit.yaml' && 'macos-15-intel' || inputs.flow == 'languages.yaml' && 'macos-15-intel' || 'macos-26' }}
     timeout-minutes: ${{ inputs.flow == 'languages.yaml' && 90 || 40 }}
     env:
       FLOW: ${{ inputs.flow }}
+      LOCALIZED: ${{ inputs.flow == 'languages.yaml' || inputs.flow == 'first-outfit.yaml' }}
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode 26
@@ -45,7 +46,7 @@ jobs:
           set -o pipefail
           # Analytics is disabled in Release.
           options=()
-          if [[ "$FLOW" == languages.yaml ]]; then options=(-configuration Release); fi
+          if [[ "$LOCALIZED" == true ]]; then options=(-configuration Release); fi
           xcodebuild build "${options[@]}" -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
             -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-build.log | tail -40
           APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
@@ -53,18 +54,22 @@ jobs:
       - name: Run flow with video
         run: |
           mkdir -p out
-          xcrun simctl addmedia "$UDID" .maestro/fixtures/shirt.jpg
+          if [[ "$FLOW" == first-outfit.yaml ]]; then
+            export DISPOSABLE_SIMULATOR=true
+          else
+            xcrun simctl addmedia "$UDID" .maestro/fixtures/shirt.jpg
+          fi
           xcrun simctl io "$UDID" recordVideo --codec h264 out/cherie-e2e.mp4 &
           REC=$!
           sleep 3
           set +e
-          if [[ "$FLOW" == languages.yaml ]]; then
+          if [[ "$LOCALIZED" == true ]]; then
             RC=0
-            # Keep the same unsigned simulator store across launches.
+            # Only languages.yaml carries clothing across the two launches.
             for language in ja en; do
               locale=ja_JP
               if [[ "$language" == en ]]; then locale=en_US; fi
-              (cd out && maestro test --udid "$UDID" -e LANGUAGE="$language" -e APP_LOCALE="$locale" "../.maestro/$FLOW") || RC=$?
+              (cd out && maestro test --udid "$UDID" -e LANGUAGE="$language" -e APP_LOCALE="$locale" -e DISPOSABLE_SIMULATOR="${DISPOSABLE_SIMULATOR:-false}" "../.maestro/$FLOW") || RC=$?
               xcrun simctl io "$UDID" screenshot "out/$language-final.png"
             done
           else
