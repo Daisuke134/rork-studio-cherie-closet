@@ -120,6 +120,9 @@ UIの表示依頼で、登録画面の写真欄に主ラベルと説明文の重
 
 [再起動試験の端末ログ](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52688869198/artifacts/18216002865)では、写真の要求から iOS の PhotosFileProvider が画像を渡すまで約148秒かかる。両試験とも[同じ写真でプレビューまで約4秒の既存試験](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52423856108)と同じ `macos-26` を使う。1200×1500 の `shirt.jpg` をそのまま1回選び、「この状態で保存されます」が180秒以内に表示されなければ不合格とする。
 
-- [ ] 使い捨てのシミュレータで[1.0.10（202612171141）](https://github.com/Daisuke134/rork-studio-cherie-closet/pull/44/files)に試験用の服と写真を登録し、終了後に[1.0.11（202612262141）](https://github.com/Daisuke134/rork-studio-cherie-closet/issues/45#issuecomment-8093497963)を上書きする。両版は各ビルド元のコミットに固定し、計測を無効にする。旧版にない自動分類の表示を待たない。
-- [ ] 更新前後の編集画面に加え、試験用の服 `Shirt 1396` の保存画像を両版で読み出してデコードする。登録時は再圧縮されるため、試験用の元写真と縮小した画素を照合し、更新前後は服のIDと保存画像のバイト列の一致を要求する。説明文だけで合格にしない。初期案内が再表示されないことも確かめる。登録や写真の読み込みに失敗したら不合格。現行版の単純な再起動試験とは分ける。
+- [x] 使い捨てのシミュレータで[1.0.10（202612171141）](https://github.com/Daisuke134/rork-studio-cherie-closet/pull/44/files)に試験用の服と写真を登録し、終了後に[1.0.11（202612262141）](https://github.com/Daisuke134/rork-studio-cherie-closet/issues/45#issuecomment-8093497963)を上書きする。両版は各ビルド元のコミットに固定し、計測を無効にする。旧版にない自動分類の表示を待たない。
+- [x] 更新前後の編集画面に加え、試験用の服 `Shirt 1396` の保存画像を両版で読み出してデコードする。登録時は再圧縮されるため、試験用の元写真と縮小した画素を照合し、更新前後は服のIDと保存画像のバイト列の一致を要求する。説明文だけで合格にしない。初期案内が再表示されないことも確かめる。登録や写真の読み込みに失敗したら不合格。現行版の単純な再起動試験とは分ける。
+
+[再起動試験](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52693405990/job/163075337794)と[上書き試験](https://github.com/Daisuke134/rork-studio-cherie-closet/actions/runs/52693405990/job/163163628294)が通った。上書き前後で服のIDと保存画像のSHAが一致し、元写真と保存画像の縮小画素の平均差は0.38。初期案内の再表示はない。[検証範囲と実機の残件](https://github.com/Daisuke134/anicca-ops/issues/1396#issuecomment-8216996238)を参照。
+
 - [ ] 実機の更新と同じ試験用iCloudでの削除・再インストールは別に検証し、前後の画面と消失時の原因を[運営 #1396](https://github.com/Daisuke134/anicca-ops/issues/1396)へ残す。手動でのファイル復元とシミュレータの結果を自動復元の証拠には含めない。
