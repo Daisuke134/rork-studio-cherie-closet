@@ -14,7 +14,7 @@ on:
       marketing_version:
         description: "MARKETING_VERSION to build"
         required: true
-        default: "1.0.2"
+        default: "1.0.17"
 
 jobs:
   build:
