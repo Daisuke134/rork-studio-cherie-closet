@@ -1,0 +1,211 @@
+name: Body photo type unit & screen recordings
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "ios/STUDIOCHERIE/Models/Diagnosis.swift"
+      - "ios/STUDIOCHERIE/Services/BodyPhotoAnalyzer.swift"
+      - "ios/STUDIOCHERIE/Views/Profile/DiagnosisView.swift"
+      - "ios/STUDIOCHERIE/Views/Profile/ProfileView.swift"
+      - "ios/STUDIOCHERIE/*.lproj/Localizable.strings"
+      - "ios/STUDIOCHERIE/*.lproj/InfoPlist.strings"
+      - "ios/STUDIOCHERIE.xcodeproj/project.pbxproj"
+      - "ios/STUDIOCHERIETests/BodyPhotoTypeTests.swift"
+      - "ios/STUDIOCHERIETests/Fixtures/full-body-sample.jpg"
+      - "scripts/verify-body-photo-vision.swift"
+      - ".maestro/body-photo-without-photo.yaml"
+      - ".maestro/body-photo-with-photo.yaml"
+      - ".maestro/languages.yaml"
+      - ".maestro/fixtures/full-body-sample.jpg"
+      - ".github/workflows/body-photo-type-e2e.yml"
+  workflow_dispatch:
+
+jobs:
+  test-and-record:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check localization catalog
+        run: python3 -m unittest scripts/test_localization.py -v
+      - name: Select Xcode 26
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+      - name: Verify production Vision analyzer on Mac (real full-body photo)
+        run: |
+          set -o pipefail
+          swiftc -parse-as-library -default-isolation MainActor \
+            -enable-upcoming-feature MemberImportVisibility \
+            ios/STUDIOCHERIE/Localization.swift \
+            ios/STUDIOCHERIE/Models/Diagnosis.swift \
+            ios/STUDIOCHERIE/Services/BodyPhotoAnalyzer.swift \
+            scripts/verify-body-photo-vision.swift \
+            -o /tmp/verify-body-photo-vision
+          /tmp/verify-body-photo-vision ios/STUDIOCHERIETests/Fixtures/full-body-sample.jpg 2>&1 | tee out-vision-mac.log
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Boot simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          d = json.load(sys.stdin)["devices"]
+          print(next(x["udid"] for r, ds in d.items() if "iOS" in r for x in ds if x["isAvailable"] and x["name"].startswith("iPhone")))
+          ')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Build for testing
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project STUDIOCHERIE.xcodeproj \
+            -scheme STUDIOCHERIE \
+            -destination "id=$UDID" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-build.log | tail -40
+      - name: Prepare ja-JP xctestrun
+        working-directory: ios
+        run: |
+          python3 - <<'PY'
+          import copy, pathlib, plistlib
+
+          products = pathlib.Path("build/Build/Products")
+          candidates = [
+              p for p in sorted(products.glob("*.xctestrun"))
+              if not p.name.startswith("BodyPhoto-")
+          ]
+          assert candidates, f"No .xctestrun found under {products}"
+          base_path = candidates[0]
+          with base_path.open("rb") as f:
+              doc = copy.deepcopy(plistlib.load(f))
+
+          def patch_target(target):
+              args = list(target.get("CommandLineArguments", []))
+              cleaned = []
+              skip = False
+              for a in args:
+                  if skip:
+                      skip = False
+                      continue
+                  if a in ("-AppleLanguages", "-AppleLocale"):
+                      skip = True
+                      continue
+                  cleaned.append(a)
+              cleaned.extend(["-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"])
+              target["CommandLineArguments"] = cleaned
+
+          patched = 0
+          if "TestConfigurations" in doc:
+              for cfg in doc["TestConfigurations"]:
+                  for target in cfg.get("TestTargets", []):
+                      if isinstance(target, dict):
+                          patch_target(target)
+                          patched += 1
+          else:
+              for key, val in doc.items():
+                  if isinstance(val, dict) and "TestBundlePath" in val:
+                      patch_target(val)
+                      patched += 1
+          assert patched > 0, f"No test targets patched in {base_path}"
+          out = products / "BodyPhoto-ja.xctestrun"
+          with out.open("wb") as f:
+              plistlib.dump(doc, f)
+          print(f"Wrote {out} (targets={patched})")
+          PY
+      - name: Run unit and screen tests (BodyPhotoType + BodyPhotoScreen + Diagnosis + core)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -xctestrun build/Build/Products/BodyPhoto-ja.xctestrun \
+            -destination "id=$UDID" \
+            -parallel-testing-enabled NO \
+            -resultBundlePath ../BodyPhotoTests.xcresult \
+            -only-testing:STUDIOCHERIETests/BodyPhotoTypeTests \
+            -only-testing:STUDIOCHERIETests/BodyPhotoScreenTests \
+            -only-testing:STUDIOCHERIETests/CherieFeedback20261226Tests \
+            -only-testing:STUDIOCHERIETests/STUDIOCHERIETests \
+            2>&1 | tee ../out-test.log | tail -120
+      - name: Export rendered screen test screenshots
+        if: always()
+        run: |
+          mkdir -p out/screen-tests
+          if [ -d "BodyPhotoTests.xcresult" ]; then
+            xcrun xcresulttool export attachments --path "BodyPhotoTests.xcresult" --output-path "out/screen-tests/raw" || true
+          fi
+          python3 - <<'PY'
+          import json, pathlib, shutil
+          root = pathlib.Path("out/screen-tests")
+          raw = root / "raw"
+          manifest = raw / "manifest.json"
+          if manifest.exists():
+              for entry in json.loads(manifest.read_text()):
+                  for att in entry.get("attachments", []):
+                      name = att.get("suggestedHumanReadableName", "")
+                      exported = att.get("exportedFileName", "")
+                      if exported and (raw / exported).exists():
+                          for target in ("body-photo-intro", "body-photo-result-top", "body-photo-result-bottom"):
+                              if target in name:
+                                  shutil.copy2(raw / exported, root / f"{target}.png")
+          for p in sorted(root.glob("*.png")):
+              print(p, p.stat().st_size)
+          PY
+          test -s out/screen-tests/body-photo-intro.png
+          test -s out/screen-tests/body-photo-result-top.png
+          test -s out/screen-tests/body-photo-result-bottom.png
+      - name: Install built app and add full-body fixture to simulator Photos
+        run: |
+          APP=$(find ios/build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
+          test -n "$APP"
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl addmedia "$UDID" .maestro/fixtures/full-body-sample.jpg
+      - name: Record without-photo diagnosis flow
+        run: |
+          mkdir -p out/without-photo
+          xcrun simctl io "$UDID" recordVideo --codec h264 out/body-photo-without-photo.mp4 &
+          REC=$!
+          sleep 2
+          set +e
+          (cd out/without-photo && maestro test --udid "$UDID" ../../.maestro/body-photo-without-photo.yaml)
+          RC=$?
+          xcrun simctl io "$UDID" screenshot out/without-photo/final.png
+          kill -INT "$REC" || true
+          wait "$REC" || true
+          exit "$RC"
+      - name: Record with-photo diagnosis flow
+        run: |
+          mkdir -p out/with-photo
+          xcrun simctl io "$UDID" recordVideo --codec h264 out/body-photo-with-photo.mp4 &
+          REC=$!
+          sleep 2
+          set +e
+          (cd out/with-photo && maestro test --udid "$UDID" ../../.maestro/body-photo-with-photo.yaml)
+          RC=$?
+          xcrun simctl io "$UDID" screenshot out/with-photo/final.png
+          kill -INT "$REC" || true
+          wait "$REC" || true
+          exit "$RC"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cherie-body-photo-type-proof
+          path: |
+            out-vision-mac.log
+            out-build.log
+            out-test.log
+            out/screen-tests/*.png
+            out/*.mp4
+            out/without-photo/*.png
+            out/with-photo/*.png
+            ~/.maestro/tests/**

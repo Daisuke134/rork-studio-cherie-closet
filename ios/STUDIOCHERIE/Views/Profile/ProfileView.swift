@@ -77,7 +77,7 @@ struct ProfileView: View {
                                     Text("骨格・カラー診断をはじめる")
                                         .font(.mincho(15, weight: .bold))
                                         .foregroundStyle(Theme.ink)
-                                    Text("質問に答えるだけ・約1分")
+                                    Text(tr("質問か写真から・約1分"))
                                         .font(.gothic(10))
                                         .foregroundStyle(Theme.inkMute)
                                 }
