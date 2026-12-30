@@ -2,7 +2,6 @@
 appId: app.rork.xhozd938ie79zdqd5plem
 ---
 - launchApp:
-    clearState: true
     arguments:
       AppleLanguages: "(ja)"
       AppleLocale: "ja_JP"
@@ -28,35 +27,40 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - tapOn: "服を追加"
 - assertVisible: "新しいアイテム"
 - tapOn: "撮影・写真を選ぶ"
-- tapOn: "写真から選ぶ"
-- runFlow:
-    when:
-      visible: "許可"
-    commands:
-      - tapOn: "許可"
+- tapOn: "背景を残して写真を選ぶ"
 - waitForAnimationToEnd
-- tapOn:
-    point: "20%,30%"
-- waitForAnimationToEnd:
-    timeout: 8000
-- runFlow:
-    when:
-      visible: "写真を登録できません"
-    commands:
-      - tapOn: "閉じる"
 - extendedWaitUntil:
     visible:
-      id: "auto-tag-note"
-    timeout: 15000
-- assertVisible:
-    id: "auto-tag-note"
+      id: "PXGGridLayout-Info"
+      index: 0
+    timeout: 30000
+- tapOn:
+    id: "PXGGridLayout-Info"
+    index: 0
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "この状態で保存されます"
+    timeout: 20000
+- runFlow:
+    when:
+      true: ${CURRENT_BUILD == 'true'}
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "auto-tag-note"
+          timeout: 15000
 - scrollUntilVisible:
     element: "トップス"
     direction: DOWN
 - tapOn: "トップス"
+- scrollUntilVisible:
+    element: "例：白ブラウス"
 - tapOn: "例：白ブラウス"
-- inputText: "白ブラウス"
-- tapOn: "ブランド"
+- inputText: "Shirt 1396"
+- pressKey: Enter
+- scrollUntilVisible:
+    element: "クローゼットに登録"
+    direction: DOWN
 - tapOn: "クローゼットに登録"
-- assertVisible: "白ブラウス"
+- assertVisible: "Shirt 1396"
 - takeScreenshot: a01-item-registered

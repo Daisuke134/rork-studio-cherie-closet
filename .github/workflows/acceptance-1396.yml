@@ -8,7 +8,7 @@ on:
 jobs:
   persist-relaunch:
     # シナリオ1: 単一ビルドで 登録 -> 強制終了 -> 再起動 しても消えない
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -17,12 +17,14 @@ jobs:
           XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
           sudo xcode-select -s "$XCODE_APP"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Install Maestro
         run: |
-          brew install openjdk@17 || true
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          echo "/opt/homebrew/opt/openjdk@17/bin" >> "$GITHUB_PATH"
       - name: Boot simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c '
@@ -38,7 +40,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
-            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../out-build.log | tail -40
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO INFOPLIST_KEY_MIXPANEL_TOKEN= 2>&1 | tee ../out-build.log | tail -40
           APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
           xcrun simctl install "$UDID" "$APP"
       - name: Run persist-relaunch flow with video
@@ -49,7 +51,7 @@ jobs:
           REC=$!
           sleep 3
           set +e
-          (cd out && maestro test --udid "$UDID" ../.maestro/acceptance/persist-relaunch.yaml)
+          (cd out && maestro test --udid "$UDID" -e CURRENT_BUILD=true ../.maestro/acceptance/persist-relaunch.yaml)
           RC=$?
           mkdir -p out/maestro-tests && cp -R ~/.maestro/tests/. out/maestro-tests/ || true
           xcrun simctl io "$UDID" screenshot out/final.png
@@ -67,30 +69,37 @@ jobs:
             out-build.log
 
   update-migration:
-    # シナリオ2: 旧 main で登録 -> 修正版を上書きインストール -> データが残る
-    runs-on: macos-26
+    # シナリオ2: 1.0.10 で登録 → 1.0.11 を上書き → 服と写真を確認（ローカル保存のみ）
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
-      - name: Checkout fix branch
+      - name: Checkout the test flows
         uses: actions/checkout@v4
         with:
+          sparse-checkout: .maestro
+      - name: Checkout 1.0.11
+        uses: actions/checkout@v4
+        with:
+          ref: 170e340d50cb5e6d26d0e97ff6a00f976fb8dd53
           path: fix
-      - name: Checkout old main
+      - name: Checkout 1.0.10
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: 9d4f896fa7f8b3cd6a42f14d6146f86d4eb89c1b
           path: old
       - name: Select Xcode 26
         run: |
           XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           [ -z "$XCODE_APP" ] && XCODE_APP=/Applications/Xcode.app
           sudo xcode-select -s "$XCODE_APP"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Install Maestro
         run: |
-          brew install openjdk@17 || true
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          echo "/opt/homebrew/opt/openjdk@17/bin" >> "$GITHUB_PATH"
       - name: Boot simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c '
@@ -101,32 +110,35 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
-      - name: Build and install OLD main
+      - name: Build and install 1.0.10
         working-directory: old/ios
         run: |
           set -o pipefail
           xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
-            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../../out-build-old.log | tail -40
+            MARKETING_VERSION=1.0.10 CURRENT_PROJECT_VERSION=202612171141 \
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO INFOPLIST_KEY_MIXPANEL_TOKEN= 2>&1 | tee ../../out-build-old.log | tail -40
           APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
           xcrun simctl install "$UDID" "$APP"
       - name: Register item on OLD build
         run: |
           mkdir -p out
-          xcrun simctl addmedia "$UDID" fix/.maestro/fixtures/shirt.jpg
+          xcrun simctl addmedia "$UDID" .maestro/fixtures/shirt.jpg
           xcrun simctl io "$UDID" recordVideo --codec h264 out/old-add-item.mp4 &
           REC=$!
           sleep 3
           set +e
-          (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/add-item.yaml)
+          (cd out && maestro test --udid "$UDID" -e CURRENT_BUILD=false ../.maestro/acceptance/add-item.yaml)
           RC=$?
           kill -INT $REC; sleep 3
-          exit $RC
-      - name: Build FIX branch and install OVER old (update)
+          if [[ $RC != 0 ]]; then exit "$RC"; fi
+          xcrun simctl terminate "$UDID" app.rork.xhozd938ie79zdqd5plem
+      - name: Install 1.0.11 over 1.0.10
         working-directory: fix/ios
         run: |
           set -o pipefail
           xcodebuild build -project STUDIOCHERIE.xcodeproj -scheme STUDIOCHERIE \
-            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee ../../out-build-fix.log | tail -40
+            MARKETING_VERSION=1.0.11 CURRENT_PROJECT_VERSION=202612262141 \
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO INFOPLIST_KEY_MIXPANEL_TOKEN= 2>&1 | tee ../../out-build-fix.log | tail -40
           APP=$(find build/Build/Products -name 'STUDIOCHERIE.app' -maxdepth 3 | head -1)
           xcrun simctl install "$UDID" "$APP"
       - name: Assert data survived the update
@@ -135,9 +147,9 @@ jobs:
           REC=$!
           sleep 3
           set +e
-          (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/assert-persist.yaml)
+          (cd out && maestro test --udid "$UDID" ../.maestro/acceptance/assert-persist.yaml)
           RC=$?
-          (cd out && maestro test --udid "$UDID" ../fix/.maestro/acceptance/onboarding-persist.yaml) || RC=$?
+          (cd out && maestro test --udid "$UDID" ../.maestro/acceptance/onboarding-persist.yaml) || RC=$?
           mkdir -p out/maestro-tests && cp -R ~/.maestro/tests/. out/maestro-tests/ || true
           xcrun simctl io "$UDID" screenshot out/final.png
           kill -INT $REC; sleep 3
