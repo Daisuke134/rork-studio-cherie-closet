@@ -1,2 +1,2 @@
 "NSCameraUsageDescription" = "アイテムを撮影してクローゼットに登録するために使用します。";
-"NSPhotoLibraryUsageDescription" = "クローゼットのアイテム写真を登録するために使用します。";
+"NSPhotoLibraryUsageDescription" = "クローゼットのアイテム写真の登録と、全身写真から骨格の型の目安を見るために使用します。";

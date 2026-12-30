@@ -106,6 +106,9 @@ appId: app.rork.xhozd938ie79zdqd5plem
 - tapOn:
     id: start-diagnosis
 - assertVisible: "${LANGUAGE == 'ja' ? 'シェリーメソッド診断' : 'CHERIE Style Quiz'}"
+- assertVisible: "${LANGUAGE == 'ja' ? 'この端末だけで写真を使う' : 'Use a photo on this device only'}"
+- takeScreenshot: ${LANGUAGE}-18b-diagnosis-intro
+- tapOn: "${LANGUAGE == 'ja' ? '質問に答える（写真なしでOK）' : 'Answer Questions (No Photo Needed)'}"
 - takeScreenshot: ${LANGUAGE}-19-quiz
 - tapOn: "短めで、首元が詰まって見える|Short, with little space above my shoulders"
 - tapOn: "あまり目立たない|Hardly visible"

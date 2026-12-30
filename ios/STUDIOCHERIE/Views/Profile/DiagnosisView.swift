@@ -1,17 +1,35 @@
 //
 //  DiagnosisView.swift
 //  シェリーメソッド診断（骨格＋ベースカラー）質問フロー v1
+//  2026-12-29: 全身写真からの骨格タイプ目安を追加（任意・端末内だけで解析）
 //  Issue #45 / 2026-12-26 LINE要望。結果は目安として提示する。
+//  Design note (RULE ASTRYX-DESIGN exception): STUDIO CHERIE is Chie/Rie's separate
+//  fashion app and uses its own BASE-shop-matched Theme tokens (Theme.ink/gold/card)
+//  rather than Anicca's Astryx tokens.
 //
 
 import SwiftUI
+import PhotosUI
+import UIKit
 
 struct DiagnosisView: View {
     @Environment(\.dismiss) private var dismiss
+    @State private var flow: BodyPhotoFlowState
     @State private var step = 0
     @State private var boneAnswers: [Int] = []
     @State private var colorAnswers: [Int] = []
     @State private var bright: Bool? = nil
+
+    @State private var showPhotoPicker = false
+    @State private var photoSelection: PhotosPickerItem?
+
+    init() {
+        _flow = State(initialValue: BodyPhotoFlowState())
+    }
+
+    init(flow: BodyPhotoFlowState) {
+        _flow = State(initialValue: flow)
+    }
 
     private var boneCount: Int { DiagnosisEngine.boneQuestions.count }
     private var colorCount: Int { DiagnosisEngine.colorQuestions.count }
@@ -29,11 +47,22 @@ struct DiagnosisView: View {
                             subtitle: tr("骨格とベースカラーから、似合う服の目安をお伝えします。")
                         )
 
-                        if step < totalSteps {
-                            progressBar
-                            questionBlock
-                        } else {
-                            resultBlock
+                        switch flow.stage {
+                        case .intro:
+                            introBlock
+                        case .questions:
+                            if step < totalSteps {
+                                progressBar
+                                questionBlock
+                            } else {
+                                resultBlock
+                            }
+                        case .photoResult:
+                            if let photoEstimate = flow.photoEstimate {
+                                photoResultBlock(photoEstimate)
+                            } else {
+                                introBlock
+                            }
                         }
                         Spacer().frame(height: 60)
                     }
@@ -43,10 +72,139 @@ struct DiagnosisView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("閉じる") { dismiss() }.foregroundStyle(Theme.ink)
+                    Button("閉じる") {
+                        flow.handleDisappear()
+                        dismiss()
+                    }
+                    .foregroundStyle(Theme.ink)
                 }
             }
         }
+        .photosPicker(isPresented: $showPhotoPicker, selection: $photoSelection, matching: .images)
+        .onChange(of: photoSelection) { _, newValue in
+            guard let item = newValue else { return }
+            photoSelection = nil
+            _ = flow.loadPhoto(
+                using: { try await item.loadTransferable(type: Data.self) },
+                normalize: { data in
+                    guard let image = UIImage(data: data) else { return nil }
+                    let normalized = PhotoProcessor.normalizedImage(image)
+                    return normalized.jpegData(compressionQuality: 0.9) ?? data
+                }
+            )
+        }
+        .onDisappear {
+            showPhotoPicker = false
+            photoSelection = nil
+            flow.handleDisappear()
+        }
+    }
+
+    private var consentBinding: Binding<Bool> {
+        Binding(
+            get: { flow.photoConsent },
+            set: { isOn in
+                if !isOn {
+                    showPhotoPicker = false
+                    photoSelection = nil
+                }
+                flow.setConsent(isOn)
+            }
+        )
+    }
+
+    private var introBlock: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(tr("写真から骨格の目安（任意）"))
+                    .font(.mincho(18, weight: .bold))
+                    .foregroundStyle(Theme.ink)
+                Text(tr("全身が写った写真から、骨格タイプの目安をお伝えします。写真はあなたが選んだ時だけ使います。選んだ写真はこの端末の中だけで読み取り、外には送りません。"))
+                    .font(.gothic(12))
+                    .foregroundStyle(Theme.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                Toggle(isOn: consentBinding) {
+                    Text(tr("この端末だけで写真を使う"))
+                        .font(.gothic(13))
+                        .foregroundStyle(Theme.ink)
+                }
+                .tint(Theme.gold)
+                .accessibilityIdentifier("photo-consent")
+                if flow.photoConsent {
+                    Text(tr("腕は体の横に下ろし、頭から足先まで写った写真がおすすめです。"))
+                        .font(.gothic(11))
+                        .foregroundStyle(Theme.inkMute)
+                    Button {
+                        showPhotoPicker = true
+                    } label: {
+                        Text(flow.photoPreviewData == nil ? tr("全身の写真を選ぶ") : tr("別の写真を選ぶ"))
+                    }
+                    .buttonStyle(InkButtonStyle(filled: false))
+                    .accessibilityIdentifier("pick-body-photo")
+                    if let photoPreviewData = flow.photoPreviewData,
+                       let preview = UIImage(data: photoPreviewData) {
+                        Image(uiImage: preview)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxHeight: 220)
+                            .clipShape(.rect(cornerRadius: 4))
+                            .accessibilityIdentifier("body-photo-preview")
+                        Button {
+                            _ = flow.analyzePhoto()
+                        } label: {
+                            Text(tr("この写真で骨格の目安を見る"))
+                        }
+                        .buttonStyle(InkButtonStyle())
+                        .disabled(flow.isAnalyzingPhoto)
+                        .accessibilityIdentifier("analyze-body-photo")
+                        if flow.isAnalyzingPhoto {
+                            HStack(spacing: 8) {
+                                ProgressView().tint(Theme.ink)
+                                Text(tr("写真から読み取っています…"))
+                                    .font(.gothic(11))
+                                    .foregroundStyle(Theme.inkSoft)
+                            }
+                        }
+                    }
+                }
+                if let photoError = flow.photoError {
+                    Text(photoError)
+                        .font(.gothic(11))
+                        .foregroundStyle(Theme.rose)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.card)
+            .clipShape(.rect(cornerRadius: 4))
+            .overlay {
+                RoundedRectangle(cornerRadius: 4)
+                    .strokeBorder(Theme.gold.opacity(0.6), lineWidth: 0.5)
+            }
+
+            Button {
+                showPhotoPicker = false
+                photoSelection = nil
+                resetQuestions()
+                flow.enterQuestions()
+            } label: {
+                Text(tr("質問に答える（写真なしでOK）"))
+            }
+            .buttonStyle(InkButtonStyle())
+            .accessibilityIdentifier("start-question-diagnosis")
+
+            Text(tr("※これは一般的な目安で、医療の判断ではありません。"))
+                .font(.gothic(11))
+                .foregroundStyle(Theme.inkMute)
+        }
+    }
+
+    private func resetQuestions() {
+        step = 0
+        boneAnswers = []
+        colorAnswers = []
+        bright = nil
     }
 
     private var progressBar: some View {
@@ -185,13 +343,70 @@ struct DiagnosisView: View {
                 .font(.gothic(11))
                 .foregroundStyle(Theme.inkMute)
             Button {
-                step = 0
-                boneAnswers = []
-                colorAnswers = []
-                bright = nil
-            } label: { Text("もう一度診断する") }
-                .buttonStyle(InkButtonStyle(filled: false))
+                resetQuestions()
+                flow.resetToIntro(clearConsent: false)
+            } label: {
+                Text(tr("もう一度診断する"))
+            }
+            .buttonStyle(InkButtonStyle(filled: false))
         }
+    }
+
+    private func photoResultBlock(_ estimate: BodyPhotoEstimate) -> some View {
+        let bone = estimate.boneType
+        let reasons = estimate.findings
+            .map { "・\($0.message)" }
+            .joined(separator: "\n")
+        return VStack(alignment: .leading, spacing: 20) {
+            resultCard(
+                kicker: "骨格タイプ（目安）",
+                title: bone.rawValue,
+                headline: tr(bone.headline),
+                rows: [
+                    ("写真からの理由", reasons),
+                    ("似合う素材", tr(bone.fabrics)),
+                    ("似合う形", tr(bone.shapes)),
+                    ("控えめがおすすめ", tr(bone.avoid)),
+                ]
+            )
+            resultCard(
+                kicker: "似合うアイテム",
+                title: "スカート・パンツの形",
+                headline: tr("%@。パンツなら%@。", tr(bone.skirtItems), tr(bone.pantsItems)),
+                rows: [
+                    ("スカート", tr(bone.skirtItems)),
+                    ("パンツ", tr(bone.pantsItems)),
+                    ("丈の目安", tr(bone.lengthGuide)),
+                ]
+            )
+            if !estimate.usedSilhouette {
+                Text(tr("輪郭を読み取れなかったため、肩幅と腰幅の比と、首から足首までの長さに占める脚の割合から見た目安です。"))
+                    .font(.gothic(11))
+                    .foregroundStyle(Theme.inkMute)
+            }
+            Text(tr("※写真1枚から見た一般的な目安で、医療の判断ではありません。写り方や姿勢、服で変わります。着心地も大切にしてください。"))
+                .font(.gothic(11))
+                .foregroundStyle(Theme.inkMute)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                showPhotoPicker = false
+                photoSelection = nil
+                resetQuestions()
+                flow.enterQuestions()
+            } label: {
+                Text(tr("質問に答えて、色も見る"))
+            }
+            .buttonStyle(InkButtonStyle(filled: false))
+            Button {
+                showPhotoPicker = false
+                photoSelection = nil
+                flow.resetToIntro(clearConsent: true)
+            } label: {
+                Text(tr("写真を選び直す"))
+            }
+            .buttonStyle(InkButtonStyle(filled: false))
+        }
+        .accessibilityIdentifier("body-photo-result")
     }
 
     private func resultCard(kicker: String, title: String, headline: String,

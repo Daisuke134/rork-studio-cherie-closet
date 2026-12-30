@@ -1,0 +1,62 @@
+# 写真なし（質問のみ）で骨格・カラー診断を完走する録画用フロー
+appId: app.rork.xhozd938ie79zdqd5plem
+---
+- launchApp:
+    clearState: true
+    arguments:
+      AppleLanguages: "(ja)"
+      AppleLocale: "ja_JP"
+- assertVisible: "つづける"
+- waitForAnimationToEnd
+- tapOn: "つづける"
+- assertVisible: "CLOSET"
+- waitForAnimationToEnd
+- tapOn: "つづける"
+- assertVisible: "STYLING"
+- waitForAnimationToEnd
+- tapOn: "つづける"
+- assertVisible: "はじめる"
+- waitForAnimationToEnd
+- tapOn: "はじめる"
+- assertVisible: "クローゼットを開く"
+- waitForAnimationToEnd
+- tapOn: "クローゼットを開く"
+- tapOn:
+    text: "許可しない|Don.t Allow"
+    optional: true
+- assertVisible: "クローゼット"
+- tapOn: "プロフィール"
+- scrollUntilVisible:
+    element:
+      id: start-diagnosis
+- waitForAnimationToEnd
+- tapOn:
+    id: start-diagnosis
+- assertVisible: "シェリーメソッド診断"
+- assertVisible: "この端末だけで写真を使う"
+- assertNotVisible: "全身の写真を選ぶ"
+- assertVisible: "質問に答える（写真なしでOK）"
+- takeScreenshot: no-photo-01-intro
+- tapOn:
+    id: start-question-diagnosis
+- assertVisible: "首の長さはどちらに近いですか？"
+- takeScreenshot: no-photo-02-question
+- tapOn: "短めで、首元が詰まって見える"
+- tapOn: "あまり目立たない"
+- tapOn: "丸みがある"
+- tapOn: "お腹・二の腕など上半身"
+- tapOn: "ハリ・弾力がある"
+- tapOn: "シンプルできれいめな服"
+- tapOn: "緑っぽく見える"
+- tapOn: "ゴールド"
+- tapOn: "小麦色に焼ける"
+- tapOn: "生成り・アイボリー"
+- tapOn: "明るく淡い色"
+- assertVisible: "ストレート"
+- takeScreenshot: no-photo-03-result
+- scrollUntilVisible:
+    element: "スカート・パンツの形"
+- takeScreenshot: no-photo-04-items
+- scrollUntilVisible:
+    element: "もう一度診断する"
+- takeScreenshot: no-photo-05-bottom
