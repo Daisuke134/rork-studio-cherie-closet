@@ -84,7 +84,7 @@ final class ClosetSubscriptionStore {
             price: NSDecimalNumber(decimal: product.price).doubleValue,
             currency: product.priceFormatStyle.currencyCode ?? "unknown",
             period: "month",
-            trialEligible: product.subscription?.introductoryOffer != nil
+            freeTrialOffered: product.subscription.map { $0.introductoryOffer?.paymentMode == .freeTrial }
         )
         do {
             switch try await product.purchase() {

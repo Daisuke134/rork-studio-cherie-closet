@@ -7,9 +7,8 @@ import OSLog
 /// `kpi-churn-event-spec-2026-11-11.md` §3.2 / §3.3 (same ruler as Anicca iOS):
 /// every event carries app_id / app_environment / app_version / build /
 /// platform / os_version / language / country as super properties.
-/// Purchase / trial / churn ground truth is RevenueCat's server-side
-/// Mixpanel integration (rc_* events, spec §3.5); client purchase events
-/// here are auxiliary records with full attribution properties.
+/// CHERIE uses StoreKit and App Store Connect for purchase and trial outcomes.
+/// Client events are diagnostic only and disabled in store builds.
 final class AnalyticsManager {
     static let shared = AnalyticsManager()
 
@@ -46,8 +45,7 @@ final class AnalyticsManager {
         #endif
     }
 
-    /// Mixpanel distinct ID, used to link client events with RevenueCat's
-    /// server-side events via the reserved `$mixpanel_distinct_id` attribute.
+    /// Only available when debug analytics is configured.
     var distinctId: String? {
         guard isConfigured else { return nil }
         return Mixpanel.mainInstance().distinctId
@@ -125,14 +123,16 @@ final class AnalyticsManager {
         ])
     }
 
-    func trackPurchaseStarted(productId: String, price: Double, currency: String, period: String, trialEligible: Bool) {
-        track("purchase_started", properties: [
+    func trackPurchaseStarted(productId: String, price: Double, currency: String, period: String, freeTrialOffered: Bool?) {
+        var properties: [String: MixpanelType] = [
             "product_id": productId,
             "price": price,
             "currency": currency,
             "period": period,
-            "trial_eligible": trialEligible,
-        ])
+        ]
+        // Offer availability does not establish the purchaser's eligibility.
+        if let freeTrialOffered { properties["free_trial_offered"] = freeTrialOffered }
+        track("purchase_started", properties: properties)
     }
 
     func trackPurchaseCancelled(productId: String) {
@@ -146,8 +146,7 @@ final class AnalyticsManager {
         ])
     }
 
-    /// Auxiliary client-side completion record. The funnel's completion
-    /// stage is counted from RevenueCat's rc_* events only (spec §3.5).
+    /// A verified StoreKit transaction alone does not prove a paid conversion.
     func trackPurchaseCompleted(productId: String) {
         track("purchase_completed", properties: ["product_id": productId])
     }
